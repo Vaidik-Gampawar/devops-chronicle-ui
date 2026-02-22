@@ -1,35 +1,76 @@
+import { useState, useEffect } from "react";
 import { motion } from "framer-motion";
 import { Terminal, Container, Cpu, Cloud, GitBranch, Monitor, FolderKanban, BookOpen } from "lucide-react";
 import Navbar from "@/components/layout/Navbar";
 import Footer from "@/components/layout/Footer";
 import CategoryCard from "@/components/blog/CategoryCard";
 
-const categories = [
-  { title: "Linux", description: "System administration, shell scripting, file management, and server configuration.", icon: Terminal, count: 12 },
-  { title: "Docker", description: "Containerization, Dockerfile creation, Docker Compose, and image management.", icon: Container, count: 8 },
-  { title: "Kubernetes", description: "Container orchestration, pods, services, deployments, and Helm charts.", icon: Cpu, count: 6 },
-  { title: "AWS / Cloud", description: "EC2, S3, Lambda, CloudFormation, and cloud architecture patterns.", icon: Cloud, count: 10 },
-  { title: "CI/CD", description: "GitHub Actions, Jenkins, automated testing, and deployment pipelines.", icon: GitBranch, count: 5 },
-  { title: "Monitoring & Logging", description: "Prometheus, Grafana, ELK Stack, and observability best practices.", icon: Monitor, count: 4 },
-  { title: "DevOps Projects", description: "Hands-on projects and real-world implementations to practice skills.", icon: FolderKanban, count: 3 },
-  { title: "Daily Learning Logs", description: "Day-by-day documentation of what I learned and key takeaways.", icon: BookOpen, count: 15 },
-];
+// Dynamically fetched from the database API
 
 const Categories = () => {
+  const [categories, setCategories] = useState<any[]>([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    const fetchCategories = async () => {
+      try {
+        const res = await fetch("http://localhost:5001/api/categories");
+        if (res.ok) {
+          const data = await res.json();
+          setCategories(data.map((cat: any) => ({
+            title: cat.name,
+            description: cat.description,
+            iconString: cat.icon,
+            count: cat.count || 0
+          })));
+        }
+      } catch (err) {
+        console.error("Failed to load categories", err);
+      } finally {
+        setLoading(false);
+      }
+    };
+    fetchCategories();
+  }, []);
+
   return (
     <div className="min-h-screen bg-background">
       <Navbar />
 
-      <div className="container mx-auto px-4 py-12">
-        <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.4 }}>
-          <h1 className="text-3xl md:text-4xl font-bold mb-2">Categories</h1>
-          <p className="text-muted-foreground mb-10">Explore topics across the DevOps ecosystem</p>
+      <div className="container mx-auto px-4 py-20 relative z-10">
+        <motion.div 
+          initial={{ opacity: 0, x: -20 }} 
+          animate={{ opacity: 1, x: 0 }} 
+          transition={{ duration: 0.6 }}
+          className="mb-16"
+        >
+          <div className="flex items-center gap-2 text-primary font-mono text-xs mb-3">
+            <span className="h-1 w-8 bg-primary/30 rounded-full" />
+            <span>CLUSTER_TOPOLOGY_01</span>
+          </div>
+          <h1 className="text-4xl md:text-6xl font-black font-heading mb-4 tracking-tighter">
+            Core <span className="text-gradient">Stacks</span>
+          </h1>
+          <p className="text-muted-foreground/70 max-w-xl font-light">
+            Navigating the interconnected nodes of modern DevOps. Selective filters for architecture, infrastructure, and automation.
+          </p>
         </motion.div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5">
-          {categories.map((cat, i) => (
-            <CategoryCard key={cat.title} {...cat} index={i} />
-          ))}
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-8">
+          {loading ? (
+            <div className="col-span-full py-24 text-center">
+              <div className="h-10 w-10 border-2 border-primary border-t-transparent rounded-full animate-spin mx-auto mb-4"></div>
+              <p className="font-mono text-sm text-primary animate-pulse">Mapping infrastructure...</p>
+            </div>
+          ) : categories.length > 0 ? (
+            categories.map((cat, i) => (
+              <CategoryCard key={cat.title} {...cat} index={i} />
+            ))
+          ) : (
+            <div className="col-span-full py-24 text-center glass rounded-3xl border border-white/5 font-mono text-muted-foreground">
+              Zero clusters detected. Check backend sync.
+            </div>
+          )}
         </div>
       </div>
 

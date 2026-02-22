@@ -1,124 +1,190 @@
+import { useQuery } from "@tanstack/react-query";
 import { motion } from "framer-motion";
-import { Github, Twitter, Linkedin, Mail, Terminal, Container, Cloud, GitBranch, Server, Monitor } from "lucide-react";
+import { Github, Twitter, Linkedin, Mail, Terminal, Container, Cloud, GitBranch, Server, Monitor, User, Cpu } from "lucide-react";
 import Navbar from "@/components/layout/Navbar";
 import Footer from "@/components/layout/Footer";
 
-const skills = [
-  { name: "Linux", icon: Terminal, level: 75 },
-  { name: "Docker", icon: Container, level: 65 },
-  { name: "AWS", icon: Cloud, level: 55 },
-  { name: "CI/CD", icon: GitBranch, level: 60 },
-  { name: "Nginx", icon: Server, level: 50 },
-  { name: "Monitoring", icon: Monitor, level: 45 },
-];
-
-const timeline = [
-  { date: "Feb 2026", title: "Started DevOps Journey", description: "Began learning Linux fundamentals and bash scripting." },
-  { date: "Jan 2026", title: "Docker & Containers", description: "Dove into containerization, building Dockerfiles and Docker Compose stacks." },
-  { date: "Dec 2025", title: "Cloud & AWS", description: "Explored EC2, S3, IAM, and deployed my first cloud application." },
-  { date: "Nov 2025", title: "CI/CD Pipelines", description: "Set up automated build and deployment pipelines with GitHub Actions." },
-  { date: "Oct 2025", title: "Kubernetes Basics", description: "Started learning K8s — pods, services, deployments, and Helm." },
-  { date: "Sep 2025", title: "Monitoring & Logging", description: "Implemented Prometheus + Grafana monitoring for practice projects." },
-];
+const fetchAboutProfile = async () => {
+  const res = await fetch('http://localhost:5001/api/about');
+  if (!res.ok) throw new Error('Network response was not ok');
+  return res.json();
+};
 
 const About = () => {
+  const { data: profile, isLoading, isError } = useQuery({
+    queryKey: ['aboutProfile'],
+    queryFn: fetchAboutProfile,
+  });
+
+  if (isLoading) {
+    return (
+      <div className="min-h-screen bg-background">
+        <Navbar />
+        <div className="container mx-auto px-4 py-32 text-center">
+          <div className="h-10 w-10 border-2 border-frost-500 border-t-transparent rounded-full animate-spin mx-auto mb-4" />
+          <p className="font-mono text-sm text-frost-500">SYNCHRONIZING_IDENTITY...</p>
+        </div>
+      </div>
+    );
+  }
+
+  if (isError || !profile) {
+    return (
+      <div className="min-h-screen bg-background">
+        <Navbar />
+        <div className="container mx-auto px-4 py-32 text-center text-destructive">
+          <p className="font-mono">ERROR: PROFILE_LINK_OFFLINE</p>
+        </div>
+      </div>
+    );
+  }
+
+  const ensureAbsoluteUrl = (url: string) => {
+    if (!url) return "";
+    if (url.startsWith('http://') || url.startsWith('https://') || url.startsWith('mailto:')) {
+      return url;
+    }
+    return `https://${url}`;
+  };
+
   return (
-    <div className="min-h-screen bg-background">
+    <div className="min-h-screen bg-background relative selection:bg-frost-500/30">
       <Navbar />
 
-      <div className="container mx-auto px-4 py-12">
-        {/* Profile */}
-        <motion.section
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.4 }}
-          className="flex flex-col md:flex-row gap-8 items-start mb-16"
-        >
-          <div className="flex-shrink-0">
-            <div className="h-40 w-40 rounded-2xl bg-gradient-to-br from-primary to-accent flex items-center justify-center">
-              <Terminal className="h-16 w-16 text-primary-foreground" />
+      {/* Hero Section */}
+      <section className="relative pt-32 pb-20 overflow-hidden">
+        <div className="container mx-auto px-4 relative z-10 text-center">
+          <motion.div
+            initial={{ opacity: 0, y: 30 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.8 }}
+            className="max-w-4xl mx-auto"
+          >
+            <div className="inline-flex items-center gap-2 px-4 py-1.5 bg-frost-500/10 text-frost-500 text-[10px] font-mono font-bold uppercase tracking-[0.3em] mb-12 border border-frost-500/20 rounded-full">
+              <User className="h-3 w-3" />
+              <span>Identity_Protocol_v2.0</span>
             </div>
-          </div>
-          <div className="flex-1">
-            <h1 className="text-3xl md:text-4xl font-bold mb-2">DevOps Learner</h1>
-            <p className="text-primary font-medium mb-4">Aspiring DevOps Engineer</p>
-            <p className="text-muted-foreground leading-relaxed max-w-2xl mb-6">
-              Hi! I'm a passionate developer transitioning into DevOps. This blog documents my daily learning journey — from Linux basics to Kubernetes orchestration. I believe in learning in public and sharing knowledge along the way.
+            <h1 className="text-6xl md:text-8xl font-bold font-heading text-frost-100 mb-10 tracking-tighter">
+              The <span className="text-frost-500">Operator</span>
+            </h1>
+            <p className="text-xl text-frost-300 max-w-2xl mx-auto leading-relaxed font-light">
+              {profile.bio || "Architecting resilient systems and documenting the journey through the cloud-native landscape."}
             </p>
-            <div className="flex gap-3">
-              {[
-                { icon: Github, label: "GitHub" },
-                { icon: Twitter, label: "Twitter" },
-                { icon: Linkedin, label: "LinkedIn" },
-                { icon: Mail, label: "Email" },
-              ].map(({ icon: Icon, label }) => (
-                <a
-                  key={label}
-                  href="#"
-                  className="flex h-10 w-10 items-center justify-center rounded-lg bg-muted hover:bg-primary hover:text-primary-foreground text-muted-foreground transition-colors"
-                  title={label}
-                >
-                  <Icon className="h-4 w-4" />
-                </a>
-              ))}
-            </div>
-          </div>
-        </motion.section>
+          </motion.div>
+        </div>
+        
+        {/* Glow */}
+        <div className="absolute top-0 left-1/2 -translate-x-1/2 w-full max-w-5xl h-64 bg-frost-500/5 blur-[120px] -z-10" />
+      </section>
 
-        {/* Skills */}
-        <section className="mb-16">
-          <h2 className="text-2xl font-bold mb-6">Skills</h2>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-            {skills.map((skill, i) => (
+      {/* Profile & Skills */}
+      <section className="container mx-auto px-4 py-20 relative z-10">
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-12">
+          {/* Profile Card */}
+          <motion.div
+            initial={{ opacity: 0, x: -30 }}
+            whileInView={{ opacity: 1, x: 0 }}
+            viewport={{ once: true }}
+            className="frost-card p-10 rounded-3xl lg:col-span-1 flex flex-col items-center text-center"
+          >
+            <div className="h-32 w-32 rounded-2xl bg-gradient-to-br from-frost-500 to-secondary p-1 mb-6 shadow-frost">
+              <div className="h-full w-full bg-arctic-dark rounded-xl overflow-hidden flex items-center justify-center">
+                {profile.profileImage ? (
+                  <img src={profile.profileImage} alt={profile.name} className="w-full h-full object-cover grayscale hover:grayscale-0 transition-all duration-500" />
+                ) : (
+                  <Terminal className="h-16 w-16 text-frost-500/20" />
+                )}
+              </div>
+            </div>
+            <h2 className="text-2xl font-bold text-frost-100 mb-2 font-heading">{profile.name}</h2>
+            <p className="text-frost-500 font-mono text-xs uppercase tracking-widest font-bold mb-6">{profile.role || "SRE // Cloud Architect"}</p>
+            
+            <div className="flex gap-4 mb-8">
+              {profile.socials?.github && (
+                <a href={ensureAbsoluteUrl(profile.socials.github)} target="_blank" rel="noopener noreferrer" className="h-10 w-10 flex items-center justify-center rounded-lg glass-button transition-all">
+                  <Github className="h-5 w-5" />
+                </a>
+              )}
+              {profile.socials?.twitter && (
+                <a href={ensureAbsoluteUrl(profile.socials.twitter)} target="_blank" rel="noopener noreferrer" className="h-10 w-10 flex items-center justify-center rounded-lg glass-button transition-all">
+                  <Twitter className="h-5 w-5" />
+                </a>
+              )}
+              {profile.socials?.linkedin && (
+                <a href={ensureAbsoluteUrl(profile.socials.linkedin)} target="_blank" rel="noopener noreferrer" className="h-10 w-10 flex items-center justify-center rounded-lg glass-button transition-all">
+                  <Linkedin className="h-5 w-5" />
+                </a>
+              )}
+            </div>
+
+            <div className="w-full space-y-4 pt-8 border-t border-white/5">
+              <div className="flex items-center justify-between text-xs">
+                <span className="text-frost-400 font-mono uppercase">Node_Status:</span>
+                <span className="text-green-400 font-mono font-bold">ONLINE</span>
+              </div>
+              <div className="flex items-center justify-between text-xs">
+                <span className="text-frost-400 font-mono uppercase">Location:</span>
+                <span className="text-frost-200 font-mono font-bold uppercase tracking-widest">Earth_Cluster</span>
+              </div>
+            </div>
+          </motion.div>
+
+          {/* Skills Grid */}
+          <div className="lg:col-span-2 grid grid-cols-1 sm:grid-cols-2 gap-6">
+            {[
+              { title: "Infrastructure", skills: ["Kubernetes", "Terraform", "AWS", "GCP"], icon: Cloud },
+              { title: "Automation", skills: ["CI/CD", "Ansible", "Python", "Bash"], icon: Cpu },
+              { title: "Containers", skills: ["Docker", "Podman", "Helm", "Registry"], icon: Container },
+              { title: "Observability", skills: ["Prometheus", "Grafana", "ELK", "Logs"], icon: Monitor }
+            ].map((section, idx) => (
               <motion.div
-                key={skill.name}
+                key={section.title}
                 initial={{ opacity: 0, y: 20 }}
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true }}
-                transition={{ delay: i * 0.05 }}
-                className="rounded-xl border border-border bg-card p-5"
+                transition={{ delay: idx * 0.1 }}
+                className="frost-card p-8 rounded-2xl group hover:border-frost-500/30 transition-all"
               >
-                <div className="flex items-center gap-3 mb-3">
-                  <skill.icon className="h-5 w-5 text-primary" />
-                  <span className="font-medium">{skill.name}</span>
-                  <span className="ml-auto text-sm text-muted-foreground">{skill.level}%</span>
+                <div className="h-10 w-10 flex items-center justify-center bg-frost-500/10 text-frost-500 rounded-lg mb-6 group-hover:bg-frost-500 group-hover:text-arctic-dark transition-all">
+                  <section.icon className="h-5 w-5" />
                 </div>
-                <div className="h-2 rounded-full bg-muted overflow-hidden">
-                  <motion.div
-                    className="h-full rounded-full bg-primary"
-                    initial={{ width: 0 }}
-                    whileInView={{ width: `${skill.level}%` }}
-                    viewport={{ once: true }}
-                    transition={{ duration: 0.8, delay: 0.2 }}
-                  />
+                <h3 className="text-lg font-bold text-frost-100 mb-4 font-heading">{section.title}</h3>
+                <div className="flex flex-wrap gap-2">
+                  {section.skills.map(s => (
+                    <span key={s} className="px-3 py-1 bg-white/5 rounded-md text-[10px] uppercase font-bold text-frost-300 tracking-widest border border-white/5">
+                      {s}
+                    </span>
+                  ))}
                 </div>
               </motion.div>
             ))}
           </div>
-        </section>
+        </div>
+      </section>
 
-        {/* Timeline */}
-        <section className="mb-16">
-          <h2 className="text-2xl font-bold mb-8">My Journey</h2>
-          <div className="space-y-6 max-w-2xl mx-auto">
-            {timeline.map((item, i) => (
-              <motion.div
-                key={item.date}
-                initial={{ opacity: 0, x: -20 }}
-                whileInView={{ opacity: 1, x: 0 }}
-                viewport={{ once: true }}
-                transition={{ delay: i * 0.05 }}
-                className="relative pl-8 border-l-2 border-border"
-              >
-                <div className="absolute left-[-5px] top-1.5 h-2.5 w-2.5 rounded-full bg-primary" />
-                <span className="text-xs font-medium text-primary">{item.date}</span>
-                <h3 className="font-semibold mt-1 mb-1">{item.title}</h3>
-                <p className="text-sm text-muted-foreground">{item.description}</p>
-              </motion.div>
-            ))}
-          </div>
-        </section>
-      </div>
+      {/* Journey Timeline */}
+      <section className="container mx-auto px-4 py-32 relative z-10">
+        <h2 className="text-xs font-mono font-bold uppercase tracking-[0.4em] text-frost-500 mb-20 text-center">Process_Execution_Trace</h2>
+        
+        <div className="max-w-3xl mx-auto space-y-12">
+          {profile.journey?.map((item: any, idx: number) => (
+            <motion.div
+              key={idx}
+              initial={{ opacity: 0, x: idx % 2 === 0 ? -20 : 20 }}
+              whileInView={{ opacity: 1, x: 0 }}
+              viewport={{ once: true }}
+              className="relative pl-12 border-l-2 border-frost-500/20 pb-12 last:pb-0"
+            >
+              <div className="absolute left-[-9px] top-0 h-4 w-4 rounded-full bg-arctic-dark border-2 border-frost-500 shadow-frost" />
+              <div className="absolute left-[30px] top-0 font-mono text-xl font-bold text-frost-500 leading-none">{item.date}</div>
+              <div className="pt-8">
+                <h3 className="text-2xl font-bold text-frost-100 mb-3 font-heading uppercase tracking-tight">{item.title}</h3>
+                <p className="text-frost-300 font-light leading-relaxed">{item.description}</p>
+              </div>
+            </motion.div>
+          ))}
+        </div>
+      </section>
 
       <Footer />
     </div>

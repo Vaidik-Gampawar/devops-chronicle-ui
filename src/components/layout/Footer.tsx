@@ -1,69 +1,117 @@
-import { Terminal, Github, Twitter, Linkedin, Rss } from "lucide-react";
+import { Terminal, Github, Twitter, Linkedin, Rss, Mail } from "lucide-react";
 import { Link } from "react-router-dom";
+import { useQuery } from "@tanstack/react-query";
+
+const fetchAboutProfile = async () => {
+  const res = await fetch('http://localhost:5001/api/about');
+  if (!res.ok) throw new Error('Network response was not ok');
+  return res.json();
+};
 
 const Footer = () => {
+  const { data: profile } = useQuery({
+    queryKey: ['aboutProfile'],
+    queryFn: fetchAboutProfile,
+  });
+
+  const ensureAbsoluteUrl = (url?: string) => {
+    if (!url) return "";
+    if (url.startsWith('http://') || url.startsWith('https://') || url.startsWith('mailto:')) {
+      return url;
+    }
+    return `https://${url}`;
+  };
+
   return (
-    <footer className="border-t border-border bg-card/50">
-      <div className="container mx-auto px-4 py-12">
-        <div className="grid grid-cols-1 md:grid-cols-4 gap-8">
-          <div className="md:col-span-2">
-            <Link to="/" className="flex items-center gap-2 mb-4">
-              <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary">
-                <Terminal className="h-4 w-4 text-primary-foreground" />
+    <footer className="bg-arctic-dark border-t border-white/5 pt-20 pb-10 relative overflow-hidden">
+      <div className="absolute top-0 left-1/2 -translate-x-1/2 w-full max-w-4xl h-px bg-gradient-to-r from-transparent via-primary/20 to-transparent" />
+      
+      <div className="container mx-auto px-4 relative z-10">
+        <div className="grid grid-cols-1 md:grid-cols-4 gap-12 mb-16">
+          <div className="space-y-6 col-span-1 md:col-span-1">
+            <Link to="/" className="flex items-center gap-2">
+              <div className="h-8 w-8 flex items-center justify-center bg-frost-500 rounded-lg">
+                <Terminal className="h-5 w-5 text-arctic-dark" />
               </div>
-              <span className="text-lg font-bold">My DevOps Journey</span>
+              <span className="text-lg font-bold tracking-tighter text-frost-100 uppercase font-heading">
+                DevOps<span className="text-frost-500">Chronicle</span>
+              </span>
             </Link>
-            <p className="text-muted-foreground text-sm max-w-sm">
-              Learning DevOps one day at a time. Documenting my journey through Linux, Docker, Kubernetes, AWS, CI/CD, and more.
+            <p className="text-frost-300 text-sm leading-relaxed font-light">
+              Documenting the journey through modern cloud infrastructure, automation, and distributed systems.
             </p>
-            <div className="flex gap-3 mt-4">
-              {[Github, Twitter, Linkedin, Rss].map((Icon, i) => (
-                <a
-                  key={i}
-                  href="#"
-                  className="flex h-9 w-9 items-center justify-center rounded-lg bg-muted hover:bg-primary hover:text-primary-foreground text-muted-foreground transition-colors"
-                >
-                  <Icon className="h-4 w-4" />
+          </div>
+
+          <div className="space-y-6">
+            <h4 className="text-frost-500 font-bold text-xs uppercase tracking-widest">Navigation</h4>
+            <ul className="space-y-3">
+              {[
+                { label: 'Archive', path: '/blog' },
+                { label: 'Clusters', path: '/categories' },
+                { label: 'About', path: '/about' },
+                { label: 'Documentation', path: '/documentation' }
+              ].map((item) => (
+                <li key={item.label}>
+                  <Link to={item.path} className="text-sm text-frost-300 hover:text-frost-500 transition-colors flex items-center gap-2 group">
+                    <span className="h-1 w-1 bg-frost-500 rounded-full opacity-0 group-hover:opacity-100 transition-opacity" />
+                    {item.label}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          <div className="space-y-6">
+            <h4 className="text-frost-500 font-bold text-xs uppercase tracking-widest">Syndication</h4>
+            <ul className="space-y-3">
+              {[
+                { label: 'RSS Feed', path: '#' },
+                { label: 'Newsletter', path: '#' },
+                { label: 'JSON Log', path: '#' }
+              ].map((item) => (
+                <li key={item.label}>
+                  <Link to={item.path} className="text-sm text-frost-300 hover:text-frost-500 transition-colors flex items-center gap-2 group">
+                    <span className="h-1 w-1 bg-frost-500 rounded-full opacity-0 group-hover:opacity-100 transition-opacity" />
+                    {item.label}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          <div className="space-y-6">
+            <h4 className="text-frost-500 font-bold text-xs uppercase tracking-widest">Connect</h4>
+            <div className="flex gap-4">
+              {profile?.socials?.github && (
+                <a href={ensureAbsoluteUrl(profile.socials.github)} target="_blank" rel="noopener noreferrer" className="h-10 w-10 flex items-center justify-center rounded-lg glass-button transition-all duration-300 shadow-frost hover:-translate-y-1">
+                  <Github className="h-5 w-5" />
                 </a>
-              ))}
-            </div>
-          </div>
-
-          <div>
-            <h4 className="font-semibold text-sm mb-4">Quick Links</h4>
-            <div className="flex flex-col gap-2">
-              {["Home", "Blog", "Categories", "About"].map((l) => (
-                <Link
-                  key={l}
-                  to={l === "Home" ? "/" : `/${l.toLowerCase()}`}
-                  className="text-sm text-muted-foreground hover:text-foreground transition-colors"
-                >
-                  {l}
-                </Link>
-              ))}
-            </div>
-          </div>
-
-          <div>
-            <h4 className="font-semibold text-sm mb-4">Categories</h4>
-            <div className="flex flex-col gap-2">
-              {["Linux", "Docker", "Kubernetes", "AWS / Cloud", "CI/CD"].map((c) => (
-                <Link
-                  key={c}
-                  to="/categories"
-                  className="text-sm text-muted-foreground hover:text-foreground transition-colors"
-                >
-                  {c}
-                </Link>
-              ))}
+              )}
+              {profile?.socials?.twitter && (
+                <a href={ensureAbsoluteUrl(profile.socials.twitter)} target="_blank" rel="noopener noreferrer" className="h-10 w-10 flex items-center justify-center rounded-lg glass-button transition-all duration-300 shadow-frost hover:-translate-y-1">
+                  <Twitter className="h-5 w-5" />
+                </a>
+              )}
+              {profile?.socials?.linkedin && (
+                <a href={ensureAbsoluteUrl(profile.socials.linkedin)} target="_blank" rel="noopener noreferrer" className="h-10 w-10 flex items-center justify-center rounded-lg glass-button transition-all duration-300 shadow-frost hover:-translate-y-1">
+                  <Linkedin className="h-5 w-5" />
+                </a>
+              )}
+              {profile?.socials?.email && (
+                <a href={profile.socials.email.startsWith('mailto:') ? profile.socials.email : `mailto:${profile.socials.email}`} className="h-10 w-10 flex items-center justify-center rounded-lg glass-button transition-all duration-300 shadow-frost hover:-translate-y-1">
+                  <Mail className="h-5 w-5" />
+                </a>
+              )}
             </div>
           </div>
         </div>
 
-        <div className="border-t border-border mt-8 pt-8 text-center">
-          <p className="text-xs text-muted-foreground">
-            © 2026 My DevOps Journey. All rights reserved.
-          </p>
+        <div className="pt-8 border-t border-white/5 flex flex-col md:flex-row justify-between items-center gap-4 text-xs font-mono text-frost-300">
+          <p>© {new Date().getFullYear()} DEVOPS_CHRONICLE // ALL_DATA_PERSISTED</p>
+          <div className="flex gap-6">
+            <Link to="/" className="hover:text-frost-500">PRIVACY_POLICY</Link>
+            <Link to="/" className="hover:text-frost-500">TERMS_OF_SERVICE</Link>
+          </div>
         </div>
       </div>
     </footer>

@@ -1,3 +1,4 @@
+import { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
 import { motion } from "framer-motion";
 import { ArrowRight, Terminal, Server, Cloud, GitBranch, Container, Monitor, BookOpen, Cpu } from "lucide-react";
@@ -7,126 +8,211 @@ import PostCard from "@/components/blog/PostCard";
 import CategoryCard from "@/components/blog/CategoryCard";
 import heroBg from "@/assets/hero-bg.jpg";
 
-const featuredPost = {
-  title: "Setting Up a Complete CI/CD Pipeline with GitHub Actions and Docker",
-  description: "A step-by-step guide to automating your deployment workflow using GitHub Actions, Docker containers, and AWS ECS. Learn how to build, test, and deploy with confidence.",
-  category: "CI/CD",
-  date: "Feb 20, 2026",
-  readTime: "12 min read",
-  image: heroBg,
-};
+// Will fetch dynamically now
 
-const recentPosts = [
-  { title: "Getting Started with Kubernetes: Pods, Services, and Deployments", description: "Understanding the fundamental building blocks of Kubernetes and how they work together.", category: "Kubernetes", date: "Feb 18, 2026", readTime: "8 min read" },
-  { title: "Docker Networking Deep Dive", description: "Explore bridge, host, and overlay networks in Docker and when to use each.", category: "Docker", date: "Feb 15, 2026", readTime: "6 min read" },
-  { title: "Linux File Permissions Explained", description: "Master chmod, chown, and ACLs to secure your Linux systems effectively.", category: "Linux", date: "Feb 12, 2026", readTime: "5 min read" },
-  { title: "Monitoring with Prometheus and Grafana", description: "Set up a complete monitoring stack for your infrastructure and applications.", category: "Monitoring", date: "Feb 10, 2026", readTime: "10 min read" },
-  { title: "Terraform: Infrastructure as Code Basics", description: "Learn to provision cloud infrastructure declaratively using Terraform.", category: "AWS / Cloud", date: "Feb 8, 2026", readTime: "7 min read" },
-  { title: "My First Week Learning DevOps", description: "Reflections and key takeaways from my first week diving into the DevOps world.", category: "Daily Log", date: "Feb 5, 2026", readTime: "4 min read" },
-];
 
-const categories = [
-  { title: "Linux", description: "System administration & scripting", icon: Terminal, count: 12 },
-  { title: "Docker", description: "Containerization & images", icon: Container, count: 8 },
-  { title: "Kubernetes", description: "Orchestration at scale", icon: Cpu, count: 6 },
-  { title: "AWS / Cloud", description: "Cloud services & architecture", icon: Cloud, count: 10 },
-  { title: "CI/CD", description: "Pipelines & automation", icon: GitBranch, count: 5 },
-  { title: "Monitoring", description: "Observability & logging", icon: Monitor, count: 4 },
-];
+// Will fetch dynamically now
 
-const filterButtons = ["All", "Linux", "Docker", "Kubernetes", "AWS", "CI/CD", "Monitoring"];
-
+// Categories and filter buttons will be fetched dynamically
 const Index = () => {
+  const [featuredPost, setFeaturedPost] = useState<any>(null);
+  const [recentPosts, setRecentPosts] = useState<any[]>([]);
+  const [categories, setCategories] = useState<any[]>([]);
+  const [filterButtons, setFilterButtons] = useState<string[]>(["All"]);
+  const [activeCategory, setActiveCategory] = useState("All");
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    const fetchData = async () => {
+      try {
+        setLoading(true);
+        // Fetch Posts
+        const postsRes = await fetch('http://localhost:5001/api/posts?status=published');
+        if (postsRes.ok) {
+          const data = await postsRes.json();
+          const mappedPosts = data.map((p: any) => ({
+            title: p.title,
+            description: p.content.substring(0, 150) + "...",
+            categories: p.categories || [],
+            date: new Date(p.createdAt).toLocaleDateString(),
+            readTime: p.readTime || "5 min read",
+            image: p.featuredImage || undefined,
+            slug: "/blog/" + p.slug
+          }));
+          setRecentPosts(mappedPosts.slice(0, 6));
+          if (mappedPosts.length > 0) {
+            setFeaturedPost(mappedPosts[0]);
+          }
+        }
+
+        // Fetch Categories
+        const catsRes = await fetch('http://localhost:5001/api/categories');
+        if (catsRes.ok) {
+          const catsData = await catsRes.json();
+          setCategories(catsData.map((cat: any) => ({
+            title: cat.name,
+            description: cat.description,
+            iconString: cat.icon,
+            count: cat.count || 0
+          })));
+          setFilterButtons(["All", ...catsData.map((cat: any) => cat.name)]);
+        }
+      } catch (error) {
+        console.error("Failed to fetch data", error);
+      } finally {
+        setLoading(false);
+      }
+    };
+    fetchData();
+  }, []);
+
   return (
-    <div className="min-h-screen bg-background">
+    <div className="min-h-screen bg-background relative selection:bg-frost-500/30">
       <Navbar />
 
       {/* Hero */}
-      <section className="relative overflow-hidden">
-        <div className="absolute inset-0 bg-gradient-to-b from-primary/5 to-background" />
-        <div className="container mx-auto px-4 py-20 md:py-32 relative">
+      <section className="relative pt-32 pb-40 md:pt-48 md:pb-64 overflow-hidden z-10">
+        <div className="container mx-auto px-4 text-center relative z-20">
           <motion.div
             initial={{ opacity: 0, y: 30 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6 }}
-            className="max-w-3xl"
+            transition={{ duration: 0.8 }}
+            className="max-w-4xl mx-auto"
           >
-            <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-primary/10 text-primary text-sm font-medium mb-6">
-              <Terminal className="h-3.5 w-3.5" />
-              DevOps Learning Blog
+            <div className="inline-flex items-center gap-2 px-4 py-2 bg-frost-500/10 text-frost-500 text-[10px] font-mono font-bold uppercase tracking-[0.3em] mb-12 border border-frost-500/20 backdrop-blur-sm rounded-full">
+              <Terminal className="h-3 w-3" />
+              <span>Arctic_Kernel_v2.0 // Active</span>
             </div>
-            <h1 className="text-4xl md:text-6xl lg:text-7xl font-extrabold mb-6 leading-[1.1]">
-              My DevOps{" "}
-              <span className="text-gradient">Journey</span>
+            
+            <h1 className="text-6xl md:text-8xl font-bold mb-10 leading-[0.9] tracking-tighter text-frost-100 font-heading">
+              Build. Automate. <span className="text-frost-500">Deploy.</span>
             </h1>
-            <p className="text-lg md:text-xl text-muted-foreground max-w-2xl mb-8">
-              Learning DevOps one day at a time. Exploring Linux, Docker, Kubernetes, cloud platforms, CI/CD, and everything in between.
+            
+            <p className="text-lg md:text-xl text-frost-300 max-w-2xl mx-auto mb-16 leading-relaxed font-light">
+              Mastering the art of cloud infrastructure. A technical documentation archive focusing on modern DevOps, automation, and distributed systems.
             </p>
-            <div className="flex flex-wrap gap-3">
+            
+            <div className="flex flex-col sm:flex-row items-center justify-center gap-6">
               <Link
                 to="/blog"
-                className="inline-flex items-center gap-2 px-6 py-3 rounded-lg bg-primary text-primary-foreground font-medium hover:bg-primary/90 transition-colors"
+                className="group relative px-10 py-5 bg-frost-500 text-arctic-dark font-bold text-sm uppercase tracking-[0.2em] transition-all duration-300 hover:scale-105 hover:shadow-frost rounded-xl"
               >
-                Read Blog <ArrowRight className="h-4 w-4" />
+                Access Log Entries
               </Link>
               <Link
-                to="/about"
-                className="inline-flex items-center gap-2 px-6 py-3 rounded-lg border border-border hover:bg-muted font-medium transition-colors"
+                to="/categories"
+                className="px-10 py-5 glass-button font-bold text-sm uppercase tracking-[0.2em] rounded-xl"
               >
-                About Me
+                View Infrastructure
               </Link>
             </div>
           </motion.div>
         </div>
+        
+        {/* Background Decor */}
+        <div className="absolute top-0 left-0 w-full h-full pointer-events-none">
+          <div className="absolute top-[20%] left-[10%] w-[400px] h-[400px] bg-frost-500/10 rounded-full blur-[120px] animate-pulse-glow" />
+          <div className="absolute bottom-[20%] right-[10%] w-[300px] h-[300px] bg-secondary/10 rounded-full blur-[100px] animate-pulse-glow" />
+        </div>
       </section>
 
-      {/* Featured Post */}
-      <section className="container mx-auto px-4 py-16">
-        <div className="flex items-center justify-between mb-8">
-          <h2 className="text-2xl font-bold">Featured Post</h2>
-          <Link to="/blog" className="text-sm text-primary hover:underline flex items-center gap-1">
-            View all <ArrowRight className="h-3 w-3" />
-          </Link>
-        </div>
-        <PostCard {...featuredPost} featured />
-      </section>
+      {/* Featured Entry */}
+      {featuredPost && (
+        <section className="container mx-auto px-4 py-32 relative z-10">
+          <div className="flex flex-col md:flex-row items-end justify-between mb-16 gap-4">
+            <div className="space-y-4">
+              <h2 className="text-[10px] font-mono font-bold uppercase tracking-[0.4em] text-frost-500 flex items-center gap-3">
+                <span className="h-px w-8 bg-frost-500/30" />
+                Priority Transmission
+              </h2>
+              <div className="text-4xl md:text-6xl font-bold font-heading text-frost-100 tracking-tighter">
+                Featured <span className="text-frost-500">Module</span>
+              </div>
+            </div>
+            <Link to="/blog" className="group flex items-center gap-3 text-xs font-bold text-frost-300 hover:text-frost-500 transition-all duration-300 uppercase tracking-widest">
+              Access Full Logbook <ArrowRight className="h-4 w-4 group-hover:translate-x-1" />
+            </Link>
+          </div>
+          <PostCard {...featuredPost} featured />
+        </section>
+      )}
 
-      {/* Category filters + Recent Posts */}
-      <section className="container mx-auto px-4 py-16">
-        <h2 className="text-2xl font-bold mb-6">Recent Posts</h2>
-        <div className="flex flex-wrap gap-2 mb-8">
-          {filterButtons.map((btn, i) => (
-            <button
-              key={btn}
-              className={`px-4 py-2 rounded-lg text-sm font-medium transition-colors ${
-                i === 0
-                  ? "bg-primary text-primary-foreground"
-                  : "bg-muted text-muted-foreground hover:text-foreground hover:bg-muted/80"
-              }`}
-            >
-              {btn}
-            </button>
-          ))}
-        </div>
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {recentPosts.map((post) => (
-            <PostCard key={post.title} {...post} />
-          ))}
+      {/* Recent Logs */}
+      <section className="relative z-10 py-32 bg-arctic-surface/30 backdrop-blur-sm border-y border-white/5">
+        <div className="container mx-auto px-4">
+          <div className="mb-20 text-center space-y-4">
+            <h2 className="text-[10px] font-mono font-bold uppercase tracking-[0.4em] text-frost-500">Continuous Integration</h2>
+            <div className="text-4xl md:text-6xl font-bold font-heading text-frost-100 tracking-tighter">
+              Latest <span className="text-frost-500">Deployments</span>
+            </div>
+            
+            <div className="flex flex-wrap justify-center gap-3 pt-10">
+              {filterButtons.map((btn) => (
+                <button
+                  key={btn}
+                  onClick={() => setActiveCategory(btn)}
+                  className={`px-6 py-2 rounded-full text-[10px] font-bold uppercase tracking-widest transition-all duration-300 border ${
+                    activeCategory === btn
+                      ? "bg-frost-500 text-arctic-dark border-frost-500 shadow-frost"
+                      : "text-frost-300 bg-white/5 hover:text-frost-100 hover:border-frost-500/40 border-white/10"
+                  }`}
+                >
+                  {btn}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-10">
+            {loading ? (
+              <div className="col-span-full h-64 flex flex-col items-center justify-center space-y-6">
+                <div className="h-12 w-12 border-2 border-frost-500 border-t-transparent rounded-full animate-spin shadow-frost"></div>
+                <p className="font-mono text-[10px] font-bold text-frost-500 tracking-[0.3em] animate-pulse">SYNCHRONIZING_ARCHIVE...</p>
+              </div>
+            ) : recentPosts.length > 0 ? (
+              recentPosts
+                .filter(post => activeCategory === "All" || post.categories.includes(activeCategory))
+                .map((post) => (
+                  <PostCard key={post.title} {...post} />
+                ))
+            ) : (
+              <div className="col-span-full text-center py-20 frost-card rounded-3xl">
+                <div className="text-frost-400 font-mono text-sm tracking-widest uppercase">End of transmission. Archive empty.</div>
+              </div>
+            )}
+          </div>
         </div>
       </section>
 
       {/* Categories */}
-      <section className="container mx-auto px-4 py-16">
-        <div className="flex items-center justify-between mb-8">
-          <h2 className="text-2xl font-bold">Explore Categories</h2>
-          <Link to="/categories" className="text-sm text-primary hover:underline flex items-center gap-1">
-            See all <ArrowRight className="h-3 w-3" />
+      <section className="container mx-auto px-4 py-32 relative z-10">
+        <div className="flex flex-col md:flex-row items-end justify-between mb-16 gap-4">
+          <div className="space-y-4">
+            <h2 className="text-[10px] font-mono font-bold uppercase tracking-[0.4em] text-frost-500 flex items-center gap-3">
+              <span className="h-px w-8 bg-frost-500/30" />
+              Node Infrastructure
+            </h2>
+            <div className="text-4xl md:text-6xl font-bold font-heading text-frost-100 tracking-tighter">
+              Cluster <span className="text-frost-500">Registry</span>
+            </div>
+          </div>
+          <Link to="/categories" className="group flex items-center gap-3 text-xs font-bold text-frost-300 hover:text-frost-500 transition-all duration-300 uppercase tracking-widest">
+            Map All Clusters <ArrowRight className="h-4 w-4 group-hover:translate-x-1" />
           </Link>
         </div>
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-          {categories.map((cat, i) => (
-            <CategoryCard key={cat.title} {...cat} index={i} />
-          ))}
+        
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-10">
+          {loading ? (
+            <div className="col-span-full h-64 flex items-center justify-center">
+              <div className="h-10 w-10 border-2 border-frost-500 border-t-transparent rounded-full animate-spin"></div>
+            </div>
+          ) : categories.length > 0 ? (
+            categories.slice(0, 6).map((cat, i) => (
+              <CategoryCard key={cat.title} {...cat} index={i} />
+            ))
+          ) : (
+            <div className="col-span-full text-center py-12 text-frost-400 font-mono tracking-widest">Cluster discovery failed. Registry Offline.</div>
+          )}
         </div>
       </section>
 

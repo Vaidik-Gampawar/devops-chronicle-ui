@@ -14,8 +14,8 @@ export default {
     },
     extend: {
       fontFamily: {
-        sans: ["Inter", "system-ui", "sans-serif"],
-        heading: ["Inter", "system-ui", "sans-serif"],
+        sans: ["Inter", "sans-serif"],
+        heading: ["Space Grotesk", "sans-serif"],
         mono: ["JetBrains Mono", "monospace"],
       },
       colors: {
@@ -52,20 +52,18 @@ export default {
           DEFAULT: "hsl(var(--card))",
           foreground: "hsl(var(--card-foreground))",
         },
-        code: {
-          DEFAULT: "hsl(var(--code-bg))",
-          foreground: "hsl(var(--code-foreground))",
+        frost: {
+          100: "#E5E9F0",
+          200: "#D8DEE9",
+          300: "#A7B2C3",
+          400: "#81A1C1",
+          500: "#88C0D0",
         },
-        sidebar: {
-          DEFAULT: "hsl(var(--sidebar-background))",
-          foreground: "hsl(var(--sidebar-foreground))",
-          primary: "hsl(var(--sidebar-primary))",
-          "primary-foreground": "hsl(var(--sidebar-primary-foreground))",
-          accent: "hsl(var(--sidebar-accent))",
-          "accent-foreground": "hsl(var(--sidebar-accent-foreground))",
-          border: "hsl(var(--sidebar-border))",
-          ring: "hsl(var(--sidebar-ring))",
-        },
+        arctic: {
+          dark: "#0B1B2B",
+          surface: "#1B2635",
+          highlight: "#8FBCBB",
+        }
       },
       borderRadius: {
         lg: "var(--radius)",
@@ -81,21 +79,33 @@ export default {
           from: { height: "var(--radix-accordion-content-height)" },
           to: { height: "0" },
         },
-        "fade-in": {
-          from: { opacity: "0", transform: "translateY(10px)" },
-          to: { opacity: "1", transform: "translateY(0)" },
+        "pulse-glow": {
+          "0%, 100%": { opacity: "1", transform: "scale(1)" },
+          "50%": { opacity: "0.8", transform: "scale(1.05)" },
         },
-        "slide-in": {
-          from: { opacity: "0", transform: "translateX(-10px)" },
-          to: { opacity: "1", transform: "translateX(0)" },
+        float: {
+          "0%, 100%": { transform: "translateY(0)" },
+          "50%": { transform: "translateY(-10px)" },
         },
+        "shimmer": {
+          "100%": { transform: "translateX(100%)" }
+        }
       },
       animation: {
         "accordion-down": "accordion-down 0.2s ease-out",
         "accordion-up": "accordion-up 0.2s ease-out",
-        "fade-in": "fade-in 0.5s ease-out forwards",
-        "slide-in": "slide-in 0.4s ease-out forwards",
+        "pulse-glow": "pulse-glow 3s ease-in-out infinite",
+        float: "float 6s ease-in-out infinite",
+        "shimmer": "shimmer 2s infinite"
       },
+      boxShadow: {
+        "frost": "0 8px 32px 0 rgba(136, 192, 208, 0.15)",
+        "frost-lg": "0 12px 48px 0 rgba(136, 192, 208, 0.2)",
+        "inner-light": "inset 0 1px 1px 0 rgba(255, 255, 255, 0.05)",
+      },
+      backdropBlur: {
+        xs: "2px",
+      }
     },
   },
   plugins: [require("tailwindcss-animate")],

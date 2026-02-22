@@ -8,6 +8,7 @@ import BlogListing from "./pages/BlogListing";
 import SinglePost from "./pages/SinglePost";
 import Categories from "./pages/Categories";
 import About from "./pages/About";
+import Documentation from "./pages/Documentation";
 import Admin from "./pages/Admin";
 import NotFound from "./pages/NotFound";
 
@@ -22,9 +23,10 @@ const App = () => (
         <Routes>
           <Route path="/" element={<Index />} />
           <Route path="/blog" element={<BlogListing />} />
-          <Route path="/blog/post" element={<SinglePost />} />
+          <Route path="/blog/:slug" element={<SinglePost />} />
           <Route path="/categories" element={<Categories />} />
           <Route path="/about" element={<About />} />
+          <Route path="/documentation" element={<Documentation />} />
           <Route path="/admin" element={<Admin />} />
           <Route path="*" element={<NotFound />} />
         </Routes>
