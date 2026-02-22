@@ -19,7 +19,8 @@ export default function TagsAdminForm({ token }: { token: string }) {
   const fetchTags = async () => {
     setLoading(true);
     try {
-      const res = await fetch("http://localhost:5001/api/tags");
+      const apiUrl = import.meta.env.VITE_API_URL || "";
+      const res = await fetch(`${apiUrl}/api/tags`);
       if (res.ok) {
         const data = await res.json();
         setTags(data);
@@ -37,7 +38,8 @@ export default function TagsAdminForm({ token }: { token: string }) {
 
     setSubmitting(true);
     try {
-      const res = await fetch("http://localhost:5001/api/tags", {
+      const apiUrl = import.meta.env.VITE_API_URL || "";
+      const res = await fetch(`${apiUrl}/api/tags`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -70,7 +72,8 @@ export default function TagsAdminForm({ token }: { token: string }) {
     if (!deleteId) return;
     
     try {
-      const res = await fetch(`http://localhost:5001/api/tags/${deleteId}`, {
+      const apiUrl = import.meta.env.VITE_API_URL || "";
+      const res = await fetch(`${apiUrl}/api/tags/${deleteId}`, {
         method: "DELETE",
         headers: { "Authorization": `Bearer ${token}` }
       });

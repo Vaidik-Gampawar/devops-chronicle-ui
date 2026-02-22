@@ -15,7 +15,8 @@ export default function AboutAdminForm({ token }: { token: string }) {
 
   const fetchProfile = async () => {
     try {
-      const res = await fetch("http://localhost:5001/api/about");
+      const apiUrl = import.meta.env.VITE_API_URL || "";
+      const res = await fetch(`${apiUrl}/api/about`);
       const data = await res.json();
       setProfile(data);
     } catch (err) {
@@ -28,7 +29,8 @@ export default function AboutAdminForm({ token }: { token: string }) {
   const handleSave = async () => {
     setSaving(true);
     try {
-      const res = await fetch("http://localhost:5001/api/about", {
+      const apiUrl = import.meta.env.VITE_API_URL || "";
+      const res = await fetch(`${apiUrl}/api/about`, {
         method: "PUT",
         headers: {
           "Content-Type": "application/json",
@@ -57,8 +59,9 @@ export default function AboutAdminForm({ token }: { token: string }) {
     const formData = new FormData();
     formData.append("profileImage", file);
 
+    const apiUrl = import.meta.env.VITE_API_URL || "";
     try {
-      const res = await fetch("http://localhost:5001/api/upload", {
+      const res = await fetch(`${apiUrl}/api/upload`, {
         method: "POST",
         headers: {
           "Authorization": `Bearer ${token}`

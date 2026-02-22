@@ -23,8 +23,9 @@ const BlogListing = () => {
     const fetchData = async () => {
       try {
         setLoading(true);
+        const apiUrl = import.meta.env.VITE_API_URL || "";
         // Fetch Posts
-        let url = 'http://localhost:5001/api/posts?status=published';
+        let url = `${apiUrl}/api/posts?status=published`;
         if (categoryParam) url += `&category=${categoryParam}`;
         if (searchQuery) url += `&search=${searchQuery}`;
         
@@ -43,7 +44,7 @@ const BlogListing = () => {
         }
 
         // Fetch Categories
-        const catsRes = await fetch('http://localhost:5001/api/categories');
+        const catsRes = await fetch(`${apiUrl}/api/categories`);
         if (catsRes.ok) {
           const catsData = await catsRes.json();
           setCategories(catsData.map((cat: any) => ({

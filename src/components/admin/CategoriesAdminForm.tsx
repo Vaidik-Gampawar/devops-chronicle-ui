@@ -38,7 +38,8 @@ export default function CategoriesAdminForm({ token }: { token: string }) {
   const fetchCategories = async () => {
     setLoading(true);
     try {
-      const res = await fetch("http://localhost:5001/api/categories");
+      const apiUrl = import.meta.env.VITE_API_URL || "";
+      const res = await fetch(`${apiUrl}/api/categories`);
       if (res.ok) {
         const data = await res.json();
         setCategories(data);
@@ -66,9 +67,10 @@ export default function CategoriesAdminForm({ token }: { token: string }) {
 
     setSubmitting(true);
     try {
+      const apiUrl = import.meta.env.VITE_API_URL || "";
       const url = formData._id 
-        ? `http://localhost:5001/api/categories/${formData._id}` 
-        : `http://localhost:5001/api/categories`;
+        ? `${apiUrl}/api/categories/${formData._id}` 
+        : `${apiUrl}/api/categories`;
       const method = formData._id ? "PUT" : "POST";
 
       const res = await fetch(url, {
@@ -114,7 +116,8 @@ export default function CategoriesAdminForm({ token }: { token: string }) {
   const confirmDelete = async () => {
     if (!deleteId) return;
     try {
-      const res = await fetch(`http://localhost:5001/api/categories/${deleteId}`, {
+      const apiUrl = import.meta.env.VITE_API_URL || "";
+      const res = await fetch(`${apiUrl}/api/categories/${deleteId}`, {
         method: "DELETE",
         headers: { "Authorization": `Bearer ${token}` }
       });

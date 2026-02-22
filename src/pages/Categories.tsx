@@ -14,16 +14,18 @@ const Categories = () => {
   useEffect(() => {
     const fetchCategories = async () => {
       try {
-        const res = await fetch("http://localhost:5001/api/categories");
-        if (res.ok) {
-          const data = await res.json();
-          setCategories(data.map((cat: any) => ({
-            title: cat.name,
-            description: cat.description,
-            iconString: cat.icon,
-            count: cat.count || 0
-          })));
+        const apiUrl = import.meta.env.VITE_API_URL || "";
+        const res = await fetch(`${apiUrl}/api/categories`);
+        if (!res.ok) {
+          throw new Error('Network response was not ok');
         }
+        const data = await res.json();
+        setCategories(data.map((cat: any) => ({
+          title: cat.name,
+          description: cat.description,
+          iconString: cat.icon,
+          count: cat.count || 0
+        })));
       } catch (err) {
         console.error("Failed to load categories", err);
       } finally {

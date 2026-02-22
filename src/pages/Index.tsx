@@ -26,8 +26,9 @@ const Index = () => {
     const fetchData = async () => {
       try {
         setLoading(true);
+        const apiUrl = import.meta.env.VITE_API_URL || "";
         // Fetch Posts
-        const postsRes = await fetch('http://localhost:5001/api/posts?status=published');
+        const postsRes = await fetch(`${apiUrl}/api/posts?status=published`);
         if (postsRes.ok) {
           const data = await postsRes.json();
           const mappedPosts = data.map((p: any) => ({
@@ -46,7 +47,7 @@ const Index = () => {
         }
 
         // Fetch Categories
-        const catsRes = await fetch('http://localhost:5001/api/categories');
+        const catsRes = await fetch(`${apiUrl}/api/categories`);
         if (catsRes.ok) {
           const catsData = await catsRes.json();
           setCategories(catsData.map((cat: any) => ({

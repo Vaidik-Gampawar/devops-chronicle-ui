@@ -19,7 +19,8 @@ export default function SettingsAdminForm({ token }: { token: string }) {
   const fetchSettings = async () => {
     setLoading(true);
     try {
-      const res = await fetch(`http://localhost:5001/api/settings/${activeTab.toLowerCase()}`, {
+      const apiUrl = import.meta.env.VITE_API_URL || "";
+      const res = await fetch(`${apiUrl}/api/settings/${activeTab.toLowerCase()}`, {
         headers: { "Authorization": `Bearer ${token}` }
       });
       if (res.ok) {
@@ -40,7 +41,8 @@ export default function SettingsAdminForm({ token }: { token: string }) {
   const handleSave = async () => {
     setSaving(true);
     try {
-      const res = await fetch(`http://localhost:5001/api/settings/${activeTab.toLowerCase()}`, {
+      const apiUrl = import.meta.env.VITE_API_URL || "";
+      const res = await fetch(`${apiUrl}/api/settings/${activeTab.toLowerCase()}`, {
         method: "PUT",
         headers: { "Content-Type": "application/json", "Authorization": `Bearer ${token}` },
         body: JSON.stringify(settings)

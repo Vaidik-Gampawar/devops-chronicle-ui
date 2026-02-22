@@ -97,7 +97,8 @@ const Admin = () => {
       setStatsLoading(true);
       setStatsError(null);
       try {
-        const apiUrl = "http://localhost:5001/api/posts/stats";
+        const apiUrlBase = import.meta.env.VITE_API_URL || "";
+        const apiUrl = `${apiUrlBase}/api/posts/stats`;
         console.log("Fetching from:", apiUrl);
         const res = await fetch(apiUrl, {
           headers: {

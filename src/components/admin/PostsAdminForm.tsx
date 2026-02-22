@@ -50,7 +50,10 @@ export default function PostsAdminForm({ token, hideForm = false }: { token: str
 
   const fetchTags = async () => {
     try {
-      const res = await fetch("http://localhost:5001/api/tags");
+      const apiUrl = import.meta.env.VITE_API_URL || "";
+      const res = await fetch(`${apiUrl}/api/tags`, {
+        headers: { "Authorization": `Bearer ${token}` }
+      });
       if (res.ok) {
         const data = await res.json();
         setPredefinedTags(data);
@@ -62,7 +65,10 @@ export default function PostsAdminForm({ token, hideForm = false }: { token: str
 
   const fetchCategories = async () => {
     try {
-      const res = await fetch("http://localhost:5001/api/categories");
+      const apiUrl = import.meta.env.VITE_API_URL || "";
+      const res = await fetch(`${apiUrl}/api/categories`, {
+        headers: { "Authorization": `Bearer ${token}` }
+      });
       if (res.ok) {
         const data = await res.json();
         setDynamicCategories(data);
@@ -75,7 +81,10 @@ export default function PostsAdminForm({ token, hideForm = false }: { token: str
   const fetchPosts = async () => {
     setLoading(true);
     try {
-      const res = await fetch("http://localhost:5001/api/posts");
+      const apiUrl = import.meta.env.VITE_API_URL || "";
+      const res = await fetch(`${apiUrl}/api/posts`, {
+        headers: { "Authorization": `Bearer ${token}` }
+      });
       if (res.ok) {
         const data = await res.json();
         setPosts(data);
@@ -116,7 +125,8 @@ export default function PostsAdminForm({ token, hideForm = false }: { token: str
     formPayload.append("profileImage", file); // Reusing upload route which expects 'profileImage' field
 
     try {
-      const res = await fetch("http://localhost:5001/api/upload", {
+      const apiUrl = import.meta.env.VITE_API_URL || "";
+      const res = await fetch(`${apiUrl}/api/upload`, {
         method: "POST",
         headers: { "Authorization": `Bearer ${token}` },
         body: formPayload
@@ -156,9 +166,10 @@ export default function PostsAdminForm({ token, hideForm = false }: { token: str
     };
 
     try {
+      const apiUrl = import.meta.env.VITE_API_URL || "";
       const url = formData._id 
-        ? `http://localhost:5001/api/posts/${formData._id}` 
-        : `http://localhost:5001/api/posts`;
+        ? `${apiUrl}/api/posts/${formData._id}` 
+        : `${apiUrl}/api/posts`;
       const method = formData._id ? "PUT" : "POST";
 
       const res = await fetch(url, {

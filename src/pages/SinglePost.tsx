@@ -16,13 +16,17 @@ const SinglePost = () => {
     const fetchPost = async () => {
       try {
         setLoading(true);
-        const res = await fetch(`http://localhost:5001/api/posts/${slug}`);
+        const apiUrl = import.meta.env.VITE_API_URL || "";
+        const res = await fetch(`${apiUrl}/api/posts/${slug}`);
         if (res.ok) {
           const data = await res.json();
           setPost(data);
+        } else {
+          throw new Error('Post not found');
         }
       } catch (error) {
         console.error("Failed to fetch post", error);
+        setPost(null); // Ensure post is null if fetch fails
       } finally {
         setLoading(false);
       }

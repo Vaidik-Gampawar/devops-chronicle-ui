@@ -2,30 +2,54 @@ const express = require('express');
 const router = express.Router();
 const multer = require('multer');
 const path = require('path');
+const cloudinary = require('cloudinary').v2;
+const { CloudinaryStorage } = require('multer-storage-cloudinary');
 const { protect } = require('../middleware/authMiddleware');
 
-// Configure multer storage
-const storage = multer.diskStorage({
-  destination: function (req, file, cb) {
-    // Save files directly into the backend/uploads directory
-    cb(null, 'uploads/');
-  },
-  filename: function (req, file, cb) {
-    // Generate a unique filename: profile-123456789.jpg
-    cb(null, 'profile-' + Date.now() + path.extname(file.originalname));
-  }
-});
+// Cloudinary Configuration
+const useCloudinary = process.env.CLOUDINARY_CLOUD_NAME && 
+                     process.env.CLOUDINARY_API_KEY && 
+                     process.env.CLOUDINARY_API_SECRET;
 
-// File filter to accept images only
-const fileFilter = (req, file, cb) => {
-  if (file.mimetype.startsWith('image/')) {
-    cb(null, true);
-  } else {
-    cb(new Error('Not an image! Please upload an image.'), false);
-  }
-};
+let upload;
 
-const upload = multer({ storage: storage, fileFilter: fileFilter });
+if (useCloudinary) {
+  console.log('Using Cloudinary for uploads');
+  cloudinary.config({
+    cloud_name: process.env.CLOUDINARY_CLOUD_NAME,
+    api_key: process.env.CLOUDINARY_API_KEY,
+    api_secret: process.env.CLOUDINARY_API_SECRET
+  });
+
+  const storage = new CloudinaryStorage({
+    cloudinary: cloudinary,
+    params: {
+      folder: 'devops-chronicle',
+      allowed_formats: ['jpg', 'png', 'jpeg', 'webp'],
+      transformation: [{ width: 1000, height: 1000, crop: 'limit' }]
+    },
+  });
+  upload = multer({ storage: storage });
+} else {
+  console.log('Cloudinary credentials missing, falling back to local storage');
+  const storage = multer.diskStorage({
+    destination: function (req, file, cb) {
+      cb(null, 'uploads/');
+    },
+    filename: function (req, file, cb) {
+      cb(null, 'profile-' + Date.now() + path.extname(file.originalname));
+    }
+  });
+  
+  const fileFilter = (req, file, cb) => {
+    if (file.mimetype.startsWith('image/')) {
+      cb(null, true);
+    } else {
+      cb(new Error('Not an image! Please upload an image.'), false);
+    }
+  };
+  upload = multer({ storage: storage, fileFilter: fileFilter });
+}
 
 // Admin-only upload route
 router.post('/', protect, upload.single('profileImage'), (req, res) => {
@@ -33,9 +57,10 @@ router.post('/', protect, upload.single('profileImage'), (req, res) => {
     return res.status(400).json({ message: 'No file uploaded' });
   }
 
-  // Construct the URL to access the uploaded file
-  // Using the request host to dynamically build the full URL (e.g. http://localhost:5001/uploads/image.jpg)
-  const fileUrl = `${req.protocol}://${req.get('host')}/uploads/${req.file.filename}`;
+  // Cloudinary returns 'path' or 'secure_url', local multer returns 'filename' or 'path'
+  const fileUrl = useCloudinary ? req.file.path : `${req.protocol}://${req.get('host')}/uploads/${req.file.filename}`;
+  
+  console.log('File uploaded:', fileUrl);
   
   res.status(200).json({ 
     message: 'Image uploaded successfully',
