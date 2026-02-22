@@ -218,7 +218,8 @@ export default function PostsAdminForm({ token, hideForm = false }: { token: str
   const confirmDelete = async () => {
     if (!deleteId) return;
     try {
-      const res = await fetch(`http://localhost:5001/api/posts/${deleteId}`, {
+      const apiUrl = import.meta.env.VITE_API_URL || "";
+      const res = await fetch(`${apiUrl}/api/posts/${deleteId}`, {
         method: "DELETE",
         headers: { "Authorization": `Bearer ${token}` }
       });

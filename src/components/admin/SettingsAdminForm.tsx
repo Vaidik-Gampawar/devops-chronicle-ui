@@ -63,7 +63,8 @@ export default function SettingsAdminForm({ token }: { token: string }) {
     
     setSaving(true);
     try {
-      const res = await fetch(`http://localhost:5001/api/settings/change-password`, {
+      const apiUrl = import.meta.env.VITE_API_URL || "";
+      const res = await fetch(`${apiUrl}/api/settings/change-password`, {
         method: "PUT",
         headers: { "Content-Type": "application/json", "Authorization": `Bearer ${token}` },
         body: JSON.stringify({
