@@ -130,35 +130,44 @@ const About = () => {
             </div>
           </motion.div>
 
-          {/* Skills Grid */}
-          <div className="lg:col-span-2 grid grid-cols-1 sm:grid-cols-2 gap-6">
-            {[
-              { title: "Infrastructure", skills: ["Kubernetes", "Terraform", "AWS", "GCP"], icon: Cloud },
-              { title: "Automation", skills: ["CI/CD", "Ansible", "Python", "Bash"], icon: Cpu },
-              { title: "Containers", skills: ["Docker", "Podman", "Helm", "Registry"], icon: Container },
-              { title: "Observability", skills: ["Prometheus", "Grafana", "ELK", "Logs"], icon: Monitor }
-            ].map((section, idx) => (
-              <motion.div
-                key={section.title}
-                initial={{ opacity: 0, y: 20 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true }}
-                transition={{ delay: idx * 0.1 }}
-                className="frost-card p-8 rounded-2xl group hover:border-frost-500/30 transition-all"
-              >
-                <div className="h-10 w-10 flex items-center justify-center bg-frost-500/10 text-frost-500 rounded-lg mb-6 group-hover:bg-frost-500 group-hover:text-arctic-dark transition-all">
-                  <section.icon className="h-5 w-5" />
-                </div>
-                <h3 className="text-lg font-bold text-frost-100 mb-4 font-heading">{section.title}</h3>
-                <div className="flex flex-wrap gap-2">
-                  {section.skills.map(s => (
-                    <span key={s} className="px-3 py-1 bg-white/5 rounded-md text-[10px] uppercase font-bold text-frost-300 tracking-widest border border-white/5">
-                      {s}
-                    </span>
-                  ))}
-                </div>
-              </motion.div>
-            ))}
+          {/* Skills Section */}
+          <div className="lg:col-span-2 space-y-12">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-12 gap-y-10">
+              {profile.skills?.map((skill: any, idx: number) => (
+                <motion.div
+                  key={skill.name}
+                  initial={{ opacity: 0, y: 20 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true }}
+                  transition={{ delay: idx * 0.05 }}
+                  className="space-y-3"
+                >
+                  <div className="flex justify-between items-end">
+                    <div className="flex items-center gap-2">
+                      <div className="h-1.5 w-1.5 rounded-full bg-frost-500 animate-pulse" />
+                      <span className="text-sm font-bold text-frost-100 font-heading uppercase tracking-wider">{skill.name}</span>
+                    </div>
+                    <span className="text-[10px] font-mono font-bold text-frost-500 tracking-tighter">{skill.percentage}%</span>
+                  </div>
+                  <div className="h-[3px] w-full bg-white/5 rounded-full overflow-hidden border border-white/5">
+                    <motion.div
+                      initial={{ width: 0 }}
+                      whileInView={{ width: `${skill.percentage}%` }}
+                      viewport={{ once: true }}
+                      transition={{ duration: 1.5, delay: 0.2 + idx * 0.05, ease: [0.16, 1, 0.3, 1] }}
+                      className="h-full bg-gradient-to-r from-frost-500/20 via-frost-500 to-white shadow-[0_0_20px_rgba(34,211,238,0.4)]"
+                    />
+                  </div>
+                </motion.div>
+              ))}
+            </div>
+
+            {(!profile.skills || profile.skills.length === 0) && (
+              <div className="frost-card p-10 rounded-2xl border-dashed border-white/10 text-center">
+                <Terminal className="h-8 w-8 text-frost-500/20 mx-auto mb-4" />
+                <p className="text-sm text-frost-400 font-mono uppercase tracking-widest">Awaiting_Capability_Registry...</p>
+              </div>
+            )}
           </div>
         </div>
       </section>
