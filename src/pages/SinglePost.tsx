@@ -6,6 +6,7 @@ import ReactMarkdown from "react-markdown";
 import remarkBreaks from "remark-breaks";
 import Navbar from "@/components/layout/Navbar";
 import Footer from "@/components/layout/Footer";
+import { toast } from "sonner";
 
 const SinglePost = () => {
   const { slug } = useParams();
@@ -33,6 +34,27 @@ const SinglePost = () => {
     };
     fetchPost();
   }, [slug]);
+
+  const handleShare = (platform: string) => {
+    const url = window.location.href;
+    const title = post?.title || "DevOps Chronicle";
+
+    switch (platform) {
+      case 'Twitter':
+        window.open(`https://twitter.com/intent/tweet?text=${encodeURIComponent(title)}&url=${encodeURIComponent(url)}`, '_blank');
+        break;
+      case 'LinkedIn':
+        window.open(`https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(url)}`, '_blank');
+        break;
+      case 'Copy':
+        navigator.clipboard.writeText(url).then(() => {
+          toast.success("Link copied to clipboard!");
+        }).catch(() => {
+          toast.error("Failed to copy link.");
+        });
+        break;
+    }
+  };
 
   if (loading) {
     return (
@@ -156,7 +178,11 @@ const SinglePost = () => {
                     { icon: Linkedin, name: 'LinkedIn' },
                     { icon: LinkIcon, name: 'Copy' }
                   ].map((platform) => (
-                    <button key={platform.name} className="flex flex-col items-center gap-3 p-4 bg-white/5 border border-white/10 rounded-xl text-[10px] font-bold text-frost-300 hover:bg-frost-500/10 hover:text-frost-100 hover:border-frost-500/20 transition-all uppercase tracking-widest">
+                    <button 
+                      key={platform.name} 
+                      onClick={() => handleShare(platform.name)}
+                      className="flex flex-col items-center gap-3 p-4 bg-white/5 border border-white/10 rounded-xl text-[10px] font-bold text-frost-300 hover:bg-frost-500/10 hover:text-frost-100 hover:border-frost-500/20 transition-all uppercase tracking-widest"
+                    >
                       <platform.icon className="h-5 w-5 text-frost-500" />
                       {platform.name}
                     </button>
