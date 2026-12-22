@@ -1,3 +1,4 @@
+import { Link } from "react-router-dom";
 import { motion } from "framer-motion";
 import { Terminal, Shield, Cpu, Zap, Globe, BookOpen, Code2, Rocket } from "lucide-react";
 import Navbar from "@/components/layout/Navbar";
@@ -93,7 +94,7 @@ const Documentation = () => {
               </div>
               <div className="p-4 bg-white/5 rounded-xl border border-white/5">
                 <h4 className="text-[10px] font-mono font-bold text-frost-500 uppercase mb-2">Styling</h4>
-                <p className="text-xs text-frost-200">Nordic Frost Design</p>
+                <p className="text-xs text-frost-200">Chronicle Terminal Design</p>
               </div>
               <div className="p-4 bg-white/5 rounded-xl border border-white/5">
                 <h4 className="text-[10px] font-mono font-bold text-frost-500 uppercase mb-2">Icons</h4>
@@ -152,12 +153,12 @@ const Documentation = () => {
             Ready to explore the modules? Dive into the archive or check out our active clusters.
           </p>
           <div className="flex flex-col sm:flex-row gap-4 justify-center">
-            <button className="px-8 py-4 bg-frost-500 text-arctic-dark rounded-xl font-bold uppercase tracking-widest text-xs shadow-frost hover:-translate-y-1 transition-all">
-              Launch_Archive
-            </button>
-            <button className="px-8 py-4 bg-white/5 text-frost-300 rounded-xl font-bold uppercase tracking-widest text-xs border border-white/10 hover:bg-white/10 transition-all">
-              View_Clusters
-            </button>
+            <Link to="/blog" className="px-8 py-4 bg-frost-500 text-arctic-dark rounded-xl font-bold uppercase tracking-widest text-xs shadow-frost hover:-translate-y-1 transition-all">
+              Explore the journal
+            </Link>
+            <Link to="/categories" className="px-8 py-4 bg-white/5 text-frost-300 rounded-xl font-bold uppercase tracking-widest text-xs border border-white/10 hover:bg-white/10 transition-all">
+              Explore topics
+            </Link>
           </div>
         </motion.div>
       </section>
