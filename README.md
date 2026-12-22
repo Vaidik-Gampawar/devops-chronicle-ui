@@ -1,73 +1,38 @@
-# Welcome to your Lovable project
+# DevOps Chronicle
 
-## Project info
+A personal DevOps field journal built with React, TypeScript, Vite, and Tailwind CSS. The public site uses a light neo-brutalist aesthetic inspired by the portfolio reference with a draggable globe, an interactive pipeline, searchable journal, topic navigation, and Markdown article pages.
 
-**URL**: https://lovable.dev/projects/REPLACE_WITH_PROJECT_ID
-
-## How can I edit this code?
-
-There are several ways of editing your application.
-
-**Use Lovable**
-
-Simply visit the [Lovable Project](https://lovable.dev/projects/REPLACE_WITH_PROJECT_ID) and start prompting.
-
-Changes made via Lovable will be committed automatically to this repo.
-
-**Use your preferred IDE**
-
-If you want to work locally using your own IDE, you can clone this repo and push changes. Pushed changes will also be reflected in Lovable.
-
-The only requirement is having Node.js & npm installed - [install with nvm](https://github.com/nvm-sh/nvm#installing-and-updating)
-
-Follow these steps:
+## Local development
 
 ```sh
-# Step 1: Clone the repository using the project's Git URL.
-git clone <YOUR_GIT_URL>
-
-# Step 2: Navigate to the project directory.
-cd <YOUR_PROJECT_NAME>
-
-# Step 3: Install the necessary dependencies.
-npm i
-
-# Step 4: Start the development server with auto-reloading and an instant preview.
+npm ci
 npm run dev
 ```
 
-**Edit a file directly in GitHub**
+Vite serves the site at `http://localhost:8080`. The checked-in development configuration points to `http://localhost:5001` for the existing Express API. Run the backend separately with its existing configuration, or override `VITE_API_URL` in `.env.development.local` to use another backend. Production uses same-origin `/api` requests unless `VITE_API_URL` is configured.
 
-- Navigate to the desired file(s).
-- Click the "Edit" button (pencil icon) at the top right of the file view.
-- Make your changes and commit the changes.
+The UI preserves the existing `/api/posts`, `/api/categories`, and `/api/about` contracts. Actual entries and author details come from the backend; the journal displays a retry state if that service is unavailable. No example posts are substituted for your writing. The pipeline is a browser-only illustration and does not execute infrastructure commands.
 
-**Use GitHub Codespaces**
+## Checks
 
-- Navigate to the main page of your repository.
-- Click on the "Code" button (green button) near the top right.
-- Select the "Codespaces" tab.
-- Click on "New codespace" to launch a new Codespace environment.
-- Edit files directly within the Codespace and commit and push your changes once you're done.
+```sh
+npm run build
+npx tsc --noEmit -p tsconfig.app.json
+npm test
+```
 
-## What technologies are used for this project?
+Interaction tests cover pipeline execution, stage selection, combined journal filters, pagination, learning-path filters, Markdown outline anchors, code copying, and clipboard failure recovery. Public routes load independently, keeping the admin interface out of the homepage bundle.
 
-This project is built with:
+## Routes
 
-- Vite
-- TypeScript
-- React
-- shadcn-ui
-- Tailwind CSS
+- `/` — Home, featured entry, latest journal entries, and topics
+- `/blog` — Searchable journal, with `q`, `category`, and `page` URL parameters
+- `/blog/:slug` — Markdown article and sharing controls
+- `/categories` — Browse topics
+- `/about` — Author profile, skills, and journey
+- `/documentation` — Project background
+- `/admin` — Existing administration interface
 
-## How can I deploy this project?
+## Design
 
-Simply open [Lovable](https://lovable.dev/projects/REPLACE_WITH_PROJECT_ID) and click on Share -> Publish.
-
-## Can I connect a custom domain to my Lovable project?
-
-Yes, you can!
-
-To connect a domain, navigate to Project > Settings > Domains and click Connect Domain.
-
-Read more here: [Setting up a custom domain](https://docs.lovable.dev/features/custom-domain#custom-domain)
+The visual system uses Syne and Space Mono, a dotted background, thick borders, forest green, lime, and muted purple accents, and hard offset shadows. Shared styles and responsive breakpoints live in `src/index.css`. Brand colors and compatibility tokens are in `tailwind.config.ts`. Data types and cached public queries live in `src/lib/chronicle.ts`. Articles include an automatic section index, reading progress, and code-copy controls. The homepage offers three guided topic paths. The interface includes keyboard search (`⌘K` / `Ctrl+K`), visible focus indicators, reduced-motion support, mobile navigation, and loading, empty, and error states.

@@ -1,181 +1,139 @@
-import { useState, useEffect } from "react";
-import { useSearchParams, Link } from "react-router-dom";
-import { motion } from "framer-motion";
-import { Terminal, ArrowRight, Settings, Search } from "lucide-react";
+import { Link, useSearchParams } from "react-router-dom";
+import { ArrowLeft, ArrowRight, Search, X } from "lucide-react";
 import Navbar from "@/components/layout/Navbar";
 import Footer from "@/components/layout/Footer";
 import PostCard from "@/components/blog/PostCard";
-import SearchBar from "@/components/blog/SearchBar";
-import BlogPagination from "@/components/blog/BlogPagination";
-
-const tags = ["docker", "linux", "kubernetes", "aws", "ci-cd", "terraform", "ansible", "nginx", "bash", "yaml", "prometheus", "grafana"];
-
-const BlogListing = () => {
-  const [searchParams, setSearchParams] = useSearchParams();
-  const categoryParam = searchParams.get("category");
-  const searchQuery = searchParams.get("q") || "";
-  
-  const [posts, setPosts] = useState<any[]>([]);
-  const [categories, setCategories] = useState<any[]>([]);
-  const [loading, setLoading] = useState(true);
-
-  useEffect(() => {
-    const fetchData = async () => {
-      try {
-        setLoading(true);
-        const apiUrl = import.meta.env.VITE_API_URL || "";
-        // Fetch Posts
-        let url = `${apiUrl}/api/posts?status=published`;
-        if (categoryParam) url += `&category=${categoryParam}`;
-        if (searchQuery) url += `&search=${searchQuery}`;
-        
-        const postsRes = await fetch(url);
-        if (postsRes.ok) {
-          const data = await postsRes.json();
-          setPosts(data.map((p: any) => ({
-            title: p.title,
-            description: p.content.substring(0, 150) + "...",
-            categories: p.categories || [],
-            date: new Date(p.createdAt).toLocaleDateString(),
-            readTime: p.readTime || "5 min read",
-            image: p.featuredImage || undefined,
-            slug: "/blog/" + p.slug
-          })));
-        }
-
-        // Fetch Categories
-        const catsRes = await fetch(`${apiUrl}/api/categories`);
-        if (catsRes.ok) {
-          const catsData = await catsRes.json();
-          setCategories(catsData.map((cat: any) => ({
-            name: cat.name,
-            count: cat.count || 0
-          })));
-        }
-      } catch (error) {
-        console.error("Failed to fetch data", error);
-      } finally {
-        setLoading(false);
-      }
-    };
-    fetchData();
-  }, [categoryParam, searchQuery]);
-
-  return (
-    <div className="min-h-screen bg-background relative selection:bg-frost-500/30">
-      <Navbar />
-      
-      <div className="container mx-auto px-4 pt-32 pb-24">
-        <div className="flex flex-col md:flex-row gap-12">
-          {/* Main Content */}
-          <div className="flex-grow space-y-12">
-            <motion.div
-              initial={{ opacity: 0, x: -20 }}
-              animate={{ opacity: 1, x: 0 }}
-              className="space-y-4 mb-16"
-            >
-              <h1 className="text-4xl md:text-6xl font-bold font-heading text-frost-100 tracking-tighter">
-                Archive <span className="text-frost-500">Index</span>
-              </h1>
-              <p className="text-frost-300 font-light flex items-center gap-2">
-                <Terminal className="h-4 w-4 text-frost-500" />
-                {categoryParam 
-                  ? `Filtering modules by cluster: ${categoryParam}` 
-                  : searchQuery 
-                    ? `Searching archive for: "${searchQuery}"` 
-                    : "Browsing all deployed technical modules"}
-              </p>
-            </motion.div>
-
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-10">
-              {loading ? (
-                <div className="col-span-full py-24 text-center">
-                  <div className="h-10 w-10 border-2 border-frost-500 border-t-transparent rounded-full animate-spin mx-auto mb-4" />
-                  <p className="font-mono text-xs text-frost-500">Syncing log entries...</p>
-                </div>
-              ) : posts.length > 0 ? (
-                posts.map((post) => (
-                  <PostCard key={post.title} {...post} />
-                ))
-              ) : (
-                <div className="col-span-full py-24 text-center frost-card rounded-3xl">
-                  <div className="text-frost-300 font-mono italic">Logbook Empty. No documentation matches the current filter.</div>
-                </div>
-              )}
-            </div>
-
-            <BlogPagination />
-          </div>
-
-          {/* Sidebar */}
-          <aside className="w-full md:w-80 space-y-10">
-            <div className="frost-card p-8 rounded-2xl">
-              <h3 className="text-xs font-mono font-bold uppercase tracking-[0.3em] text-frost-500 mb-8 flex items-center gap-2">
-                <span className="h-2 w-2 bg-frost-500 rounded-full animate-pulse" />
-                Query_Search
-              </h3>
-              <SearchBar />
-            </div>
-
-            <div className="frost-card p-8 rounded-2xl">
-              <h3 className="text-xs font-mono font-bold uppercase tracking-[0.3em] text-frost-500 mb-8 flex items-center gap-2">
-                <Terminal className="h-4 w-4" />
-                Cluster_Filter
-              </h3>
-              <div className="space-y-2">
-                <button
-                  onClick={() => setSearchParams({})}
-                  className={`w-full text-left px-4 py-3 rounded-lg text-sm font-bold transition-all duration-300 flex items-center justify-between group ${
-                    !categoryParam
-                      ? "bg-frost-500 text-arctic-dark shadow-frost"
-                      : "text-frost-300 hover:bg-white/5 hover:text-frost-100 border border-transparent hover:border-white/10"
-                  }`}
-                >
-                  All Entries
-                  <ArrowRight className={`h-3 w-3 transition-transform ${!categoryParam ? "translate-x-0" : "-translate-x-2 opacity-0 group-hover:translate-x-0 group-hover:opacity-100"}`} />
-                </button>
-                {categories.map((cat) => (
-                  <button
-                    key={cat.name}
-                    onClick={() => setSearchParams({ category: cat.name })}
-                    className={`w-full text-left px-4 py-3 rounded-lg text-sm font-bold transition-all duration-300 flex items-center justify-between group ${
-                      categoryParam === cat.name
-                        ? "bg-frost-500 text-arctic-dark shadow-frost"
-                        : "text-frost-300 hover:bg-white/5 hover:text-frost-100 border border-transparent hover:border-white/10"
-                    }`}
-                  >
-                    {cat.name}
-                    <span className={`text-[10px] font-mono px-2 py-0.5 rounded ${categoryParam === cat.name ? "bg-arctic-dark/20" : "bg-white/5"}`}>{cat.count}</span>
-                    <ArrowRight className={`h-3 w-3 transition-transform ${categoryParam === cat.name ? "translate-x-0" : "-translate-x-2 opacity-0 group-hover:translate-x-0 group-hover:opacity-100"}`} />
-                  </button>
-                ))}
-              </div>
-            </div>
-
-            <div className="frost-card p-8 rounded-2xl overflow-hidden">
-              <h3 className="text-xs font-mono font-bold uppercase tracking-[0.3em] text-frost-500 mb-8 flex items-center gap-2">
-                <Settings className="h-4 w-4" />
-                Tag_Registry
-              </h3>
-              <div className="flex flex-wrap gap-2">
-                {tags.map((tag) => (
-                  <Link
-                    key={tag}
-                    to={`/blog?q=${tag}`}
-                    className="px-3 py-1.5 rounded-lg bg-white/5 border border-white/10 text-[10px] font-bold text-frost-300 hover:text-frost-500 hover:border-frost-500/40 transition-all uppercase tracking-widest"
-                  >
-                    #{tag}
-                  </Link>
-                ))}
-              </div>
-            </div>
-          </aside>
-        </div>
-      </div>
-
-      <Footer />
-    </div>
+import ContentState from "@/components/chronicle/ContentState";
+import { postCard, topics, useCategories, usePosts } from "@/lib/chronicle";
+const PAGE_SIZE = 9;
+export default function BlogListing() {
+  const [params, setParams] = useSearchParams();
+  const category = params.get("category") || "";
+  const query = params.get("q") || "";
+  const posts = usePosts();
+  const categories = useCategories();
+  const filtered = (posts.data || []).filter(
+    (post) =>
+      (!category || post.categories?.includes(category)) &&
+      (!query ||
+        `${post.title} ${post.content} ${post.tags?.join(" ")} ${post.categories?.join(" ")}`
+          .toLowerCase()
+          .includes(query.toLowerCase())),
   );
-};
-
-export default BlogListing;
+  const pageCount = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
+  const page = Math.min(
+    Math.max(1, Math.floor(Number(params.get("page"))) || 1),
+    pageCount,
+  );
+  function update(key: string, value: string) {
+    const next = new URLSearchParams(params);
+    if (value) next.set(key, value);
+    else next.delete(key);
+    if (key !== "page") next.delete("page");
+    setParams(next, { replace: key === "q" });
+  }
+  const names = (categories.data?.length ? categories.data : topics).map(
+    (item) => item.name,
+  );
+  return (
+    <>
+      <Navbar />
+      <main className="shell" id="main-content">
+        <header className="page-intro">
+          <div className="eyebrow">
+            <span className="status-dot" /> THE JOURNAL / EVERY COMMIT COUNTS
+          </div>
+          <h1>
+            Notes from the journey<span className="lime">.</span>
+          </h1>
+          <p>
+            A growing collection of things I’ve built, broken, and figured out.
+            Grab a topic and follow the thread.
+          </p>
+        </header>
+        <section className="listing-content">
+          <div className="listing-toolbar">
+            <div className="search-field listing-search">
+              <Search size={17} />
+              <label className="sr-only" htmlFor="journal-search">
+                Search journal
+              </label>
+              <input
+                id="journal-search"
+                type="search"
+                placeholder="Search the journal…"
+                value={query}
+                onChange={(event) => update("q", event.target.value)}
+              />
+            </div>
+            <span className="mono">
+              {posts.isPending
+                ? "LOADING ENTRIES…"
+                : `${String(filtered.length).padStart(2, "0")} ${filtered.length === 1 ? "ENTRY" : "ENTRIES"}${category ? ` / ${category}` : " / THE FULL COLLECTION"}`}
+            </span>
+          </div>
+          <div className="journal-filter">
+            <div className="filter-tabs" aria-label="Filter by topic">
+              {[
+                "",
+                ...new Set([...names, ...(category ? [category] : [])]),
+              ].map((name) => (
+                <button
+                  key={name}
+                  className={category === name ? "selected" : ""}
+                  aria-pressed={category === name}
+                  onClick={() => update("category", name)}
+                >
+                  {name || "All entries"}
+                </button>
+              ))}
+            </div>
+            {(query || category) && (
+              <Link to="/blog" className="text-link">
+                <X size={12} /> Clear
+              </Link>
+            )}
+          </div>
+          {posts.isPending || posts.isError || !filtered.length ? (
+            <ContentState
+              loading={posts.isPending}
+              error={posts.isError}
+              retry={() => posts.refetch()}
+              empty={
+                query || category ? "No entries match this search." : undefined
+              }
+            />
+          ) : (
+            <div className="post-grid">
+              {filtered
+                .slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE)
+                .map((post) => (
+                  <PostCard key={post.slug} {...postCard(post)} />
+                ))}
+            </div>
+          )}
+          {pageCount > 1 && (
+            <nav className="pagination" aria-label="Journal pages">
+              <button
+                disabled={page <= 1}
+                onClick={() => update("page", String(page - 1))}
+              >
+                <ArrowLeft size={14} /> Previous
+              </button>
+              <span>
+                {page} / {pageCount}
+              </span>
+              <button
+                disabled={page >= pageCount}
+                onClick={() => update("page", String(page + 1))}
+              >
+                Next <ArrowRight size={14} />
+              </button>
+            </nav>
+          )}
+        </section>
+      </main>
+      <Footer />
+    </>
+  );
+}

@@ -14,9 +14,9 @@ export default {
     },
     extend: {
       fontFamily: {
-        sans: ["Inter", "sans-serif"],
-        heading: ["Space Grotesk", "sans-serif"],
-        mono: ["JetBrains Mono", "monospace"],
+        sans: ["Syne", "sans-serif"],
+        heading: ["Syne", "sans-serif"],
+        mono: ["Space Mono", "monospace"],
       },
       colors: {
         border: "hsl(var(--border))",
@@ -53,16 +53,16 @@ export default {
           foreground: "hsl(var(--card-foreground))",
         },
         frost: {
-          100: "#E5E9F0",
-          200: "#D8DEE9",
-          300: "#A7B2C3",
-          400: "#81A1C1",
-          500: "#88C0D0",
+          100: "#1D342E",
+          200: "#354C40",
+          300: "#656F67",
+          400: "#69756B",
+          500: "#176151",
         },
         arctic: {
-          dark: "#0B1B2B",
-          surface: "#1B2635",
-          highlight: "#8FBCBB",
+          dark: "#F6F3E9",
+          surface: "#FFFFFF",
+          highlight: "#EAF0DF",
         }
       },
       borderRadius: {
@@ -99,8 +99,8 @@ export default {
         "shimmer": "shimmer 2s infinite"
       },
       boxShadow: {
-        "frost": "0 8px 32px 0 rgba(136, 192, 208, 0.15)",
-        "frost-lg": "0 12px 48px 0 rgba(136, 192, 208, 0.2)",
+        "frost": "0 8px 32px 0 rgba(0, 0, 0, 0.15)",
+        "frost-lg": "0 12px 48px 0 rgba(0, 0, 0, 0.2)",
         "inner-light": "inset 0 1px 1px 0 rgba(255, 255, 255, 0.05)",
       },
       backdropBlur: {

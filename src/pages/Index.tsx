@@ -1,225 +1,368 @@
-import { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
-import { motion } from "framer-motion";
-import { ArrowRight, Terminal, Server, Cloud, GitBranch, Container, Monitor, BookOpen, Cpu } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import {
+  ArrowDown,
+  ArrowRight,
+  ArrowUpRight,
+  BookOpen,
+  GitBranch,
+  Github,
+  Terminal,
+} from "lucide-react";
 import Navbar from "@/components/layout/Navbar";
 import Footer from "@/components/layout/Footer";
+import LearningPaths from "@/components/chronicle/LearningPaths";
+import Pipeline from "@/components/chronicle/Pipeline";
+import LearningGlobe from "@/components/chronicle/LearningGlobe";
+import ContentState from "@/components/chronicle/ContentState";
 import PostCard from "@/components/blog/PostCard";
 import CategoryCard from "@/components/blog/CategoryCard";
-import heroBg from "@/assets/hero-bg.jpg";
-
-// Will fetch dynamically now
-
-
-// Will fetch dynamically now
-
-// Categories and filter buttons will be fetched dynamically
-const Index = () => {
-  const [featuredPost, setFeaturedPost] = useState<any>(null);
-  const [recentPosts, setRecentPosts] = useState<any[]>([]);
-  const [categories, setCategories] = useState<any[]>([]);
-  const [filterButtons, setFilterButtons] = useState<string[]>(["All"]);
-  const [activeCategory, setActiveCategory] = useState("All");
-  const [loading, setLoading] = useState(true);
-
+import { postCard, topics, useCategories, usePosts } from "@/lib/chronicle";
+export default function Index() {
+  const main = useRef<HTMLElement>(null);
   useEffect(() => {
-    const fetchData = async () => {
-      try {
-        setLoading(true);
-        const apiUrl = import.meta.env.VITE_API_URL || "";
-        // Fetch Posts
-        const postsRes = await fetch(`${apiUrl}/api/posts?status=published`);
-        if (postsRes.ok) {
-          const data = await postsRes.json();
-          const mappedPosts = data.map((p: any) => ({
-            title: p.title,
-            description: p.content.substring(0, 150) + "...",
-            categories: p.categories || [],
-            date: new Date(p.createdAt).toLocaleDateString(),
-            readTime: p.readTime || "5 min read",
-            image: p.featuredImage || undefined,
-            slug: "/blog/" + p.slug
-          }));
-          setRecentPosts(mappedPosts.slice(0, 6));
-          if (mappedPosts.length > 0) {
-            setFeaturedPost(mappedPosts[0]);
+    if (
+      !main.current ||
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    )
+      return;
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add("section-in-view");
+            observer.unobserve(entry.target);
           }
-        }
-
-        // Fetch Categories
-        const catsRes = await fetch(`${apiUrl}/api/categories`);
-        if (catsRes.ok) {
-          const catsData = await catsRes.json();
-          setCategories(catsData.map((cat: any) => ({
-            title: cat.name,
-            description: cat.description,
-            iconString: cat.icon,
-            count: cat.count || 0
-          })));
-          setFilterButtons(["All", ...catsData.map((cat: any) => cat.name)]);
-        }
-      } catch (error) {
-        console.error("Failed to fetch data", error);
-      } finally {
-        setLoading(false);
-      }
-    };
-    fetchData();
+        });
+      },
+      { threshold: 0.08 },
+    );
+    main.current
+      .querySelectorAll(
+        ".learning-section, .paths-section, .journal-section, .topics-section, .about-banner, .closing-section",
+      )
+      .forEach((section) => observer.observe(section));
+    return () => observer.disconnect();
   }, []);
-
+  const posts = usePosts();
+  const categories = useCategories();
+  const [filter, setFilter] = useState("All entries");
+  const allPosts = posts.data || [];
+  const availableTopics = categories.data?.length ? categories.data : topics;
+  const filters = [
+    "All entries",
+    ...availableTopics.slice(0, 5).map((category) => category.name),
+  ];
+  const recent = allPosts
+    .filter(
+      (post) => filter === "All entries" || post.categories?.includes(filter),
+    )
+    .slice(0, 3);
   return (
-    <div className="min-h-screen bg-background relative selection:bg-frost-500/30">
+    <>
       <Navbar />
-
-      {/* Hero */}
-      <section className="relative pt-32 pb-40 md:pt-48 md:pb-64 overflow-hidden z-10">
-        <div className="container mx-auto px-4 text-center relative z-20">
-          <motion.div
-            initial={{ opacity: 0, y: 30 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.8 }}
-            className="max-w-4xl mx-auto"
-          >
-            <div className="inline-flex items-center gap-2 px-4 py-2 bg-frost-500/10 text-frost-500 text-[10px] font-mono font-bold uppercase tracking-[0.3em] mb-12 border border-frost-500/20 backdrop-blur-sm rounded-full">
-              <Terminal className="h-3 w-3" />
-              <span>Arctic_Kernel_v2.0 // Active</span>
+      <main id="main-content" ref={main}>
+        <section className="hero shell">
+          <div className="hero-copy">
+            <div className="hero-badge mono">
+              <span className="status-dot" /> LEARNING IN PUBLIC. SHIPPING ALONG
+              THE WAY.
             </div>
-            
-            <h1 className="text-6xl md:text-8xl font-bold mb-10 leading-[0.9] tracking-tighter text-frost-100 font-heading">
-              Build. Automate. <span className="text-frost-500">Deploy.</span>
+            <h1>
+              DEVOPS
+              <br />
+              <span>
+                CHRONICLE<span className="hero-dot">.</span>
+              </span>
             </h1>
-            
-            <p className="text-lg md:text-xl text-frost-300 max-w-2xl mx-auto mb-16 leading-relaxed font-light">
-              Mastering the art of cloud infrastructure. A technical documentation archive focusing on modern DevOps, automation, and distributed systems.
+            <p className="hero-tagline">
+              Build. Break. Learn. <mark>Do it again.</mark>
             </p>
-            
-            <div className="flex flex-col sm:flex-row items-center justify-center gap-6">
-              <Link
-                to="/blog"
-                className="group relative px-10 py-5 bg-frost-500 text-arctic-dark font-bold text-sm uppercase tracking-[0.2em] transition-all duration-300 hover:scale-105 hover:shadow-frost rounded-xl"
-              >
-                Access Log Entries
+            <p className="hero-description">
+              Hey, I’m Vaidik. This is my DevOps journey, out in the open. Real
+              experiments with cloud infrastructure, containers, and automation.
+              The wins, the debugging, and everything in between.
+            </p>
+            <div className="hero-tags">
+              {[
+                "Linux",
+                "Docker",
+                "Kubernetes",
+                "AWS",
+                "Terraform",
+                "CI/CD",
+              ].map((tag) => (
+                <Link to={`/blog?q=${encodeURIComponent(tag)}`} key={tag}>
+                  {tag}
+                </Link>
+              ))}
+            </div>
+            <div className="hero-actions">
+              <Link to="/blog" className="button button-primary">
+                READ THE JOURNAL <ArrowUpRight size={17} />
               </Link>
-              <Link
-                to="/categories"
-                className="px-10 py-5 glass-button font-bold text-sm uppercase tracking-[0.2em] rounded-xl"
+              <Link to="/about" className="button button-outline">
+                <Terminal size={16} /> ABOUT ME
+              </Link>
+              <a
+                href="https://github.com/Vaidik-Gampawar"
+                className="button button-outline"
+                target="_blank"
+                rel="noreferrer"
               >
-                View Infrastructure
+                <Github size={16} />
+                <span className="sr-only">GitHub</span>
+              </a>
+            </div>
+            <div className="hero-caption mono">
+              <GitBranch size={13} /> DOCUMENTING THE PROCESS, NOT JUST THE
+              RESULTS.
+            </div>
+          </div>
+          <div className="hero-visual">
+            <LearningGlobe />
+            <div className="hero-mini-cards">
+              <Link to="/categories">
+                <BookOpen size={19} />
+                <span>
+                  <strong>THE KNOWLEDGE BASE</strong>
+                  <small>Notes from the learning curve</small>
+                </span>
+                <ArrowUpRight size={14} />
+              </Link>
+              <Link to="/blog?q=CI%2FCD">
+                <GitBranch size={19} />
+                <span>
+                  <strong>BUILD & AUTOMATE</strong>
+                  <small>One pipeline at a time</small>
+                </span>
+                <ArrowUpRight size={14} />
               </Link>
             </div>
-          </motion.div>
+          </div>
+          <span className="hero-side-label mono">
+            PERSONAL FIELD NOTES / V01 — ALWAYS IN PROGRESS
+          </span>
+        </section>
+        <section className="learning-section shell">
+          <div className="ruled-heading">
+            <span className="section-number">01</span>
+            <span>THE MINDSET / HOW I LEARN</span>
+            <i />
+          </div>
+          <div className="learning-board">
+            <div className="learning-cards">
+              {[
+                {
+                  icon: Terminal,
+                  title: "LEARN THE FUNDAMENTALS",
+                  value: "Understand it.",
+                  detail:
+                    "Start with the command line. Ask why before reaching for another tool.",
+                },
+                {
+                  icon: GitBranch,
+                  title: "BUILD SOMETHING REAL",
+                  value: "Try. Break. Repeat.",
+                  detail:
+                    "Put the theory to work. Follow the errors. Figure out what actually happens.",
+                },
+                {
+                  icon: BookOpen,
+                  title: "LEAVE A TRAIL",
+                  value: "Write it down.",
+                  detail:
+                    "Turn experiments into field notes. Make the next person’s first step easier.",
+                },
+              ].map((item, index) => (
+                <div
+                  className={`learning-card learning-color-${index}`}
+                  key={item.title}
+                >
+                  <div className="mono">
+                    <item.icon size={17} />
+                    {item.title}
+                  </div>
+                  <h2>{item.value}</h2>
+                  <p>{item.detail}</p>
+                </div>
+              ))}
+            </div>
+            <div className="learning-board-bottom mono">
+              <span>
+                <span className="status-dot" /> CURIOSITY IS THE ONLY
+                PREREQUISITE
+              </span>
+              <a href="#journal">
+                FOLLOW THE JOURNEY <ArrowRight size={16} />
+              </a>
+            </div>
+          </div>
+        </section>
+        <div className="stack-bar">
+          <div className="shell stack-inner">
+            <span className="mono stack-label">IN THE TOOLBOX</span>
+            <div className="stack-items">
+              {[
+                "Linux",
+                "Docker",
+                "Kubernetes",
+                "AWS",
+                "Terraform",
+                "GitHub Actions",
+              ].map((name, index) => (
+                <Link key={name} to={`/blog?q=${encodeURIComponent(name)}`}>
+                  <span className="stack-mark">
+                    {["⌘", "▧", "⎈", "aws", "◈", "⌥"][index]}
+                  </span>
+                  {name}
+                </Link>
+              ))}
+            </div>
+            <span className="mono stack-end">
+              + always exploring <ArrowDown size={12} />
+            </span>
+          </div>
         </div>
-        
-        {/* Background Decor */}
-        <div className="absolute top-0 left-0 w-full h-full pointer-events-none">
-          <div className="absolute top-[20%] left-[10%] w-[400px] h-[400px] bg-frost-500/10 rounded-full blur-[120px] animate-pulse-glow" />
-          <div className="absolute bottom-[20%] right-[10%] w-[300px] h-[300px] bg-secondary/10 rounded-full blur-[100px] animate-pulse-glow" />
-        </div>
-      </section>
-
-      {/* Featured Entry */}
-      {featuredPost && (
-        <section className="container mx-auto px-4 py-32 relative z-10">
-          <div className="flex flex-col md:flex-row items-end justify-between mb-16 gap-4">
-            <div className="space-y-4">
-              <h2 className="text-[10px] font-mono font-bold uppercase tracking-[0.4em] text-frost-500 flex items-center gap-3">
-                <span className="h-px w-8 bg-frost-500/30" />
-                Priority Transmission
-              </h2>
-              <div className="text-4xl md:text-6xl font-bold font-heading text-frost-100 tracking-tighter">
-                Featured <span className="text-frost-500">Module</span>
+        <LearningPaths />
+        <section className="journal-section shell" id="journal">
+          <div className="section-heading">
+            <div>
+              <div className="eyebrow">
+                <span className="section-index">02</span> THE JOURNAL / FIELD
+                NOTES
               </div>
+              <h2>
+                FRESH FROM THE TERMINAL<span className="lime">.</span>
+              </h2>
+              <p>Real experiments. Honest takeaways. Notes worth keeping.</p>
             </div>
-            <Link to="/blog" className="group flex items-center gap-3 text-xs font-bold text-frost-300 hover:text-frost-500 transition-all duration-300 uppercase tracking-widest">
-              Access Full Logbook <ArrowRight className="h-4 w-4 group-hover:translate-x-1" />
+            <Link to="/blog" className="text-link">
+              All entries <ArrowUpRight size={16} />
             </Link>
           </div>
-          <PostCard {...featuredPost} featured />
-        </section>
-      )}
-
-      {/* Recent Logs */}
-      <section className="relative z-10 py-32 bg-arctic-surface/30 backdrop-blur-sm border-y border-white/5">
-        <div className="container mx-auto px-4">
-          <div className="mb-20 text-center space-y-4">
-            <h2 className="text-[10px] font-mono font-bold uppercase tracking-[0.4em] text-frost-500">Continuous Integration</h2>
-            <div className="text-4xl md:text-6xl font-bold font-heading text-frost-100 tracking-tighter">
-              Latest <span className="text-frost-500">Deployments</span>
-            </div>
-            
-            <div className="flex flex-wrap justify-center gap-3 pt-10">
-              {filterButtons.map((btn) => (
+          {allPosts[0] && <PostCard {...postCard(allPosts[0])} featured />}
+          <div className="journal-filter">
+            <div
+              className="filter-tabs"
+              role="group"
+              aria-label="Filter journal entries"
+            >
+              {filters.map((name) => (
                 <button
-                  key={btn}
-                  onClick={() => setActiveCategory(btn)}
-                  className={`px-6 py-2 rounded-full text-[10px] font-bold uppercase tracking-widest transition-all duration-300 border ${
-                    activeCategory === btn
-                      ? "bg-frost-500 text-arctic-dark border-frost-500 shadow-frost"
-                      : "text-frost-300 bg-white/5 hover:text-frost-100 hover:border-frost-500/40 border-white/10"
-                  }`}
+                  key={name}
+                  onClick={() => setFilter(name)}
+                  aria-pressed={filter === name}
+                  className={filter === name ? "selected" : ""}
                 >
-                  {btn}
+                  {name}
+                  {name === "All entries" && (
+                    <span>
+                      {posts.data
+                        ? String(allPosts.length).padStart(2, "0")
+                        : "—"}
+                    </span>
+                  )}
                 </button>
               ))}
             </div>
+            <span className="mono latest-label">
+              LATEST ENTRIES <ArrowDown size={12} />
+            </span>
           </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-10">
-            {loading ? (
-              <div className="col-span-full h-64 flex flex-col items-center justify-center space-y-6">
-                <div className="h-12 w-12 border-2 border-frost-500 border-t-transparent rounded-full animate-spin shadow-frost"></div>
-                <p className="font-mono text-[10px] font-bold text-frost-500 tracking-[0.3em] animate-pulse">SYNCHRONIZING_ARCHIVE...</p>
-              </div>
-            ) : recentPosts.length > 0 ? (
-              recentPosts
-                .filter(post => activeCategory === "All" || post.categories.includes(activeCategory))
-                .map((post) => (
-                  <PostCard key={post.title} {...post} />
-                ))
-            ) : (
-              <div className="col-span-full text-center py-20 frost-card rounded-3xl">
-                <div className="text-frost-400 font-mono text-sm tracking-widest uppercase">End of transmission. Archive empty.</div>
-              </div>
-            )}
-          </div>
-        </div>
-      </section>
-
-      {/* Categories */}
-      <section className="container mx-auto px-4 py-32 relative z-10">
-        <div className="flex flex-col md:flex-row items-end justify-between mb-16 gap-4">
-          <div className="space-y-4">
-            <h2 className="text-[10px] font-mono font-bold uppercase tracking-[0.4em] text-frost-500 flex items-center gap-3">
-              <span className="h-px w-8 bg-frost-500/30" />
-              Node Infrastructure
-            </h2>
-            <div className="text-4xl md:text-6xl font-bold font-heading text-frost-100 tracking-tighter">
-              Cluster <span className="text-frost-500">Registry</span>
-            </div>
-          </div>
-          <Link to="/categories" className="group flex items-center gap-3 text-xs font-bold text-frost-300 hover:text-frost-500 transition-all duration-300 uppercase tracking-widest">
-            Map All Clusters <ArrowRight className="h-4 w-4 group-hover:translate-x-1" />
-          </Link>
-        </div>
-        
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-10">
-          {loading ? (
-            <div className="col-span-full h-64 flex items-center justify-center">
-              <div className="h-10 w-10 border-2 border-frost-500 border-t-transparent rounded-full animate-spin"></div>
-            </div>
-          ) : categories.length > 0 ? (
-            categories.slice(0, 6).map((cat, i) => (
-              <CategoryCard key={cat.title} {...cat} index={i} />
-            ))
+          {posts.isPending || posts.isError || !recent.length ? (
+            <ContentState
+              loading={posts.isPending}
+              error={posts.isError}
+              retry={() => posts.refetch()}
+              empty={
+                filter === "All entries"
+                  ? undefined
+                  : `No ${filter} entries just yet.`
+              }
+            />
           ) : (
-            <div className="col-span-full text-center py-12 text-frost-400 font-mono tracking-widest">Cluster discovery failed. Registry Offline.</div>
+            <div className="post-grid">
+              {recent.map((post) => (
+                <PostCard key={post.slug} {...postCard(post)} />
+              ))}
+            </div>
           )}
-        </div>
-      </section>
-
+        </section>
+        <section className="topics-section">
+          <div className="shell">
+            <div className="section-heading">
+              <div>
+                <div className="eyebrow">
+                  <span className="section-index">03</span> FOLLOW YOUR
+                  CURIOSITY
+                </div>
+                <h2>
+                  EXPLORE THE TOOLBOX<span className="lime">.</span>
+                </h2>
+              </div>
+              <Link to="/categories" className="text-link">
+                Explore all topics <ArrowUpRight size={16} />
+              </Link>
+            </div>
+            <div className="topic-grid">
+              {availableTopics.slice(0, 6).map((topic, index) => (
+                <CategoryCard
+                  key={topic.name}
+                  title={topic.name}
+                  description={topic.description}
+                  iconString={topic.icon}
+                  count={topic.count}
+                  index={index}
+                />
+              ))}
+            </div>
+          </div>
+        </section>
+        <section className="about-banner shell">
+          <Pipeline />
+          <div className="about-banner-copy">
+            <div className="eyebrow">
+              <span className="section-index">04</span> THE HUMAN BEHIND THE
+              COMMITS
+            </div>
+            <h2>
+              NO SHORTCUTS.
+              <br />
+              JUST SHOWING UP.
+            </h2>
+            <p>
+              This is my corner of the internet to document the process. Not
+              just the polished results, but the late-night debugging, the small
+              wins, and the lessons that stick.
+            </p>
+            <Link to="/about" className="text-link">
+              A little more about me <ArrowUpRight size={16} />
+            </Link>
+          </div>
+        </section>
+        <section className="closing-section shell">
+          <div className="closing-icon">
+            <BookOpen size={24} />
+          </div>
+          <div>
+            <h2>THE NEXT COMMIT STARTS HERE.</h2>
+            <p>
+              Follow the code, explore the notes, and build something of your
+              own.
+            </p>
+          </div>
+          <a
+            href="https://github.com/Vaidik-Gampawar"
+            target="_blank"
+            rel="noreferrer"
+            className="button button-outline"
+          >
+            <Github size={16} /> Follow on GitHub <ArrowUpRight size={15} />
+          </a>
+        </section>
+      </main>
       <Footer />
-    </div>
+    </>
   );
-};
-
-export default Index;
+}
