@@ -104,3 +104,41 @@ test("connection failures return an uncached 503 without exposing secrets", asyn
     log.mock.restore();
   }
 });
+
+test("health, content, and login endpoints all wait for a configured database", async () => {
+  const oldMode = process.env.NODE_ENV;
+  const oldUri = process.env.MONGO_URI;
+  process.env.NODE_ENV = "production";
+  process.env.MONGO_URI = "";
+  const errorLog = mock.method(console, "error", () => {});
+  let server;
+  try {
+    const app = require("../server");
+    server = await new Promise((resolve) => {
+      const listener = app.listen(0, "127.0.0.1", () => resolve(listener));
+    });
+    for (const [path, method] of [
+      ["/api/health", "GET"],
+      ["/api/posts", "GET"],
+      ["/api/auth/login", "POST"],
+    ]) {
+      const response = await fetch(
+        `http://127.0.0.1:${server.address().port}${path}`,
+        { method },
+      );
+      assert.equal(response.status, 503, path);
+      assert.equal(
+        (await response.json()).code,
+        "DATABASE_NOT_CONFIGURED",
+        path,
+      );
+    }
+  } finally {
+    if (server) await new Promise((resolve) => server.close(resolve));
+    errorLog.mock.restore();
+    if (oldMode === undefined) delete process.env.NODE_ENV;
+    else process.env.NODE_ENV = oldMode;
+    if (oldUri === undefined) delete process.env.MONGO_URI;
+    else process.env.MONGO_URI = oldUri;
+  }
+});

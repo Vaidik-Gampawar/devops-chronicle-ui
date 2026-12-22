@@ -20,7 +20,14 @@ app.get("/api/health", requireDatabase, (req, res) => {
 
 // The first request awaits connection; warm invocations reuse the connection.
 app.use(
-  ["/api/about", "/api/posts", "/api/categories", "/api/tags", "/api/settings"],
+  [
+    "/api/about",
+    "/api/auth",
+    "/api/posts",
+    "/api/categories",
+    "/api/tags",
+    "/api/settings",
+  ],
   requireDatabase,
 );
 
