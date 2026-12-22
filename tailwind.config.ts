@@ -53,16 +53,16 @@ export default {
           foreground: "hsl(var(--card-foreground))",
         },
         frost: {
-          100: "#1A1A2E",
-          200: "#363649",
-          300: "#656572",
-          400: "#737380",
-          500: "#FF6B35",
+          100: "#1D342E",
+          200: "#354C40",
+          300: "#656F67",
+          400: "#69756B",
+          500: "#176151",
         },
         arctic: {
-          dark: "#FAFAFA",
+          dark: "#F6F3E9",
           surface: "#FFFFFF",
-          highlight: "#FFF0E9",
+          highlight: "#EAF0DF",
         }
       },
       borderRadius: {

@@ -52,8 +52,8 @@ export default function LearningGlobe() {
         mapSamples: 18000,
         mapBrightness: 6,
         baseColor: [1, 1, 1],
-        markerColor: [1, 0.42, 0.21],
-        glowColor: [1, 1, 1],
+        markerColor: [0.09, 0.38, 0.32],
+        glowColor: [0.965, 0.953, 0.914],
         markers: [
           { location: [19.07, 72.87], size: 0.065 },
           { location: [50.11, 8.68], size: 0.045 },

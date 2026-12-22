@@ -21,7 +21,7 @@ npx tsc --noEmit -p tsconfig.app.json
 npm test
 ```
 
-Interaction tests cover pipeline execution, stage selection, combined journal filters, pagination, and content helpers. Public routes load independently, keeping the admin interface out of the homepage bundle.
+Interaction tests cover pipeline execution, stage selection, combined journal filters, pagination, learning-path filters, Markdown outline anchors, code copying, and clipboard failure recovery. Public routes load independently, keeping the admin interface out of the homepage bundle.
 
 ## Routes
 
@@ -35,4 +35,4 @@ Interaction tests cover pipeline execution, stage selection, combined journal fi
 
 ## Design
 
-The visual system uses Syne and Space Mono, a dotted background, thick borders, orange and purple accents, and hard offset shadows. Shared styles and responsive breakpoints live in `src/index.css`. Brand colors and compatibility tokens are in `tailwind.config.ts`. Data types and cached public queries live in `src/lib/chronicle.ts`. The interface includes keyboard search (`⌘K` / `Ctrl+K`), visible focus indicators, reduced-motion support, mobile navigation, and loading, empty, and error states.
+The visual system uses Syne and Space Mono, a dotted background, thick borders, forest green, lime, and muted purple accents, and hard offset shadows. Shared styles and responsive breakpoints live in `src/index.css`. Brand colors and compatibility tokens are in `tailwind.config.ts`. Data types and cached public queries live in `src/lib/chronicle.ts`. Articles include an automatic section index, reading progress, and code-copy controls. The homepage offers three guided topic paths. The interface includes keyboard search (`⌘K` / `Ctrl+K`), visible focus indicators, reduced-motion support, mobile navigation, and loading, empty, and error states.

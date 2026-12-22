@@ -11,6 +11,7 @@ import {
 } from "lucide-react";
 import Navbar from "@/components/layout/Navbar";
 import Footer from "@/components/layout/Footer";
+import LearningPaths from "@/components/chronicle/LearningPaths";
 import Pipeline from "@/components/chronicle/Pipeline";
 import LearningGlobe from "@/components/chronicle/LearningGlobe";
 import ContentState from "@/components/chronicle/ContentState";
@@ -38,7 +39,7 @@ export default function Index() {
     );
     main.current
       .querySelectorAll(
-        ".learning-section, .journal-section, .topics-section, .about-banner, .closing-section",
+        ".learning-section, .paths-section, .journal-section, .topics-section, .about-banner, .closing-section",
       )
       .forEach((section) => observer.observe(section));
     return () => observer.disconnect();
@@ -223,6 +224,7 @@ export default function Index() {
             </span>
           </div>
         </div>
+        <LearningPaths />
         <section className="journal-section shell" id="journal">
           <div className="section-heading">
             <div>

@@ -2,8 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 import { ArrowLeft, Check, Copy, Linkedin } from "lucide-react";
 import { Link, useParams } from "react-router-dom";
 import { useState } from "react";
-import ReactMarkdown from "react-markdown";
-import remarkBreaks from "remark-breaks";
+import ArticleReader from "@/components/chronicle/ArticleReader";
 import Navbar from "@/components/layout/Navbar";
 import Footer from "@/components/layout/Footer";
 import ContentState from "@/components/chronicle/ContentState";
@@ -76,11 +75,7 @@ export default function SinglePost() {
             {post.featuredImage && (
               <img className="article-cover" src={post.featuredImage} alt="" />
             )}
-            <article className="article-body">
-              <ReactMarkdown remarkPlugins={[remarkBreaks]}>
-                {post.content}
-              </ReactMarkdown>
-            </article>
+            <ArticleReader key={slug} content={post.content} />
             <div className="article-share">
               <span>Found this useful? Pass it on.</span>
               <button onClick={copy}>
