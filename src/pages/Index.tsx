@@ -1,5 +1,5 @@
 import { Link } from "react-router-dom";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   ArrowDown,
   ArrowRight,
@@ -12,11 +12,37 @@ import {
 import Navbar from "@/components/layout/Navbar";
 import Footer from "@/components/layout/Footer";
 import Pipeline from "@/components/chronicle/Pipeline";
+import LearningGlobe from "@/components/chronicle/LearningGlobe";
 import ContentState from "@/components/chronicle/ContentState";
 import PostCard from "@/components/blog/PostCard";
 import CategoryCard from "@/components/blog/CategoryCard";
 import { postCard, topics, useCategories, usePosts } from "@/lib/chronicle";
 export default function Index() {
+  const main = useRef<HTMLElement>(null);
+  useEffect(() => {
+    if (
+      !main.current ||
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    )
+      return;
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add("section-in-view");
+            observer.unobserve(entry.target);
+          }
+        });
+      },
+      { threshold: 0.08 },
+    );
+    main.current
+      .querySelectorAll(
+        ".learning-section, .journal-section, .topics-section, .about-banner, .closing-section",
+      )
+      .forEach((section) => observer.observe(section));
+    return () => observer.disconnect();
+  }, []);
   const posts = usePosts();
   const categories = useCategories();
   const [filter, setFilter] = useState("All entries");
@@ -34,51 +60,143 @@ export default function Index() {
   return (
     <>
       <Navbar />
-      <main id="main-content">
+      <main id="main-content" ref={main}>
         <section className="hero shell">
           <div className="hero-copy">
-            <div className="eyebrow">
-              <span className="status-dot" /> A PERSONAL DEVOPS FIELD JOURNAL
+            <div className="hero-badge mono">
+              <span className="status-dot" /> LEARNING IN PUBLIC. SHIPPING ALONG
+              THE WAY.
             </div>
             <h1>
-              Learning in public.
+              DEVOPS
               <br />
-              Building for{" "}
-              <span className="hero-real">
-                real
-                <svg viewBox="0 0 180 13" aria-hidden="true">
-                  <path d="M3 9 Q80 -2 175 5 M11 12 Q90 4 165 10" />
-                </svg>
+              <span>
+                CHRONICLE<span className="hero-dot">.</span>
               </span>
-              <span className="lime">.</span>
             </h1>
-            <p className="hero-description">
-              The commands that worked. The deployments that didn’t.
-              <br className="desktop-break" /> And everything I’m learning along
-              the way.
+            <p className="hero-tagline">
+              Build. Break. Learn. <mark>Do it again.</mark>
             </p>
+            <p className="hero-description">
+              Hey, I’m Vaidik. This is my DevOps journey, out in the open. Real
+              experiments with cloud infrastructure, containers, and automation.
+              The wins, the debugging, and everything in between.
+            </p>
+            <div className="hero-tags">
+              {[
+                "Linux",
+                "Docker",
+                "Kubernetes",
+                "AWS",
+                "Terraform",
+                "CI/CD",
+              ].map((tag) => (
+                <Link to={`/blog?q=${encodeURIComponent(tag)}`} key={tag}>
+                  {tag}
+                </Link>
+              ))}
+            </div>
             <div className="hero-actions">
               <Link to="/blog" className="button button-primary">
-                Explore the journal <ArrowUpRight size={17} />
+                READ THE JOURNAL <ArrowUpRight size={17} />
               </Link>
-              <Link to="/about" className="button button-quiet">
-                Meet the human <ArrowRight size={16} />
+              <Link to="/about" className="button button-outline">
+                <Terminal size={16} /> ABOUT ME
               </Link>
+              <a
+                href="https://github.com/Vaidik-Gampawar"
+                className="button button-outline"
+                target="_blank"
+                rel="noreferrer"
+              >
+                <Github size={16} />
+                <span className="sr-only">GitHub</span>
+              </a>
             </div>
-            <div className="hero-author">
-              <div className="author-avatar">
-                VG
-                <span />
-              </div>
-              <div>
-                <span>
-                  Hey, I’m <strong>Vaidik.</strong>
-                </span>
-                <p>Figuring out DevOps, one commit at a time.</p>
-              </div>
+            <div className="hero-caption mono">
+              <GitBranch size={13} /> DOCUMENTING THE PROCESS, NOT JUST THE
+              RESULTS.
             </div>
           </div>
-          <Pipeline />
+          <div className="hero-visual">
+            <LearningGlobe />
+            <div className="hero-mini-cards">
+              <Link to="/categories">
+                <BookOpen size={19} />
+                <span>
+                  <strong>THE KNOWLEDGE BASE</strong>
+                  <small>Notes from the learning curve</small>
+                </span>
+                <ArrowUpRight size={14} />
+              </Link>
+              <Link to="/blog?q=CI%2FCD">
+                <GitBranch size={19} />
+                <span>
+                  <strong>BUILD & AUTOMATE</strong>
+                  <small>One pipeline at a time</small>
+                </span>
+                <ArrowUpRight size={14} />
+              </Link>
+            </div>
+          </div>
+          <span className="hero-side-label mono">
+            PERSONAL FIELD NOTES / V01 — ALWAYS IN PROGRESS
+          </span>
+        </section>
+        <section className="learning-section shell">
+          <div className="ruled-heading">
+            <span className="section-number">01</span>
+            <span>THE MINDSET / HOW I LEARN</span>
+            <i />
+          </div>
+          <div className="learning-board">
+            <div className="learning-cards">
+              {[
+                {
+                  icon: Terminal,
+                  title: "LEARN THE FUNDAMENTALS",
+                  value: "Understand it.",
+                  detail:
+                    "Start with the command line. Ask why before reaching for another tool.",
+                },
+                {
+                  icon: GitBranch,
+                  title: "BUILD SOMETHING REAL",
+                  value: "Try. Break. Repeat.",
+                  detail:
+                    "Put the theory to work. Follow the errors. Figure out what actually happens.",
+                },
+                {
+                  icon: BookOpen,
+                  title: "LEAVE A TRAIL",
+                  value: "Write it down.",
+                  detail:
+                    "Turn experiments into field notes. Make the next person’s first step easier.",
+                },
+              ].map((item, index) => (
+                <div
+                  className={`learning-card learning-color-${index}`}
+                  key={item.title}
+                >
+                  <div className="mono">
+                    <item.icon size={17} />
+                    {item.title}
+                  </div>
+                  <h2>{item.value}</h2>
+                  <p>{item.detail}</p>
+                </div>
+              ))}
+            </div>
+            <div className="learning-board-bottom mono">
+              <span>
+                <span className="status-dot" /> CURIOSITY IS THE ONLY
+                PREREQUISITE
+              </span>
+              <a href="#journal">
+                FOLLOW THE JOURNEY <ArrowRight size={16} />
+              </a>
+            </div>
+          </div>
         </section>
         <div className="stack-bar">
           <div className="shell stack-inner">
@@ -109,10 +227,11 @@ export default function Index() {
           <div className="section-heading">
             <div>
               <div className="eyebrow">
-                <span className="section-index">01 /</span> THE JOURNAL
+                <span className="section-index">02</span> THE JOURNAL / FIELD
+                NOTES
               </div>
               <h2>
-                Fresh from the terminal<span className="lime">.</span>
+                FRESH FROM THE TERMINAL<span className="lime">.</span>
               </h2>
               <p>Real experiments. Honest takeaways. Notes worth keeping.</p>
             </div>
@@ -173,11 +292,11 @@ export default function Index() {
             <div className="section-heading">
               <div>
                 <div className="eyebrow">
-                  <span className="section-index">02 /</span> FOLLOW YOUR
+                  <span className="section-index">03</span> FOLLOW YOUR
                   CURIOSITY
                 </div>
                 <h2>
-                  A few things I’m digging into<span className="lime">.</span>
+                  EXPLORE THE TOOLBOX<span className="lime">.</span>
                 </h2>
               </div>
               <Link to="/categories" className="text-link">
@@ -199,33 +318,16 @@ export default function Index() {
           </div>
         </section>
         <section className="about-banner shell">
-          <div className="about-terminal">
-            <div className="mono">
-              <Terminal size={15} /> ~/about-me
-            </div>
-            <code>
-              <span>const</span> journey = &#123;
-              <br />
-              &nbsp; curiosity: <em>"infinite"</em>,<br />
-              &nbsp; comfortZone: <em>false</em>,<br />
-              &nbsp; nextStep: <em>"keep building"</em>
-              <br />
-              &#125;;
-              <span className="terminal-cursor" />
-            </code>
-            <div className="mono">
-              <GitBranch size={13} /> learning/never-stops
-            </div>
-          </div>
+          <Pipeline />
           <div className="about-banner-copy">
             <div className="eyebrow">
-              <span className="section-index">03 /</span> THE HUMAN BEHIND THE
+              <span className="section-index">04</span> THE HUMAN BEHIND THE
               COMMITS
             </div>
             <h2>
-              No shortcuts.
+              NO SHORTCUTS.
               <br />
-              Just showing up.
+              JUST SHOWING UP.
             </h2>
             <p>
               This is my corner of the internet to document the process. Not
@@ -242,7 +344,7 @@ export default function Index() {
             <BookOpen size={24} />
           </div>
           <div>
-            <h2>Good things take a few iterations.</h2>
+            <h2>THE NEXT COMMIT STARTS HERE.</h2>
             <p>
               Follow the code, explore the notes, and build something of your
               own.

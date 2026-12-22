@@ -1,14 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link, NavLink, useLocation, useNavigate } from "react-router-dom";
-import {
-  ArrowUpRight,
-  Command,
-  Github,
-  Menu,
-  Search,
-  Terminal,
-  X,
-} from "lucide-react";
+import { ArrowUpRight, Command, Github, Menu, Search, X } from "lucide-react";
 import {
   Dialog,
   DialogContent,
@@ -17,10 +9,9 @@ import {
 } from "@/components/ui/dialog";
 
 const links = [
-  { name: "Home", path: "/" },
-  { name: "The journal", path: "/blog" },
-  { name: "Topics", path: "/categories" },
-  { name: "About me", path: "/about" },
+  { name: "JOURNAL", path: "/blog" },
+  { name: "TOPICS", path: "/categories" },
+  { name: "ABOUT", path: "/about" },
 ];
 const Navbar = () => {
   const [menuOpen, setMenuOpen] = useState(false);
@@ -51,15 +42,15 @@ const Navbar = () => {
         <nav className="shell nav-inner" aria-label="Main navigation">
           <Link to="/" className="brand" aria-label="DevOps Chronicle home">
             <span className="brand-icon">
-              <Terminal size={21} strokeWidth={2.5} />
+              D<span>.</span>
             </span>
-            <span>
-              devops<span className="brand-light">chronicle</span>
-              <span className="brand-period">.</span>
+            <span className="brand-wordmark">
+              <strong>DEVOPS.CHRONICLE</strong>
+              <small>A JOURNEY, DOCUMENTED.</small>
             </span>
           </Link>
           <div className="desktop-links">
-            {links.map((link) => (
+            {links.map((link, index) => (
               <NavLink
                 end={link.path === "/"}
                 key={link.path}
@@ -68,7 +59,7 @@ const Navbar = () => {
                   isActive ? "nav-link active" : "nav-link"
                 }
               >
-                {link.name}
+                <span className="nav-number">0{index + 1}</span> {link.name}
               </NavLink>
             ))}
           </div>
@@ -91,7 +82,8 @@ const Navbar = () => {
               rel="noreferrer"
               aria-label="Vaidik on GitHub"
             >
-              <Github size={18} />
+              <Github size={16} />
+              <span>GitHub</span>
               <ArrowUpRight size={13} />
             </a>
             <button

@@ -1,44 +1,106 @@
-import { ArrowUpRight, Github, Terminal } from "lucide-react";
+import { ArrowRight, ArrowUp, ArrowUpRight } from "lucide-react";
 import { Link } from "react-router-dom";
-const Footer = () => (
-  <footer className="site-footer">
-    <div className="shell">
-      <div className="footer-top">
-        <div>
-          <Link to="/" className="brand">
-            <Terminal size={21} />
-            <span>
-              devops<span className="brand-light">chronicle</span>
-              <span className="brand-period">.</span>
-            </span>
-          </Link>
-          <p>A work in progress. Just like the engineer behind it.</p>
+export default function Footer() {
+  return (
+    <footer className="site-footer">
+      <div className="shell">
+        <div className="footer-transmission">
+          <span>/// END OF TRANSMISSION</span>
+          <span>
+            <span className="status-dot" /> STATUS: ALWAYS LEARNING
+          </span>
         </div>
-        <div className="footer-links">
-          <Link to="/blog">Journal</Link>
-          <Link to="/categories">Topics</Link>
-          <Link to="/about">About</Link>
-          <a
-            href="https://github.com/Vaidik-Gampawar"
-            target="_blank"
-            rel="noreferrer"
+        <div className="footer-columns">
+          <div>
+            <h2>01 / [ FIELD NOTES ]</h2>
+            <ul>
+              {["Linux", "Docker", "Kubernetes", "CI/CD"].map((name) => (
+                <li key={name}>
+                  <Link to={`/blog?category=${encodeURIComponent(name)}`}>
+                    <ArrowRight size={13} />
+                    {name}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </div>
+          <div>
+            <h2>02 / [ EXPLORE ]</h2>
+            <ul>
+              <li>
+                <Link to="/blog">The journal</Link>
+              </li>
+              <li>
+                <Link to="/categories">The toolbox</Link>
+              </li>
+              <li>
+                <Link to="/about">About Vaidik</Link>
+              </li>
+              <li>
+                <Link to="/documentation">Behind the project</Link>
+              </li>
+            </ul>
+          </div>
+          <div>
+            <h2>03 / [ CONNECT ]</h2>
+            <ul>
+              <li>
+                <a
+                  href="https://github.com/Vaidik-Gampawar"
+                  target="_blank"
+                  rel="noreferrer"
+                >
+                  GitHub <ArrowUpRight size={13} />
+                </a>
+              </li>
+              <li>
+                <a
+                  href="https://github.com/Vaidik-Gampawar/devops-chronicle-ui"
+                  target="_blank"
+                  rel="noreferrer"
+                >
+                  View the source <ArrowUpRight size={13} />
+                </a>
+              </li>
+              <li>
+                <Link to="/admin">
+                  Admin access <ArrowUpRight size={13} />
+                </Link>
+              </li>
+            </ul>
+          </div>
+          <div>
+            <h2>04 / [ THE CHRONICLE ]</h2>
+            <div className="footer-status">
+              BUILD. BREAK. LEARN.
+              <p>
+                A personal DevOps journal.
+                <br />
+                By Vaidik Gampawar.
+              </p>
+            </div>
+          </div>
+        </div>
+        <div className="footer-bottom">
+          <span>
+            © {new Date().getFullYear()} DevOps Chronicle — one commit at a
+            time.
+          </span>
+          <button
+            onClick={() =>
+              window.scrollTo({
+                top: 0,
+                behavior: window.matchMedia("(prefers-reduced-motion: reduce)")
+                  .matches
+                  ? "instant"
+                  : "smooth",
+              })
+            }
           >
-            <Github size={15} /> GitHub <ArrowUpRight size={12} />
-          </a>
+            BACK TO TOP <ArrowUp size={13} />
+          </button>
         </div>
       </div>
-      <div className="footer-bottom">
-        <span>
-          © {new Date().getFullYear()} DevOps Chronicle · Built by Vaidik.
-        </span>
-        <span className="mono">
-          <span className="status-dot" /> Always learning. Always building.
-        </span>
-        <Link to="/admin">
-          Admin <ArrowUpRight size={11} />
-        </Link>
-      </div>
-    </div>
-  </footer>
-);
-export default Footer;
+    </footer>
+  );
+}

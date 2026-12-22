@@ -1,6 +1,6 @@
 # DevOps Chronicle
 
-A personal DevOps field journal built with React, TypeScript, Vite, and Tailwind CSS. The public site uses a dark terminal aesthetic with an interactive pipeline, searchable journal, topic navigation, and Markdown article pages.
+A personal DevOps field journal built with React, TypeScript, Vite, and Tailwind CSS. The public site uses a light neo-brutalist aesthetic inspired by the portfolio reference with a draggable globe, an interactive pipeline, searchable journal, topic navigation, and Markdown article pages.
 
 ## Local development
 
@@ -35,4 +35,4 @@ Interaction tests cover pipeline execution, stage selection, combined journal fi
 
 ## Design
 
-Shared styles and responsive breakpoints live in `src/index.css`. Brand colors and compatibility tokens are in `tailwind.config.ts`. Data types and cached public queries live in `src/lib/chronicle.ts`. The interface includes keyboard search (`⌘K` / `Ctrl+K`), visible focus indicators, reduced-motion support, mobile navigation, and loading, empty, and error states.
+The visual system uses Syne and Space Mono, a dotted background, thick borders, orange and purple accents, and hard offset shadows. Shared styles and responsive breakpoints live in `src/index.css`. Brand colors and compatibility tokens are in `tailwind.config.ts`. Data types and cached public queries live in `src/lib/chronicle.ts`. The interface includes keyboard search (`⌘K` / `Ctrl+K`), visible focus indicators, reduced-motion support, mobile navigation, and loading, empty, and error states.

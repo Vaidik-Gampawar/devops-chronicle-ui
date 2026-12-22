@@ -14,9 +14,9 @@ export default {
     },
     extend: {
       fontFamily: {
-        sans: ["DM Sans", "sans-serif"],
-        heading: ["Space Grotesk", "sans-serif"],
-        mono: ["JetBrains Mono", "monospace"],
+        sans: ["Syne", "sans-serif"],
+        heading: ["Syne", "sans-serif"],
+        mono: ["Space Mono", "monospace"],
       },
       colors: {
         border: "hsl(var(--border))",
@@ -53,16 +53,16 @@ export default {
           foreground: "hsl(var(--card-foreground))",
         },
         frost: {
-          100: "#E9EBE5",
-          200: "#CFD7C8",
-          300: "#9BA892",
-          400: "#8FA47D",
-          500: "#C3EF7A",
+          100: "#1A1A2E",
+          200: "#363649",
+          300: "#656572",
+          400: "#737380",
+          500: "#FF6B35",
         },
         arctic: {
-          dark: "#101211",
-          surface: "#171C14",
-          highlight: "#B4CC9F",
+          dark: "#FAFAFA",
+          surface: "#FFFFFF",
+          highlight: "#FFF0E9",
         }
       },
       borderRadius: {
