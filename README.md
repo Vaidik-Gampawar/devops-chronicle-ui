@@ -155,6 +155,12 @@ src/
 
 The Vercel configuration routes `/api/*` requests to the Express entry point and other routes to the frontend. Configure the backend environment variables in Vercel. Production uses same-origin `/api` requests unless `VITE_API_URL` points to a separate API.
 
+### Database readiness
+
+`GET /api/health` returns `200` with `database: "connected"` when MongoDB is reachable. Missing configuration or a failed connection returns `503` with a safe error code. Database-backed routes wait for a shared connection rather than buffering queries before MongoDB is ready.
+
+If content does not load, confirm that the production `MONGO_URI` references your current Atlas cluster and intended database, that the cluster is running, and that its DNS records resolve. Update the value in Vercel and redeploy after changing environment variables. Production reads the deployment environment; local development loads `backend/.env`.
+
 The globe and pipeline are browser illustrations. The pipeline demo does not execute commands or deploy infrastructure.
 
 ---

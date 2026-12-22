@@ -1,50 +1,40 @@
-const express = require('express');
-const mongoose = require('mongoose');
-const cors = require('cors');
-require('dotenv').config();
+const path = require("node:path");
+const express = require("express");
+const cors = require("cors");
 
-const aboutRoutes = require('./routes/aboutRoutes');
-const authRoutes = require('./routes/authRoutes');
+// Vercel must use its configured secrets, never a checked-in development file.
+if (process.env.NODE_ENV !== "production" && !process.env.VERCEL) {
+  require("dotenv").config({ path: path.join(__dirname, ".env"), quiet: true });
+}
 
+const { requireDatabase } = require("./middleware/databaseMiddleware");
 const app = express();
-
-// Middleware
 app.use(cors());
 app.use(express.json());
-app.use((req, res, next) => {
-  res.on('finish', () => {
-    console.log(`${req.method} ${req.url} ${res.statusCode}`);
-  });
-  next();
-});
-// Serve the uploads directory statically
-app.use('/uploads', express.static('uploads'));
+app.use("/uploads", express.static(path.join(__dirname, "uploads")));
 
-// Routes
-console.log('Registering routes...');
-app.use('/api/about', aboutRoutes);
-app.use('/api/auth', authRoutes);
-app.use('/api/upload', require('./routes/uploadRoutes'));
-app.use('/api/settings', require('./routes/settingsRoutes'));
-console.log('Registering postRoutes at /api/posts');
-app.use('/api/posts', require('./routes/postRoutes'));
-app.use('/api/categories', require('./routes/categoryRoutes'));
-app.use('/api/tags', require('./routes/tagRoutes'));
-console.log('Routes registered.');
-
-// MongoDB connection
-mongoose.connect(process.env.MONGO_URI)
-.then(() => console.log('MongoDB connected successfully'))
-.catch((err) => {
-  console.error('CRITICAL: MongoDB connection error');
-  console.error(err);
+app.get("/api/health", requireDatabase, (req, res) => {
+  res.set("Cache-Control", "no-store");
+  res.json({ status: "ok", database: "connected" });
 });
+
+// The first request awaits connection; warm invocations reuse the connection.
+app.use(
+  ["/api/about", "/api/posts", "/api/categories", "/api/tags", "/api/settings"],
+  requireDatabase,
+);
+
+app.use("/api/about", require("./routes/aboutRoutes"));
+app.use("/api/auth", require("./routes/authRoutes"));
+app.use("/api/upload", require("./routes/uploadRoutes"));
+app.use("/api/settings", require("./routes/settingsRoutes"));
+app.use("/api/posts", require("./routes/postRoutes"));
+app.use("/api/categories", require("./routes/categoryRoutes"));
+app.use("/api/tags", require("./routes/tagRoutes"));
 
 const PORT = process.env.PORT || 5000;
-if (process.env.NODE_ENV !== 'production') {
-  app.listen(PORT, () => {
-    console.log(`Server running on port ${PORT}`);
-  });
+if (require.main === module && process.env.NODE_ENV !== "production") {
+  app.listen(PORT, () => console.log(`Server running on port ${PORT}`));
 }
 
 module.exports = app;
