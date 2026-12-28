@@ -6,6 +6,7 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Routes, Route, useLocation } from "react-router-dom";
 import Index from "./pages/Index";
+import EntryScreen from "./components/chronicle/EntryScreen";
 import PageMeta from "./components/reader/PageMeta";
 const BlogListing = lazy(() => import("./pages/BlogListing"));
 const SinglePost = lazy(() => import("./pages/SinglePost"));
@@ -53,6 +54,7 @@ const App = () => (
   >
     <QueryClientProvider client={queryClient}>
       <TooltipProvider>
+        <EntryScreen />
         <Toaster />
         <Sonner />
         <BrowserRouter>

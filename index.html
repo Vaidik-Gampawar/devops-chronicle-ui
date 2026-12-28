@@ -15,6 +15,7 @@
         document.documentElement.classList.add("dark");
       }
     </script>
+    <link rel="stylesheet" href="/entry-screen.css" />
     <title>DevOps Chronicle — Learning in Public. Building for Real.</title>
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -44,8 +45,60 @@
     <meta name="twitter:image" content="/social-card.png" />
   </head>
 
-  <body>
-    <div id="root"></div>
+  <body class="is-entering">
+    <div
+      id="entry-screen"
+      class="entry-screen"
+      aria-label="Welcome to DevOps Chronicle"
+      role="region"
+    >
+      <div class="entry-panel">
+        <div class="entry-topbar" aria-hidden="true">
+          <i></i><i></i><i></i><span>~/devops-chronicle</span>
+        </div>
+        <div class="entry-content">
+          <div class="entry-monogram" aria-hidden="true">D.</div>
+          <p class="entry-label">A JOURNEY, DOCUMENTED.</p>
+          <p class="entry-title">
+            DEVOPS<br />CHRONICLE<span style="color: var(--entry-accent)"
+              >.</span
+            >
+          </p>
+          <p class="entry-description">
+            Field notes. Real builds.<br />Lessons from the command line to the
+            cloud.
+          </p>
+          <div class="entry-status" role="status">
+            <span aria-hidden="true">❯</span> Opening the chronicle…
+          </div>
+          <div class="entry-track" aria-hidden="true"></div>
+          <div class="entry-tags" aria-hidden="true">
+            <span># learn</span><span># build</span><span># document</span>
+          </div>
+        </div>
+        <div class="entry-bottom">
+          <span>BUILD. BREAK. LEARN. REPEAT.</span
+          ><button id="entry-skip" class="entry-skip" type="button" disabled>
+            Skip intro ↗
+          </button>
+        </div>
+      </div>
+    </div>
+    <div id="root" inert></div>
+    <noscript
+      ><style>
+        .entry-screen {
+          display: none;
+        }
+        body.is-entering {
+          overflow: auto;
+        }
+      </style>
+      <p>
+        Enable JavaScript for the interactive journal, or follow the
+        <a href="/rss.xml">RSS feed</a>.
+      </p></noscript
+    >
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>
