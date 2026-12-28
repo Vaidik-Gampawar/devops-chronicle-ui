@@ -79,7 +79,9 @@ describe("article navigation", () => {
     await waitFor(() =>
       expect(screen.getByRole("button", { name: "Copy code" })).toBeEnabled(),
     );
-    expect(screen.getByText("printf 'hello'")).toBeInTheDocument();
+    expect(document.querySelector("pre code")?.textContent).toBe(
+      "printf 'hello'\n",
+    );
   });
 });
 describe("learning paths", () => {

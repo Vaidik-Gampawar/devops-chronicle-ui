@@ -1,157 +1,192 @@
-const Post = require('../models/Post');
-
-// @desc    Get all posts (with optional filtering like ?status=published & ?category=Linux)
-// @route   GET /api/posts
-// @access  Public
+const mongoose = require("mongoose");
+const Post = require("../models/Post");
+const Revision = require("../models/PostRevision");
+const {
+  publishedFilter,
+  escapeRegex,
+  cleanPostInput,
+} = require("../lib/publication");
+const validId = (value) =>
+  typeof value === "string" && mongoose.isValidObjectId(value);
+function errorResponse(res, error) {
+  if (error.code === 11000)
+    return res
+      .status(409)
+      .json({ message: "That URL slug is already in use." });
+  if (error.name === "ValidationError" || error.name === "CastError")
+    return res
+      .status(400)
+      .json({ message: "Check the post fields and try again." });
+  console.error("Post operation failed", { errorName: error.name });
+  return res
+    .status(500)
+    .json({ message: "The post could not be saved. Please try again." });
+}
 exports.getPosts = async (req, res) => {
   try {
-    const query = {};
-    if (req.query.status) query.status = req.query.status;
-    if (req.query.category) query.categories = req.query.category;
-    
-    if (req.query.search) {
-      const searchRegex = new RegExp(req.query.search, 'i');
-      query.$or = [
-        { title: searchRegex },
-        { content: searchRegex },
-        { tags: searchRegex }
+    const query = publishedFilter();
+    if (typeof req.query.category === "string")
+      query.categories = req.query.category;
+    if (typeof req.query.search === "string" && req.query.search.trim()) {
+      const term = new RegExp(escapeRegex(req.query.search.slice(0, 200)), "i");
+      query.$and = [
+        { $or: [{ title: term }, { content: term }, { tags: term }] },
       ];
     }
-
-    // Fetch and sort by newest first
-    const posts = await Post.find(query).sort({ createdAt: -1 });
-    res.status(200).json(posts);
+    res.set("Cache-Control", "no-store");
+    res.json(await Post.find(query).sort({ createdAt: -1 }));
   } catch (error) {
-    res.status(500).json({ message: 'Error fetching posts', error: error.message });
+    errorResponse(res, error);
   }
 };
-
-// @desc    Get single post by slug and increment views
-// @route   GET /api/posts/:slug
-// @access  Public
+exports.getAdminPosts = async (req, res) => {
+  try {
+    res.json(await Post.find({}).sort({ updatedAt: -1 }));
+  } catch (error) {
+    errorResponse(res, error);
+  }
+};
 exports.getPostBySlug = async (req, res) => {
   try {
-    const post = await Post.findOne({ slug: req.params.slug });
-    
-    if (!post) {
-      return res.status(404).json({ message: 'Post not found' });
-    }
-
-    // Increment views automatically when fetching a single post
-    post.views += 1;
-    await post.save();
-
-    res.status(200).json(post);
+    const post = await Post.findOne({
+      slug: req.params.slug,
+      ...publishedFilter(),
+    });
+    if (!post) return res.status(404).json({ message: "Post not found." });
+    res.set("Cache-Control", "no-store");
+    res.json(post);
   } catch (error) {
-    res.status(500).json({ message: 'Error fetching post', error: error.message });
+    errorResponse(res, error);
   }
 };
-
-// @desc    Create new post
-// @route   POST /api/posts
-// @access  Private (Admin only)
 exports.createPost = async (req, res) => {
-  console.log('POST /api/posts - Body:', JSON.stringify(req.body, null, 2));
   try {
-    // Basic validation to ensure slug is unique
-    const existingPost = await Post.findOne({ slug: req.body.slug });
-    if (existingPost) {
-        return res.status(400).json({ message: 'A post with this URL slug already exists.' });
-    }
-
-    const post = await Post.create(req.body);
+    const payload = cleanPostInput(req.body);
+    if (
+      payload.status === "scheduled" &&
+      new Date(payload.publishAt) <= new Date()
+    )
+      return res
+        .status(400)
+        .json({ message: "Choose a future publishing time." });
+    const post = await Post.create(payload);
     res.status(201).json(post);
   } catch (error) {
-    if (error.name === 'ValidationError') {
-        const messages = Object.values(error.errors).map(val => val.message);
-        return res.status(400).json({ message: `Validation Error: ${messages.join(', ')}`, errors: messages });
-    }
-    res.status(500).json({ message: 'Error creating post', error: error.message });
+    if (/publish date/.test(error.message))
+      return res.status(400).json({ message: error.message });
+    errorResponse(res, error);
   }
 };
-
-// @desc    Update a post
-// @route   PUT /api/posts/:id
-// @access  Private (Admin only)
+async function updateWithRevision(req, res, payload) {
+  if (!validId(req.params.id))
+    return res.status(400).json({ message: "Invalid post ID." });
+  const current = await Post.findById(req.params.id);
+  if (!current) return res.status(404).json({ message: "Post not found." });
+  if (
+    !Number.isInteger(req.body.version) ||
+    req.body.version !== (current.__v || 0)
+  )
+    return res.status(409).json({
+      message:
+        "This post changed in another session. Refresh before saving so no work is overwritten.",
+    });
+  if (
+    payload.status === "scheduled" &&
+    new Date(payload.publishAt) <= new Date()
+  )
+    return res
+      .status(400)
+      .json({ message: "Choose a future publishing time, or publish now." });
+  await new Post({ ...current.toObject(), ...payload }).validate();
+  await Revision.create({
+    postId: current._id,
+    snapshot: cleanPostInput(current.toObject()),
+    sourceVersion: current.__v || 0,
+  });
+  const post = await Post.findOneAndUpdate(
+    { _id: current._id, __v: req.body.version },
+    { $set: payload, $inc: { __v: 1 } },
+    { new: true, runValidators: true },
+  );
+  if (!post)
+    return res.status(409).json({
+      message: "Another session saved this post first. Refresh and try again.",
+    });
+  const old = await Revision.find({ postId: current._id })
+    .sort({ createdAt: -1, _id: -1 })
+    .skip(20)
+    .select("_id");
+  if (old.length)
+    await Revision.deleteMany({ _id: { $in: old.map((x) => x._id) } });
+  return res.json(post);
+}
 exports.updatePost = async (req, res) => {
-  console.log('PUT /api/posts/:id - Body:', JSON.stringify(req.body, null, 2));
   try {
-    // Check if updating the slug to something that already exists elsewhere
-    if (req.body.slug) {
-        const existingSlug = await Post.findOne({ slug: req.body.slug, _id: { $ne: req.params.id } });
-        if (existingSlug) {
-            return res.status(400).json({ message: 'Another post already uses this URL slug.' });
-        }
-    }
-
-    const post = await Post.findByIdAndUpdate(
-      req.params.id,
-      req.body,
-      { new: true, runValidators: true }
-    );
-
-    if (!post) {
-      return res.status(404).json({ message: 'Post not found' });
-    }
-
-    res.status(200).json(post);
+    return await updateWithRevision(req, res, cleanPostInput(req.body));
   } catch (error) {
-    if (error.name === 'ValidationError') {
-        const messages = Object.values(error.errors).map(val => val.message);
-        return res.status(400).json({ message: `Validation Error: ${messages.join(', ')}`, errors: messages });
-    }
-    res.status(500).json({ message: 'Error updating post', error: error.message });
+    if (/publish date/.test(error.message))
+      return res.status(400).json({ message: error.message });
+    return errorResponse(res, error);
   }
 };
-
-// @desc    Delete a post
-// @route   DELETE /api/posts/:id
-// @access  Private (Admin only)
+exports.getRevisions = async (req, res) => {
+  if (!validId(req.params.id))
+    return res.status(400).json({ message: "Invalid post ID." });
+  try {
+    res.json(
+      await Revision.find({ postId: req.params.id })
+        .sort({ createdAt: -1, _id: -1 })
+        .limit(20),
+    );
+  } catch (error) {
+    errorResponse(res, error);
+  }
+};
+exports.restoreRevision = async (req, res) => {
+  if (!validId(req.params.id) || !validId(req.params.revisionId))
+    return res.status(400).json({ message: "Invalid revision ID." });
+  try {
+    const revision = await Revision.findOne({
+      _id: req.params.revisionId,
+      postId: req.params.id,
+    });
+    if (!revision)
+      return res.status(404).json({ message: "Revision not found." });
+    // Restores are drafts so old content cannot be published accidentally.
+    return await updateWithRevision(req, res, {
+      ...cleanPostInput(revision.snapshot),
+      status: "draft",
+      publishAt: null,
+    });
+  } catch (error) {
+    errorResponse(res, error);
+  }
+};
 exports.deletePost = async (req, res) => {
+  if (!validId(req.params.id))
+    return res.status(400).json({ message: "Invalid post ID." });
   try {
     const post = await Post.findByIdAndDelete(req.params.id);
-
-    if (!post) {
-      return res.status(404).json({ message: 'Post not found' });
-    }
-
-    res.status(200).json({ message: 'Post removed successfully' });
+    if (!post) return res.status(404).json({ message: "Post not found." });
+    await Revision.deleteMany({ postId: req.params.id });
+    res.json({ message: "Post removed." });
   } catch (error) {
-    res.status(500).json({ message: 'Error deleting post', error: error.message });
+    errorResponse(res, error);
   }
 };
-
-// @desc    Get dashboard stats
-// @route   GET /api/posts/stats
-// @access  Private (Admin only)
 exports.getStats = async (req, res) => {
-  console.log('getStats called');
   try {
-    const totalPosts = await Post.countDocuments({});
-    
-    // Aggregate total views
-    const viewsData = await Post.aggregate([
-      { $group: { _id: null, total: { $sum: "$views" } } }
+    const [totalPosts, publishedPosts, drafts, scheduled] = await Promise.all([
+      Post.countDocuments({}),
+      Post.countDocuments(publishedFilter()),
+      Post.countDocuments({ status: "draft" }),
+      Post.countDocuments({
+        status: "scheduled",
+        publishAt: { $gt: new Date() },
+      }),
     ]);
-    const totalViews = viewsData.length > 0 ? viewsData[0].total : 0;
-
-    // Fetch posts to calculate avg read time (since it's stored as "X min read")
-    const posts = await Post.find({}, 'readTime');
-    let totalMinutes = 0;
-    posts.forEach(p => {
-      const match = (p.readTime || "").match(/(\d+)/);
-      if (match) totalMinutes += parseInt(match[1]);
-    });
-    const avgReadTime = posts.length > 0 ? (totalMinutes / posts.length).toFixed(1) : 0;
-
-    res.status(200).json({
-      totalPosts,
-      totalViews,
-      avgReadTime: `${avgReadTime}m`,
-      subscribers: 0 // Placeholder
-    });
+    res.json({ totalPosts, publishedPosts, drafts, scheduled });
   } catch (error) {
-    res.status(500).json({ message: 'Error fetching stats', error: error.message });
+    errorResponse(res, error);
   }
 };
-

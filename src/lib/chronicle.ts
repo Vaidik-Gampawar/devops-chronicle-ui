@@ -2,6 +2,23 @@ import { useQuery } from "@tanstack/react-query";
 
 export interface Post {
   _id?: string;
+  __v?: number;
+  updatedAt?: string;
+  description?: string;
+  status?: "draft" | "published" | "scheduled";
+  publishAt?: string | null;
+  kind?: "article" | "project";
+  series?: { title: string; slug: string; order: number };
+  caseStudy?: {
+    repositoryUrl?: string;
+    demoUrl?: string;
+    architectureImage?: string;
+    architecture?: string;
+    deployment?: string;
+    challenges?: string;
+    lessons?: string;
+    outcomes?: string;
+  };
   title: string;
   content: string;
   categories: string[];
@@ -81,7 +98,7 @@ export function excerpt(content = "") {
 export function postCard(post: Post) {
   return {
     title: post.title,
-    description: excerpt(post.content),
+    description: post.description || excerpt(post.content),
     categories: post.categories || [],
     date: new Date(post.createdAt).toLocaleDateString("en-US", {
       month: "short",
@@ -90,7 +107,7 @@ export function postCard(post: Post) {
     }),
     readTime: post.readTime || "5 min read",
     image: post.featuredImage,
-    slug: `/blog/${post.slug}`,
+    slug: `/${post.kind === "project" ? "projects" : "blog"}/${post.slug}`,
   };
 }
 export const topics: Category[] = [
@@ -136,4 +153,32 @@ export function safeUrl(url?: string) {
   } catch {
     return undefined;
   }
+}
+
+export function postUrl(post: Pick<Post, "kind" | "slug">) {
+  return `/${post.kind === "project" ? "projects" : "blog"}/${post.slug}`;
+}
+export function groupSeries(posts: Post[]) {
+  const groups = new Map<
+    string,
+    { slug: string; title: string; posts: Post[] }
+  >();
+  for (const post of posts) {
+    if (!post.series?.slug || !post.series.title) continue;
+    const group = groups.get(post.series.slug) || {
+      slug: post.series.slug,
+      title: post.series.title,
+      posts: [],
+    };
+    group.posts.push(post);
+    groups.set(group.slug, group);
+  }
+  return [...groups.values()].map((group) => ({
+    ...group,
+    posts: group.posts.sort(
+      (a, b) =>
+        (a.series?.order || 1) - (b.series?.order || 1) ||
+        a.slug.localeCompare(b.slug),
+    ),
+  }));
 }

@@ -34,6 +34,18 @@ export default function Footer() {
                 <Link to="/categories">The toolbox</Link>
               </li>
               <li>
+                <Link to="/series">Learning series</Link>
+              </li>
+              <li>
+                <Link to="/projects">Project case studies</Link>
+              </li>
+              <li>
+                <Link to="/saved">Saved notes</Link>
+              </li>
+              <li>
+                <a href="/rss.xml">RSS feed ↗</a>
+              </li>
+              <li>
                 <Link to="/about">About Vaidik</Link>
               </li>
               <li>

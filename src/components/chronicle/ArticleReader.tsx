@@ -1,53 +1,8 @@
 import { type ReactNode, useEffect, useMemo, useRef, useState } from "react";
-import { Check, Copy, List, Terminal } from "lucide-react";
-import ReactMarkdown, { type Components } from "react-markdown";
-import remarkBreaks from "remark-breaks";
+import { List } from "lucide-react";
+import MarkdownContent from "@/components/reader/MarkdownContent";
 import { toast } from "sonner";
 import { articleOutline } from "@/lib/article-outline";
-function CodeSnippet({ children }: { children?: ReactNode }) {
-  const code = useRef<HTMLPreElement>(null);
-  const [copied, setCopied] = useState(false);
-  async function copy() {
-    try {
-      await navigator.clipboard.writeText(code.current?.textContent || "");
-      setCopied(true);
-    } catch {
-      toast.error(
-        "Couldn’t copy this snippet. You can select and copy it directly.",
-      );
-    }
-  }
-  return (
-    <div className="code-snippet">
-      <div className="code-snippet-toolbar">
-        <span>
-          <Terminal size={13} /> CODE / FIELD NOTES
-        </span>
-        <button
-          onClick={copy}
-          aria-label={copied ? "Code copied" : "Copy code"}
-        >
-          {copied ? <Check size={13} /> : <Copy size={13} />}
-          {copied ? "COPIED" : "COPY"}
-        </button>
-      </div>
-      <pre ref={code}>{children}</pre>
-    </div>
-  );
-}
-const components: Components = {
-  h2: ({ node, children, ...props }) => (
-    <h2 id={`section-${node?.position?.start.line}`} {...props}>
-      {children}
-    </h2>
-  ),
-  h3: ({ node, children, ...props }) => (
-    <h3 id={`section-${node?.position?.start.line}`} {...props}>
-      {children}
-    </h3>
-  ),
-  pre: ({ children }) => <CodeSnippet>{children}</CodeSnippet>,
-};
 function ReadingProgress({
   article,
 }: {
@@ -154,9 +109,7 @@ export default function ArticleReader({ content }: { content: string }) {
         </div>
       </aside>
       <article className="article-body" ref={article}>
-        <ReactMarkdown remarkPlugins={[remarkBreaks]} components={components}>
-          {content}
-        </ReactMarkdown>
+        <MarkdownContent content={content} />
       </article>
     </div>
   );

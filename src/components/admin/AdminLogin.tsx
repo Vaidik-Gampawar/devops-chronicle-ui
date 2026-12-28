@@ -43,8 +43,10 @@ export default function AdminLogin({ onLogin }: { onLogin: (token: string) => vo
         
         <form onSubmit={handleSubmit} className="space-y-4 text-left">
           <div>
-            <label className="text-sm font-medium mb-1.5 block">Password</label>
+            <label htmlFor="admin-password" className="text-sm font-medium mb-1.5 block">Password</label>
             <input
+              id="admin-password"
+              autoComplete="current-password"
               type="password"
               value={password}
               onChange={(e) => setPassword(e.target.value)}

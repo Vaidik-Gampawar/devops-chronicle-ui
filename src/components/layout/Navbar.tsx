@@ -11,6 +11,9 @@ import {
 const links = [
   { name: "JOURNAL", path: "/blog" },
   { name: "TOPICS", path: "/categories" },
+  { name: "SERIES", path: "/series" },
+  { name: "PROJECTS", path: "/projects" },
+  { name: "SAVED", path: "/saved" },
   { name: "ABOUT", path: "/about" },
 ];
 const Navbar = () => {

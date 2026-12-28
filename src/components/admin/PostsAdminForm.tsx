@@ -1,526 +1,872 @@
-import { useState, useEffect, useRef } from "react";
-import { Plus, Edit, Trash2, Image, ChevronDown, Bold, Italic, Code, List, Link as LinkIcon, Eye, Network } from "lucide-react";
+import { useCallback, useEffect, useRef, useState } from "react";
+import {
+  ArrowLeft,
+  Bold,
+  Clock,
+  Code2,
+  Eye,
+  FilePlus2,
+  History,
+  Italic,
+  Link2,
+  List,
+  RefreshCw,
+  Save,
+  Trash2,
+} from "lucide-react";
+import { useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
+import MarkdownContent from "@/components/reader/MarkdownContent";
+import { adminRequest } from "@/lib/admin-api";
+import { type Category, type Post, postUrl } from "@/lib/chronicle";
 import { DeleteConfirmDialog } from "./DeleteConfirmDialog";
-
-// Basic slugify helper
-function slugify(text: string) {
-  return text
-    .toString()
-    .toLowerCase()
-    .replace(/\s+/g, '-')
-    .replace(/[^\w\-]+/g, '')
-    .replace(/\-\-+/g, '-')
-    .replace(/^-+/, '')
-    .replace(/-+$/, '');
+interface Draft {
+  _id: string;
+  version: number;
+  title: string;
+  slug: string;
+  description: string;
+  content: string;
+  categories: string[];
+  tags: string[];
+  featuredImage: string;
+  status: "draft" | "published" | "scheduled";
+  publishAt: string;
+  kind: "article" | "project";
+  series: { title: string; slug: string; order: number };
+  caseStudy: Required<NonNullable<Post["caseStudy"]>>;
 }
-
-export default function PostsAdminForm({ token, hideForm = false }: { token: string, hideForm?: boolean }) {
-  const [posts, setPosts] = useState<any[]>([]);
-  const [dynamicCategories, setDynamicCategories] = useState<any[]>([]);
+const emptyDraft = (): Draft => ({
+  _id: "",
+  version: 0,
+  title: "",
+  slug: "",
+  description: "",
+  content: "",
+  categories: [],
+  tags: [],
+  featuredImage: "",
+  status: "draft",
+  publishAt: "",
+  kind: "article",
+  series: { title: "", slug: "", order: 1 },
+  caseStudy: {
+    repositoryUrl: "",
+    demoUrl: "",
+    architectureImage: "",
+    architecture: "",
+    deployment: "",
+    challenges: "",
+    lessons: "",
+    outcomes: "",
+  },
+});
+function slugify(value: string) {
+  return value
+    .toLowerCase()
+    .trim()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-|-$/g, "");
+}
+function localDate(value?: string | null) {
+  if (!value) return "";
+  const d = new Date(value);
+  if (!Number.isFinite(d.getTime())) return "";
+  const pad = (n: number) => String(n).padStart(2, "0");
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+}
+function fromPost(post: Post): Draft {
+  return {
+    ...emptyDraft(),
+    _id: post._id || "",
+    version: post.__v || 0,
+    title: post.title,
+    slug: post.slug,
+    content: post.content,
+    description: post.description || "",
+    categories: post.categories || [],
+    tags: post.tags || [],
+    featuredImage: post.featuredImage || "",
+    kind: post.kind || "article",
+    status: post.status || "draft",
+    publishAt: localDate(post.publishAt),
+    series: { ...emptyDraft().series, ...post.series },
+    caseStudy: { ...emptyDraft().caseStudy, ...post.caseStudy },
+  };
+}
+interface Revision {
+  _id: string;
+  createdAt: string;
+  sourceVersion: number;
+  snapshot: Partial<Draft>;
+}
+function readRecovery(id: string) {
+  try {
+    const value = JSON.parse(
+      localStorage.getItem(`chronicle-editor:${id || "new"}`) || "null",
+    );
+    return value &&
+      typeof value.draft?.content === "string" &&
+      typeof value.draft?.title === "string"
+      ? (value as { draft: Draft; savedAt: string })
+      : null;
+  } catch {
+    return null;
+  }
+}
+export default function PostsAdminForm({
+  token,
+  hideForm = false,
+}: {
+  token: string;
+  hideForm?: boolean;
+}) {
+  const queryClient = useQueryClient();
+  const [tagText, setTagText] = useState("");
+  const [posts, setPosts] = useState<Post[]>([]);
+  const [categories, setCategories] = useState<Category[]>([]);
   const [loading, setLoading] = useState(true);
-  const [submitting, setSubmitting] = useState(false);
-  
+  const [draft, setDraft] = useState<Draft>(emptyDraft);
+  const [dirty, setDirty] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const [showPreview, setShowPreview] = useState(false);
+  const [savedAt, setSavedAt] = useState("");
+  const [recovery, setRecovery] = useState(() => readRecovery(""));
   const [deleteId, setDeleteId] = useState<string | null>(null);
-  const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
-  
-  // Form State
-  const [formData, setFormData] = useState({
-    _id: "",
-    title: "",
-    slug: "",
-    categories: [] as string[],
-    tags: [] as string[],
-    content: "",
-    featuredImage: "",
-    status: "draft"
-  });
-
-  const [uploadingImage, setUploadingImage] = useState(false);
-  const fileInputRef = useRef<HTMLInputElement>(null);
-
-  useEffect(() => {
-    fetchPosts();
-    fetchCategories();
-    fetchTags();
+  const [revisions, setRevisions] = useState<Revision[]>([]);
+  const [historyOpen, setHistoryOpen] = useState(false);
+  const textarea = useRef<HTMLTextAreaElement>(null);
+  const latestDraft = useRef({ draft, dirty });
+  latestDraft.current = { draft, dirty };
+  const flushRecovery = useCallback(() => {
+    const current = latestDraft.current;
+    if (!current.dirty) return;
+    try {
+      localStorage.setItem(
+        `chronicle-editor:${current.draft._id || "new"}`,
+        JSON.stringify({
+          draft: current.draft,
+          savedAt: new Date().toISOString(),
+        }),
+      );
+    } catch {
+      /* Manual server saves remain available when storage is blocked. */
+    }
   }, []);
-
-  const [predefinedTags, setPredefinedTags] = useState<any[]>([]);
-  const [tagInput, setTagInput] = useState("");
-
-  const fetchTags = async () => {
-    try {
-      const apiUrl = import.meta.env.VITE_API_URL || "";
-      const res = await fetch(`${apiUrl}/api/tags`, {
-        headers: { "Authorization": `Bearer ${token}` }
-      });
-      if (res.ok) {
-        const data = await res.json();
-        setPredefinedTags(data);
-      }
-    } catch (err) {
-      console.error("Failed to load tags");
-    }
-  };
-
-  const fetchCategories = async () => {
-    try {
-      const apiUrl = import.meta.env.VITE_API_URL || "";
-      const res = await fetch(`${apiUrl}/api/categories`, {
-        headers: { "Authorization": `Bearer ${token}` }
-      });
-      if (res.ok) {
-        const data = await res.json();
-        setDynamicCategories(data);
-      }
-    } catch (err) {
-      console.error("Failed to load generic categories map.");
-    }
-  };
-
-  const fetchPosts = async () => {
+  useEffect(() => {
+    window.addEventListener("pagehide", flushRecovery);
+    window.addEventListener("beforeunload", flushRecovery);
+    return () => {
+      flushRecovery();
+      window.removeEventListener("pagehide", flushRecovery);
+      window.removeEventListener("beforeunload", flushRecovery);
+    };
+  }, [flushRecovery]);
+  const load = useCallback(async () => {
     setLoading(true);
     try {
-      const apiUrl = import.meta.env.VITE_API_URL || "";
-      const res = await fetch(`${apiUrl}/api/posts`, {
-        headers: { "Authorization": `Bearer ${token}` }
-      });
-      if (res.ok) {
-        const data = await res.json();
-        setPosts(data);
-      }
-    } catch (err) {
-      toast.error("Failed to load posts");
+      const [entries, topics] = await Promise.all([
+        adminRequest<Post[]>(token, "/posts/admin"),
+        adminRequest<Category[]>(token, "/categories"),
+      ]);
+      setPosts(entries);
+      setCategories(topics);
+    } catch (error) {
+      toast.error(
+        error instanceof Error ? error.message : "Could not load posts.",
+      );
     } finally {
       setLoading(false);
     }
-  };
-
-  const handleInputChange = (field: string, value: string) => {
-    if (field === "title" && !formData._id) {
-      // Auto-generate slug for new posts
-      setFormData(prev => ({ ...prev, title: value, slug: slugify(value) }));
-    } else {
-      setFormData(prev => ({ ...prev, [field]: value }));
-    }
-  };
-
-  const toggleCategory = (categoryName: string) => {
-    setFormData(prev => {
-      const categories = [...prev.categories];
-      if (categories.includes(categoryName)) {
-        return { ...prev, categories: categories.filter(c => c !== categoryName) };
-      } else {
-        return { ...prev, categories: [...categories, categoryName] };
+  }, [token]);
+  useEffect(() => {
+    load();
+  }, [load]);
+  useEffect(() => {
+    if (!dirty) return;
+    const timer = setTimeout(() => {
+      try {
+        const savedAt = new Date().toISOString();
+        localStorage.setItem(
+          `chronicle-editor:${draft._id || "new"}`,
+          JSON.stringify({ draft, savedAt }),
+        );
+        setSavedAt(savedAt);
+      } catch {
+        setSavedAt("");
+        toast.error(
+          "Your browser could not autosave. Save a server draft before leaving this page.",
+        );
       }
+    }, 800);
+    return () => clearTimeout(timer);
+  }, [draft, dirty]);
+  function update<K extends keyof Draft>(key: K, value: Draft[K]) {
+    setDirty(true);
+    setDraft((current) => ({
+      ...current,
+      [key]: value,
+      ...(key === "title" && !current._id
+        ? { slug: slugify(String(value)) }
+        : {}),
+    }));
+  }
+  function edit(post: Post) {
+    if (saving) return;
+    flushRecovery();
+    setDraft(fromPost(post));
+    setTagText((post.tags || []).join(", "));
+    setDirty(false);
+    setSavedAt("");
+    setRecovery(readRecovery(post._id || ""));
+    setRevisions([]);
+    setHistoryOpen(false);
+    window.scrollTo({ top: 0, behavior: "instant" });
+  }
+  function newPost() {
+    if (saving) return;
+    flushRecovery();
+    setDraft(emptyDraft());
+    setTagText("");
+    setDirty(false);
+    setSavedAt("");
+    setRecovery(readRecovery(""));
+    setRevisions([]);
+    setHistoryOpen(false);
+  }
+  function format(prefix: string, suffix = prefix) {
+    const input = textarea.current;
+    if (!input) return;
+    const start = input.selectionStart,
+      end = input.selectionEnd;
+    const selection = draft.content.slice(start, end) || "text";
+    update(
+      "content",
+      draft.content.slice(0, start) +
+        prefix +
+        selection +
+        suffix +
+        draft.content.slice(end),
+    );
+    requestAnimationFrame(() => {
+      input.focus();
+      input.setSelectionRange(
+        start + prefix.length,
+        start + prefix.length + selection.length,
+      );
     });
-  };
-
-  const handleImageUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
-
-    setUploadingImage(true);
-    const formPayload = new FormData();
-    formPayload.append("profileImage", file); // Reusing upload route which expects 'profileImage' field
-
+  }
+  async function save(status: Draft["status"]) {
+    if (
+      !draft.title.trim() ||
+      !draft.slug ||
+      !draft.content.trim() ||
+      !draft.categories.length
+    )
+      return toast.error(
+        "Add a title, URL slug, content, and at least one category.",
+      );
+    if (draft.series.title && !draft.series.slug)
+      return toast.error("Add a slug for the learning series.");
+    if (
+      status === "scheduled" &&
+      (!draft.publishAt || new Date(draft.publishAt) <= new Date())
+    )
+      return toast.error("Choose a future publishing date and time.");
+    setSaving(true);
     try {
-      const apiUrl = import.meta.env.VITE_API_URL || "";
-      const res = await fetch(`${apiUrl}/api/upload`, {
-        method: "POST",
-        headers: { "Authorization": `Bearer ${token}` },
-        body: formPayload
-      });
-
-      if (res.ok) {
-        const data = await res.json();
-        setFormData(prev => ({ ...prev, featuredImage: data.imageUrl }));
-        toast.success("Image uploaded!");
-      } else {
-        toast.error("Upload failed.");
+      const payload = {
+        ...draft,
+        version: draft.version,
+        status,
+        publishAt:
+          status === "scheduled"
+            ? new Date(draft.publishAt).toISOString()
+            : null,
+        readTime: `${Math.max(1, Math.ceil(draft.content.split(/\s+/).length / 200))} min read`,
+      };
+      const saved = await adminRequest<Post>(
+        token,
+        draft._id ? `/posts/${draft._id}` : "/posts",
+        { method: draft._id ? "PUT" : "POST", body: JSON.stringify(payload) },
+      );
+      try {
+        localStorage.removeItem(`chronicle-editor:${draft._id || "new"}`);
+      } catch {
+        /* Browser storage may be disabled. */
       }
-    } catch (err) {
-      toast.error("An error occurred during upload.");
+      setDraft(fromPost(saved));
+      setDirty(false);
+      setRecovery(null);
+      setSavedAt("");
+      setHistoryOpen(false);
+      toast.success(
+        status === "scheduled"
+          ? "Post scheduled. It becomes public at the selected time."
+          : status === "draft"
+            ? "Server draft saved."
+            : "Post published.",
+      );
+      await load();
+      queryClient.invalidateQueries({ queryKey: ["publishedPosts"] });
+      queryClient.invalidateQueries({ queryKey: ["admin"] });
+    } catch (error) {
+      toast.error(
+        error instanceof Error ? error.message : "Could not save this post.",
+      );
     } finally {
-      setUploadingImage(false);
-      if (fileInputRef.current) fileInputRef.current.value = "";
+      setSaving(false);
     }
-  };
-
-  const handleSubmit = async (e: React.FormEvent, status: "draft" | "published") => {
-    e.preventDefault();
-    if (!formData.title || !formData.content || formData.categories.length === 0) {
-      return toast.error("Title, at least one category, and content are required.");
-    }
-
-    setSubmitting(true);
-    
-    const payload = {
-      title: formData.title,
-      slug: formData.slug || slugify(formData.title),
-      categories: formData.categories,
-      tags: formData.tags,
-      content: formData.content,
-      featuredImage: formData.featuredImage,
-      status: status
-    };
-
+  }
+  async function loadHistory() {
+    if (!draft._id) return;
     try {
-      const apiUrl = import.meta.env.VITE_API_URL || "";
-      const url = formData._id 
-        ? `${apiUrl}/api/posts/${formData._id}` 
-        : `${apiUrl}/api/posts`;
-      const method = formData._id ? "PUT" : "POST";
-
-      const res = await fetch(url, {
-        method,
-        headers: {
-          "Content-Type": "application/json",
-          "Authorization": `Bearer ${token}`
-        },
-        body: JSON.stringify(payload)
-      });
-
-      if (res.ok) {
-        toast.success(formData._id ? "Post updated!" : "Post created!");
-        setFormData({ _id: "", title: "", slug: "", categories: [], tags: [], content: "", featuredImage: "", status: "draft" });
-        fetchPosts();
-      } else {
-        const errData = await res.json();
-        toast.error(errData.message || "Failed to save post");
-      }
-    } catch (err) {
-      toast.error("Network error saving post.");
-    } finally {
-      setSubmitting(false);
+      setRevisions(
+        await adminRequest<Revision[]>(token, `/posts/${draft._id}/revisions`),
+      );
+      setHistoryOpen(true);
+    } catch (error) {
+      toast.error(
+        error instanceof Error ? error.message : "Could not load revisions.",
+      );
     }
-  };
-
-  const handleEdit = (post: any) => {
-    setFormData({
-      _id: post._id,
-      title: post.title,
-      slug: post.slug,
-      categories: post.categories || [post.category].filter(Boolean) || [],
-      tags: post.tags || [],
-      content: post.content,
-      featuredImage: post.featuredImage || "",
-      status: post.status
-    });
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-  };
-
-  const handleDelete = async (id: string) => {
-    setDeleteId(id);
-    setIsDeleteDialogOpen(true);
-  };
-
-  const confirmDelete = async () => {
+  }
+  async function restore(revision: Revision) {
+    setSaving(true);
+    try {
+      const post = await adminRequest<Post>(
+        token,
+        `/posts/${draft._id}/revisions/${revision._id}/restore`,
+        { method: "POST", body: JSON.stringify({ version: draft.version }) },
+      );
+      edit(post);
+      toast.success(
+        "Revision restored as a private draft. Review it before publishing.",
+      );
+      await load();
+    } catch (error) {
+      toast.error(
+        error instanceof Error ? error.message : "Could not restore revision.",
+      );
+    } finally {
+      setSaving(false);
+    }
+  }
+  async function remove() {
     if (!deleteId) return;
     try {
-      const apiUrl = import.meta.env.VITE_API_URL || "";
-      const res = await fetch(`${apiUrl}/api/posts/${deleteId}`, {
-        method: "DELETE",
-        headers: { "Authorization": `Bearer ${token}` }
-      });
-      if (res.ok) {
-        toast.success("Post deleted.");
-        fetchPosts();
-      } else {
-        toast.error("Failed to delete post.");
-      }
-    } catch (err) {
-      toast.error("Error connecting to server.");
+      await adminRequest(token, `/posts/${deleteId}`, { method: "DELETE" });
+      if (draft._id === deleteId) newPost();
+      toast.success("Post removed.");
+      await load();
+      queryClient.invalidateQueries({ queryKey: ["publishedPosts"] });
+    } catch (error) {
+      toast.error(
+        error instanceof Error ? error.message : "Could not remove post.",
+      );
     } finally {
-      setIsDeleteDialogOpen(false);
       setDeleteId(null);
     }
-  };
-
-  // The component receives dynamicCategories from API above, so don't need a static array.
-
+  }
   return (
-    <div className="space-y-8">
-      {/* Create / Edit Post Form */}
-      {(!hideForm || formData._id) && (
-        <div className="rounded-xl border border-border bg-card p-6">
-          <div className="flex justify-between items-center mb-5">
-            <h2 className="text-lg font-semibold">{formData._id ? "Edit Post" : "Create New Post"}</h2>
-          {formData._id && (
-            <button 
-              onClick={() => setFormData({ _id: "", title: "", slug: "", categories: [], tags: [], content: "", featuredImage: "", status: "draft" })}
-              className="text-sm text-muted-foreground hover:text-foreground hover:underline"
-            >
-              Cancel Edit
-            </button>
-          )}
-        </div>
-        
-        <form className="space-y-4">
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <div>
-              <label className="text-sm font-medium mb-1.5 block">Title</label>
-              <input
-                type="text"
-                value={formData.title}
-                onChange={(e) => handleInputChange("title", e.target.value)}
-                placeholder="Enter post title..."
-                className="w-full px-4 py-2.5 rounded-lg border border-border bg-background text-foreground text-sm placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary/50"
-              />
-            </div>
-            <div>
-              <label className="text-sm font-medium mb-1.5 block">URL Slug</label>
-              <input
-                type="text"
-                value={formData.slug}
-                onChange={(e) => handleInputChange("slug", e.target.value)}
-                placeholder="enter-post-title"
-                className="w-full px-4 py-2.5 rounded-lg border border-border bg-background text-foreground text-sm placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary/50"
-              />
-            </div>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <div className="md:col-span-2">
-              <label className="text-sm font-medium mb-2 block">Categories (Select one or more)</label>
-              <div className="flex flex-wrap gap-2">
-                {dynamicCategories.map(cat => (
-                  <button
-                    key={cat._id}
-                    type="button"
-                    onClick={() => toggleCategory(cat.name)}
-                    className={`px-3 py-1.5 rounded-lg text-sm font-medium border transition-all ${
-                      formData.categories.includes(cat.name)
-                        ? "bg-primary/20 border-primary text-primary"
-                        : "bg-background border-border text-muted-foreground hover:border-primary/50"
-                    }`}
-                  >
-                    {cat.name}
-                  </button>
-                ))}
-                {dynamicCategories.length === 0 && (
-                  <p className="text-sm text-muted-foreground">No categories available. Please create them in the Categories tab.</p>
-                )}
+    <div className="admin-posts">
+      {(!hideForm || draft._id) && (
+        <section className="admin-editor">
+          <fieldset disabled={saving}>
+            <div className="admin-section-heading">
+              <div>
+                <span className="eyebrow">THE WRITING DESK</span>
+                <h2>
+                  {draft._id ? "Edit your field notes" : "Start a new entry"}
+                </h2>
               </div>
+              <button type="button" onClick={newPost} className="admin-button">
+                <FilePlus2 size={15} /> New entry
+              </button>
             </div>
-            <div className="md:col-span-2">
-              <label className="text-sm font-medium mb-2 block">Tags</label>
-              
-              {/* Current Tags Chips */}
-              <div className="flex flex-wrap gap-2 mb-3">
-                {formData.tags.map(tag => (
-                  <span 
-                    key={tag} 
-                    className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-primary/10 text-primary border border-primary/20 text-xs font-medium"
-                  >
-                    {tag}
-                    <button 
-                      type="button" 
-                      onClick={() => setFormData(p => ({ ...p, tags: p.tags.filter(t => t !== tag) }))}
-                      className="hover:text-primary/70"
-                    >
-                      <Trash2 className="h-3 w-3" />
-                    </button>
-                  </span>
-                ))}
-                {formData.tags.length === 0 && <span className="text-xs text-muted-foreground italic">No tags added</span>}
-              </div>
-
-              {/* Tag Selection / Addition */}
-              <div className="space-y-3">
-                <div className="flex gap-2">
-                  <input
-                    type="text"
-                    value={tagInput}
-                    onChange={(e) => setTagInput(e.target.value)}
-                    onKeyDown={(e) => {
-                      if (e.key === 'Enter') {
-                        e.preventDefault();
-                        if (tagInput.trim() && !formData.tags.includes(tagInput.trim())) {
-                          setFormData(p => ({ ...p, tags: [...p.tags, tagInput.trim()] }));
-                          setTagInput("");
-                        }
-                      }
-                    }}
-                    placeholder="Type a tag and press Enter..."
-                    className="flex-1 px-4 py-2.5 rounded-lg border border-border bg-background text-foreground text-sm placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary/50"
-                  />
-                  <button
-                    type="button"
-                    onClick={() => {
-                      if (tagInput.trim() && !formData.tags.includes(tagInput.trim())) {
-                        setFormData(p => ({ ...p, tags: [...p.tags, tagInput.trim()] }));
-                        setTagInput("");
-                      }
-                    }}
-                    className="px-4 py-2 rounded-lg bg-muted border border-border text-sm hover:bg-muted/80 transition-colors"
-                  >
-                    Add
-                  </button>
-                </div>
-
-                {/* Predefined Tags Suggestions */}
-                {predefinedTags.length > 0 && (
-                  <div>
-                    <p className="text-[10px] text-muted-foreground uppercase tracking-wider font-semibold mb-2">Suggestions</p>
-                    <div className="flex flex-wrap gap-1.5">
-                      {predefinedTags
-                        .filter(tag => !formData.tags.includes(tag.name))
-                        .map(tag => (
-                          <button
-                            key={tag._id}
-                            type="button"
-                            onClick={() => setFormData(p => ({ ...p, tags: [...p.tags, tag.name] }))}
-                            className="px-2 py-1 rounded-md border border-border text-[11px] hover:border-primary/50 hover:bg-primary/5 transition-all"
-                          >
-                            + {tag.name}
-                          </button>
-                        ))}
-                    </div>
-                  </div>
-                )}
-              </div>
+            <div className="autosave-status mono" role="status">
+              {saving
+                ? "Saving…"
+                : dirty
+                  ? savedAt
+                    ? `Autosaved on this browser at ${new Date(savedAt).toLocaleTimeString()}`
+                    : "Unsaved changes — autosaving locally…"
+                  : "Server version loaded. Local recovery is saved while you type."}
             </div>
-          </div>
-
-          {/* Rich text editor area */}
-          <div>
-            <label className="text-sm font-medium mb-1.5 block">Content (Markdown supported)</label>
-            <div className="rounded-lg border border-border overflow-hidden">
-              <div className="flex items-center gap-1 px-3 py-2 border-b border-border bg-muted">
-                {[Bold, Italic, Code, List, LinkIcon, Image, Network].map((Icon, i) => (
-                  <button key={i} type="button" className="p-1.5 rounded hover:bg-background transition-colors text-muted-foreground hover:text-foreground">
-                    <Icon className="h-4 w-4" />
-                  </button>
-                ))}
-              </div>
-              <textarea
-                rows={10}
-                value={formData.content}
-                onChange={(e) => handleInputChange("content", e.target.value)}
-                placeholder="Write your post content here using markdown..."
-                className="w-full px-4 py-3 bg-background text-foreground text-sm placeholder:text-muted-foreground focus:outline-none resize-y min-h-[200px]"
-              />
-            </div>
-          </div>
-
-          {/* Image upload */}
-          <div>
-            <label className="text-sm font-medium mb-1.5 block">Featured Image</label>
-            {formData.featuredImage ? (
-              <div className="relative inline-block">
-                <img src={formData.featuredImage} alt="Featured preview" className="h-32 rounded-lg border border-border object-cover" />
-                <button 
-                  type="button" 
-                  onClick={() => setFormData(p => ({ ...p, featuredImage: "" }))}
-                  className="absolute -top-2 -right-2 bg-destructive text-destructive-foreground p-1 rounded-full hover:bg-destructive/90"
+            {recovery && (
+              <div className="draft-recovery">
+                <span>
+                  An unsaved browser draft from{" "}
+                  {new Date(recovery.savedAt).toLocaleString()} is available
+                  {recovery.draft.version !== draft.version
+                    ? " from an older server version"
+                    : ""}
+                  .
+                </span>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setDraft({
+                      ...recovery.draft,
+                      _id: draft._id,
+                      version: draft.version,
+                    });
+                    setTagText((recovery.draft.tags || []).join(", "));
+                    setDirty(true);
+                    setRecovery(null);
+                  }}
                 >
-                  <Trash2 className="h-4 w-4" />
+                  Restore unsaved text
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    try {
+                      localStorage.removeItem(
+                        `chronicle-editor:${draft._id || "new"}`,
+                      );
+                    } catch {
+                      /* Browser storage is optional. */
+                    }
+                    setRecovery(null);
+                  }}
+                >
+                  Discard recovery
                 </button>
               </div>
-            ) : (
-              <div 
-                onClick={() => fileInputRef.current?.click()}
-                className="border-2 border-dashed border-border rounded-lg p-8 text-center hover:border-primary/50 transition-colors cursor-pointer"
-              >
-                <Image className="h-8 w-8 mx-auto text-muted-foreground mb-2" />
-                <p className="text-sm text-muted-foreground">{uploadingImage ? "Uploading..." : "Click to upload featured image"}</p>
-                <input 
-                  type="file" 
-                  accept="image/*" 
-                  className="hidden" 
-                  ref={fileInputRef} 
-                  onChange={handleImageUpload} 
-                />
-              </div>
             )}
-          </div>
-
-          <div className="flex gap-3 pt-2">
-            <button 
-              type="button"
-              disabled={submitting}
-              onClick={(e) => handleSubmit(e, "published")}
-              className="px-5 py-2.5 rounded-lg bg-primary text-primary-foreground text-sm font-medium hover:bg-primary/90 transition-colors disabled:opacity-50"
+            <div className="editor-fields">
+              <label>
+                Entry type
+                <select
+                  value={draft.kind}
+                  onChange={(event) =>
+                    update("kind", event.target.value as Draft["kind"])
+                  }
+                >
+                  <option value="article">Journal article</option>
+                  <option value="project">Project case study</option>
+                </select>
+              </label>
+              <label>
+                Title
+                <input
+                  maxLength={200}
+                  value={draft.title}
+                  onChange={(event) => update("title", event.target.value)}
+                  placeholder="What did you learn or build?"
+                />
+              </label>
+              <label>
+                URL slug
+                <input
+                  value={draft.slug}
+                  pattern="[a-z0-9-]+"
+                  onChange={(event) =>
+                    update("slug", slugify(event.target.value))
+                  }
+                  placeholder="a-useful-field-note"
+                />
+              </label>
+              <label>
+                Search/share description
+                <input
+                  maxLength={160}
+                  value={draft.description}
+                  onChange={(event) =>
+                    update("description", event.target.value)
+                  }
+                  placeholder="A clear summary for readers and search engines"
+                />
+                <small>{draft.description.length}/160 characters</small>
+              </label>
+            </div>
+            <fieldset className="editor-categories">
+              <legend>Topics — select at least one</legend>
+              {categories.map((category) => (
+                <button
+                  type="button"
+                  key={category.name}
+                  aria-pressed={draft.categories.includes(category.name)}
+                  onClick={() =>
+                    update(
+                      "categories",
+                      draft.categories.includes(category.name)
+                        ? draft.categories.filter(
+                            (value) => value !== category.name,
+                          )
+                        : [...draft.categories, category.name],
+                    )
+                  }
+                >
+                  {category.name}
+                </button>
+              ))}
+              {!categories.length && (
+                <p>Create a category in the Topics tab before publishing.</p>
+              )}
+            </fieldset>
+            <div className="editor-fields">
+              <label>
+                Tags — separated by commas
+                <input
+                  value={tagText}
+                  onChange={(event) => {
+                    setTagText(event.target.value);
+                    update(
+                      "tags",
+                      event.target.value
+                        .split(",")
+                        .map((value) => value.trim())
+                        .filter(Boolean),
+                    );
+                  }}
+                />
+              </label>
+              <label>
+                Cover image URL
+                <input
+                  type="url"
+                  value={draft.featuredImage}
+                  onChange={(event) =>
+                    update("featuredImage", event.target.value)
+                  }
+                  placeholder="https://… or leave blank for topic artwork"
+                />
+              </label>
+            </div>
+            <div className="editor-toolbar">
+              {[
+                { icon: Bold, label: "Bold", prefix: "**" },
+                { icon: Italic, label: "Italic", prefix: "_" },
+                {
+                  icon: Code2,
+                  label: "Code block",
+                  prefix: "\n```bash\n",
+                  suffix: "\n```\n",
+                },
+                { icon: List, label: "List", prefix: "\n- ", suffix: "" },
+                {
+                  icon: Link2,
+                  label: "Link",
+                  prefix: "[",
+                  suffix: "](https://example.com)",
+                },
+              ].map((item) => (
+                <button
+                  key={item.label}
+                  type="button"
+                  aria-label={item.label}
+                  onClick={() => format(item.prefix, item.suffix)}
+                >
+                  <item.icon size={16} />
+                </button>
+              ))}
+              <button
+                type="button"
+                aria-pressed={showPreview}
+                onClick={() => setShowPreview(!showPreview)}
+              >
+                <Eye size={16} />{" "}
+                {showPreview ? "Hide preview" : "Live preview"}
+              </button>
+            </div>
+            <div
+              className={`editor-writing ${showPreview ? "with-preview" : ""}`}
             >
-              {submitting ? "Saving..." : formData._id ? "Update & Publish" : "Publish Post"}
-            </button>
-            <button 
-              type="button"
-              disabled={submitting}
-              onClick={(e) => handleSubmit(e, "draft")}
-              className="px-5 py-2.5 rounded-lg border border-border text-sm font-medium hover:bg-muted transition-colors disabled:opacity-50"
-            >
-              Save Draft
-            </button>
-          </div>
-        </form>
-      </div>
+              <label>
+                <span className="sr-only">Markdown content</span>
+                <textarea
+                  ref={textarea}
+                  rows={18}
+                  value={draft.content}
+                  onChange={(event) => update("content", event.target.value)}
+                  placeholder="Write in Markdown. Explain the decisions, include the commands, keep the lessons."
+                />
+              </label>
+              {showPreview && (
+                <div
+                  className="article-body editor-preview"
+                  aria-label="Live Markdown preview"
+                >
+                  <MarkdownContent
+                    content={
+                      draft.content ||
+                      "*Your preview appears here as you write.*"
+                    }
+                  />
+                </div>
+              )}
+            </div>
+            <details className="editor-options">
+              <summary>Learning series & lesson order</summary>
+              <div className="editor-fields">
+                <label>
+                  Series title
+                  <input
+                    value={draft.series.title}
+                    onChange={(event) =>
+                      update("series", {
+                        ...draft.series,
+                        title: event.target.value,
+                        slug: slugify(event.target.value),
+                      })
+                    }
+                    placeholder="Docker from the ground up"
+                  />
+                </label>
+                <label>
+                  Series URL slug
+                  <input
+                    value={draft.series.slug}
+                    onChange={(event) =>
+                      update("series", {
+                        ...draft.series,
+                        slug: slugify(event.target.value),
+                      })
+                    }
+                  />
+                </label>
+                <label>
+                  Lesson order
+                  <input
+                    type="number"
+                    min={1}
+                    value={draft.series.order}
+                    onChange={(event) =>
+                      update("series", {
+                        ...draft.series,
+                        order: Math.max(1, Number(event.target.value) || 1),
+                      })
+                    }
+                  />
+                </label>
+              </div>
+            </details>
+            {draft.kind === "project" && (
+              <details className="editor-options" open>
+                <summary>Project case study</summary>
+                <div className="editor-fields">
+                  {(
+                    [
+                      { key: "repositoryUrl", label: "GitHub repository URL" },
+                      { key: "demoUrl", label: "Live demo URL" },
+                      {
+                        key: "architectureImage",
+                        label: "Architecture diagram image URL",
+                      },
+                    ] as const
+                  ).map((item) => (
+                    <label key={item.key}>
+                      {item.label}
+                      <input
+                        type="url"
+                        value={draft.caseStudy[item.key]}
+                        onChange={(event) =>
+                          update("caseStudy", {
+                            ...draft.caseStudy,
+                            [item.key]: event.target.value,
+                          })
+                        }
+                      />
+                    </label>
+                  ))}
+                </div>
+                {(
+                  [
+                    { key: "architecture", label: "Architecture & decisions" },
+                    { key: "deployment", label: "Deployment walkthrough" },
+                    { key: "challenges", label: "Failures & fixes" },
+                    { key: "lessons", label: "Lessons learned" },
+                    { key: "outcomes", label: "Results & next steps" },
+                  ] as const
+                ).map((item) => (
+                  <label className="editor-long-field" key={item.key}>
+                    {item.label} — Markdown
+                    <textarea
+                      rows={4}
+                      value={draft.caseStudy[item.key]}
+                      onChange={(event) =>
+                        update("caseStudy", {
+                          ...draft.caseStudy,
+                          [item.key]: event.target.value,
+                        })
+                      }
+                    />
+                  </label>
+                ))}
+              </details>
+            )}
+            <div className="editor-publish">
+              <div>
+                <label>
+                  Publish later — your local time
+                  <input
+                    type="datetime-local"
+                    value={draft.publishAt}
+                    onChange={(event) =>
+                      update("publishAt", event.target.value)
+                    }
+                  />
+                </label>
+                <small>
+                  Time zone: {Intl.DateTimeFormat().resolvedOptions().timeZone}.
+                  Scheduled entries appear on public requests after the selected
+                  time.
+                </small>
+              </div>
+              <div className="editor-save-buttons">
+                <button
+                  type="button"
+                  disabled={saving}
+                  onClick={() => save("draft")}
+                  className="admin-button"
+                >
+                  <Save size={15} /> Save server draft
+                </button>
+                <button
+                  type="button"
+                  disabled={saving}
+                  onClick={() => save("scheduled")}
+                  className="admin-button"
+                >
+                  <Clock size={15} /> Schedule
+                </button>
+                <button
+                  type="button"
+                  disabled={saving}
+                  onClick={() => save("published")}
+                  className="button button-primary"
+                >
+                  Publish now
+                </button>
+                {draft._id && (
+                  <button
+                    type="button"
+                    onClick={loadHistory}
+                    className="admin-button"
+                  >
+                    <History size={15} /> Revisions
+                  </button>
+                )}
+              </div>
+            </div>
+            {historyOpen && (
+              <section className="revision-history">
+                <h3>Revision history</h3>
+                <p>
+                  Up to 20 previous versions are retained. Restoring creates a
+                  draft and preserves the current version.
+                </p>
+                {!revisions.length ? (
+                  <p>No previous versions yet.</p>
+                ) : (
+                  revisions.map((revision) => (
+                    <details key={revision._id}>
+                      <summary>
+                        {new Date(revision.createdAt).toLocaleString()} —{" "}
+                        {revision.snapshot.title}
+                      </summary>
+                      <pre>{revision.snapshot.content}</pre>
+                      <button
+                        disabled={saving}
+                        type="button"
+                        onClick={() => restore(revision)}
+                        className="admin-button"
+                      >
+                        <History size={15} /> Restore as draft
+                      </button>
+                    </details>
+                  ))
+                )}
+              </section>
+            )}
+          </fieldset>
+        </section>
       )}
-
-      {/* Posts Table */}
-      <div className="rounded-xl border border-border bg-card overflow-hidden">
-        <div className="p-5 border-b border-border flex justify-between items-center">
-          <h2 className="text-lg font-semibold">Manage Posts</h2>
-          <button 
-             onClick={fetchPosts}
-             className="text-sm text-primary hover:underline"
-          >
+      <section className="admin-table-section">
+        <div className="admin-section-heading">
+          <h2>All entries</h2>
+          <button onClick={load} className="admin-button">
+            <RefreshCw size={14} />
             Refresh
           </button>
         </div>
-        <div className="overflow-x-auto">
-          {loading ? (
-             <div className="p-8 text-center text-muted-foreground">Loading posts...</div>
-          ) : posts.length === 0 ? (
-             <div className="p-8 text-center text-muted-foreground">No posts found. Create one above!</div>
-          ) : (
-            <table className="w-full">
+        {loading ? (
+          <p>Loading entries…</p>
+        ) : !posts.length ? (
+          <p>No entries yet. Start with a server draft.</p>
+        ) : (
+          <div className="admin-table-scroll">
+            <table>
               <thead>
-                <tr className="border-b border-border">
-                  <th className="text-left text-xs font-medium text-muted-foreground px-5 py-3">Title</th>
-                  <th className="text-left text-xs font-medium text-muted-foreground px-5 py-3">Status</th>
-                  <th className="text-left text-xs font-medium text-muted-foreground px-5 py-3">Date</th>
-                  <th className="text-left text-xs font-medium text-muted-foreground px-5 py-3">Views</th>
-                  <th className="text-right text-xs font-medium text-muted-foreground px-5 py-3">Actions</th>
+                <tr>
+                  <th>Title</th>
+                  <th>Status</th>
+                  <th>Type</th>
+                  <th>Updated</th>
+                  <th>Actions</th>
                 </tr>
               </thead>
               <tbody>
                 {posts.map((post) => (
-                  <tr key={post._id} className="border-b border-border last:border-0 hover:bg-muted/50 transition-colors">
-                    <td className="px-5 py-3.5 text-sm font-medium">
-                      <div className="truncate max-w-[200px] sm:max-w-xs md:max-w-md" title={post.title}>{post.title}</div>
-                      <div className="flex flex-wrap gap-1 mt-1">
-                        {post.categories && post.categories.map((cat: string) => (
-                          <span key={cat} className="text-[10px] bg-muted text-muted-foreground px-1.5 py-0.5 rounded border border-border">
-                            {cat}
-                          </span>
-                        ))}
-                      </div>
+                  <tr key={post._id}>
+                    <td>
+                      <strong>{post.title}</strong>
+                      {post.series?.title && (
+                        <small>
+                          {post.series.title} / lesson {post.series.order}
+                        </small>
+                      )}
                     </td>
-                    <td className="px-5 py-3.5">
-                      <span className={`inline-flex px-2.5 py-0.5 rounded-full text-xs font-medium ${
-                        post.status === "published"
-                          ? "bg-primary/10 text-primary"
-                          : "bg-muted text-muted-foreground"
-                      }`}>
-                        {post.status}
+                    <td>
+                      <span className={`post-status status-${post.status}`}>
+                        {post.status === "scheduled" &&
+                        post.publishAt &&
+                        new Date(post.publishAt) <= new Date()
+                          ? "published"
+                          : post.status}
                       </span>
+                      {post.status === "scheduled" && post.publishAt && (
+                        <small>
+                          {new Date(post.publishAt).toLocaleString()}
+                        </small>
+                      )}
                     </td>
-                    <td className="px-5 py-3.5 text-sm text-muted-foreground">
-                      {new Date(post.createdAt).toLocaleDateString()}
+                    <td>{post.kind || "article"}</td>
+                    <td>
+                      {new Date(
+                        post.updatedAt || post.createdAt,
+                      ).toLocaleDateString()}
                     </td>
-                    <td className="px-5 py-3.5 text-sm text-muted-foreground">{post.views || 0}</td>
-                    <td className="px-5 py-3.5">
-                      <div className="flex items-center justify-end gap-1">
-                        <a href={`/blog/${post.slug}`} target="_blank" rel="noopener noreferrer" className="p-1.5 rounded hover:bg-muted transition-colors text-muted-foreground hover:text-foreground">
-                          <Eye className="h-4 w-4" />
-                        </a>
-                        <button onClick={() => handleEdit(post)} className="p-1.5 rounded hover:bg-muted transition-colors text-muted-foreground hover:text-foreground">
-                          <Edit className="h-4 w-4" />
+                    <td>
+                      <div className="table-actions">
+                        <button
+                          disabled={saving}
+                          onClick={() => edit(post)}
+                          aria-label={`Edit ${post.title}`}
+                        >
+                          <Save size={15} />
                         </button>
-                        <button onClick={() => handleDelete(post._id)} className="p-1.5 rounded hover:bg-destructive/10 transition-colors text-muted-foreground hover:text-destructive">
-                          <Trash2 className="h-4 w-4" />
+                        {(post.status === "published" ||
+                          (post.status === "scheduled" &&
+                            post.publishAt &&
+                            new Date(post.publishAt) <= new Date())) && (
+                          <a
+                            href={postUrl(post)}
+                            target="_blank"
+                            rel="noreferrer"
+                            aria-label={`View ${post.title}`}
+                          >
+                            <Eye size={15} />
+                          </a>
+                        )}
+                        <button
+                          disabled={saving}
+                          onClick={() => setDeleteId(post._id || null)}
+                          aria-label={`Delete ${post.title}`}
+                        >
+                          <Trash2 size={15} />
                         </button>
                       </div>
                     </td>
@@ -528,16 +874,17 @@ export default function PostsAdminForm({ token, hideForm = false }: { token: str
                 ))}
               </tbody>
             </table>
-          )}
-        </div>
-      </div>
-
-      <DeleteConfirmDialog 
-        open={isDeleteDialogOpen}
-        onOpenChange={setIsDeleteDialogOpen}
-        onConfirm={confirmDelete}
-        title="Delete Blog Post?"
-        description="Are you sure you want to delete this post? This action cannot be undone and the content will be permanently removed."
+          </div>
+        )}
+      </section>
+      <DeleteConfirmDialog
+        open={!!deleteId}
+        onOpenChange={(open) => {
+          if (!open) setDeleteId(null);
+        }}
+        onConfirm={remove}
+        title="Delete this entry?"
+        description="This removes the entry and its revision history. Make a backup first if you may need it later."
       />
     </div>
   );
