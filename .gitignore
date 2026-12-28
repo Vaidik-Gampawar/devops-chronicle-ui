@@ -22,3 +22,12 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# Secrets, local drafts, and private backups
+.env
+.env.*
+!.env.example
+backend/.env
+backups/
+*.dcb
+.vercel/

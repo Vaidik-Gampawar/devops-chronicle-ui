@@ -2,11 +2,18 @@ import { useQuery } from "@tanstack/react-query";
 import { ArrowLeft, Check, Copy, Linkedin } from "lucide-react";
 import { Link, useParams } from "react-router-dom";
 import { useState } from "react";
+import PageMeta from "@/components/reader/PageMeta";
+import {
+  ReaderActions,
+  SeriesNavigation,
+  RelatedPosts,
+  ProjectDetails,
+} from "@/components/reader/ArticleExtras";
 import ArticleReader from "@/components/chronicle/ArticleReader";
 import Navbar from "@/components/layout/Navbar";
 import Footer from "@/components/layout/Footer";
 import ContentState from "@/components/chronicle/ContentState";
-import { fetchResource, Post } from "@/lib/chronicle";
+import { fetchResource, Post, excerpt, postUrl } from "@/lib/chronicle";
 import { toast } from "sonner";
 export default function SinglePost() {
   const { slug } = useParams();
@@ -48,6 +55,12 @@ export default function SinglePost() {
           />
         ) : (
           <>
+            <PageMeta
+              title={post.title}
+              description={post.description || excerpt(post.content)}
+              pathname={postUrl(post)}
+              image={`https://devops-chronicle.vercel.app/api/og/${post.slug}`}
+            />
             <header className="article-header">
               <div className="article-categories">
                 {post.categories?.map((category) => (
@@ -75,7 +88,10 @@ export default function SinglePost() {
             {post.featuredImage && (
               <img className="article-cover" src={post.featuredImage} alt="" />
             )}
+            <ReaderActions key={`actions-${slug}`} post={post} />
+            <SeriesNavigation post={post} />
             <ArticleReader key={slug} content={post.content} />
+            <ProjectDetails post={post} />
             <div className="article-share">
               <span>Found this useful? Pass it on.</span>
               <button onClick={copy}>
@@ -91,6 +107,7 @@ export default function SinglePost() {
                 <Linkedin size={17} />
               </a>
             </div>
+            <RelatedPosts post={post} />
             <div className="article-tags">
               {post.tags?.map((tag) => (
                 <Link to={`/blog?q=${encodeURIComponent(tag)}`} key={tag}>

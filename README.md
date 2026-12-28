@@ -23,7 +23,11 @@ The website pairs a searchable Markdown journal with guided learning paths and a
 
 - **Searchable journal** — Find entries by keyword or topic, with filters and pagination reflected in the URL.
 - **Guided learning paths** — Follow a thread through foundations, containers, or delivery, with links to relevant notes.
-- **Technical reading tools** — Jump between article sections, follow reading progress, and copy code snippets.
+- **Technical reading tools** — Syntax-highlighted code with copy buttons, section navigation, reading progress, related posts, local bookmarks, and completion tracking.
+- **Ordered series and project case studies** — Group real lessons into series; document architecture, deployment, failures, lessons, and outcomes.
+- **Publishing workspace** — Markdown toolbar and preview, local draft recovery, private drafts, scheduled publication, conflict detection, and the latest 20 revisions.
+- **Search and sharing** — Article-specific initial HTML metadata, JSON-LD, generated PNG share cards, sitemap, and RSS.
+- **Operations and security** — Protected admin APIs, database-backed sign-in limits, health checks, encrypted local backups, and a guarded restore workflow.
 - **Interactive illustrations** — Explore a draggable globe and a four-stage pipeline demo.
 - **Author profile and content management** — Author details, skills, journey entries, and an existing admin interface for managing content.
 - **Responsive and accessible** — Mobile navigation, keyboard search with `⌘K` / `Ctrl+K`, visible focus states, and reduced-motion support.
@@ -42,6 +46,19 @@ Captured from the live website. Select an image to view it at full size.
 <p align="center">
   <img src="docs/screenshots/homepage-mobile.jpg" alt="DevOps Chronicle mobile homepage with compact navigation and responsive typography" width="300" />
 </p>
+
+</details>
+
+### Reader upgrades
+
+Captured locally against the existing journal database. Bookmarks and completion are private to the browser.
+
+![Article bookmarks, completion, and reading progress](docs/screenshots/upgrades-reader.jpg)
+
+<details>
+<summary>Mobile reading list</summary>
+
+<img src="docs/screenshots/upgrades-mobile.jpg" alt="Mobile bookmarks and completion list" width="300" />
 
 </details>
 
@@ -83,14 +100,15 @@ VITE_API_URL=http://localhost:5001
 <details>
 <summary>Run the backend locally</summary>
 
-Configure your own values in `backend/.env`:
+Copy `backend/.env.example` to `backend/.env` and configure your own values. Never commit this file:
 
 | Variable                | Purpose                                                       |
 | ----------------------- | ------------------------------------------------------------- |
 | `PORT`                  | Set to `5001` to match the frontend development configuration |
 | `MONGO_URI`             | MongoDB connection string                                     |
 | `ADMIN_PASSWORD`        | Admin login password                                          |
-| `JWT_SECRET`            | Authentication signing secret                                 |
+| `JWT_SECRET`            | Required strong authentication signing secret; no fallback    |
+| `SITE_URL`              | Canonical public URL (defaults to the production website)     |
 | `CLOUDINARY_CLOUD_NAME` | Cloudinary account name for uploads                           |
 | `CLOUDINARY_API_KEY`    | Cloudinary API key                                            |
 | `CLOUDINARY_API_SECRET` | Cloudinary API secret                                         |
@@ -118,7 +136,7 @@ The journal, categories, and author profile load from the API. A running backend
 | `npm test`                              | Run the test suite                      |
 | `npm run test:watch`                    | Run tests in watch mode                 |
 
-Tests cover pipeline interactions, search and category filters, pagination, learning paths, Markdown section anchors, code copying, and clipboard failure recovery.
+Run `npm --prefix backend test` for API security, publication timing, SEO escaping, backup encryption, and restore guards. Frontend tests cover reader interactions, bookmarks, series ordering, code escaping, draft recovery, search, and the interactive homepage.
 
 ## Project structure
 
@@ -141,25 +159,41 @@ src/
 
 ## Routes
 
-| Route            | Page                                                           |
-| ---------------- | -------------------------------------------------------------- |
-| `/`              | Homepage, learning paths, and recent entries                   |
-| `/blog`          | Searchable journal with `q`, `category`, and `page` parameters |
-| `/blog/:slug`    | Article and reading tools                                      |
-| `/categories`    | Topic browser                                                  |
-| `/about`         | Author profile and journey                                     |
-| `/documentation` | Project background                                             |
-| `/admin`         | Content administration                                         |
+| Route                             | Page                                                           |
+| --------------------------------- | -------------------------------------------------------------- |
+| `/`                               | Homepage, learning paths, and recent entries                   |
+| `/blog`                           | Searchable journal with `q`, `category`, and `page` parameters |
+| `/blog/:slug`                     | Article and reading tools                                      |
+| `/series` and `/series/:slug`     | Ordered lesson groups and local progress                       |
+| `/projects` and `/projects/:slug` | Project case studies                                           |
+| `/saved`                          | Private on-device bookmarks                                    |
+| `/rss.xml` and `/sitemap.xml`     | Published-content discovery                                    |
+| `/categories`                     | Topic browser                                                  |
+| `/about`                          | Author profile and journey                                     |
+| `/documentation`                  | Project background                                             |
+| `/admin`                          | Content administration                                         |
 
 ## Deployment
 
-The Vercel configuration routes `/api/*` requests to the Express entry point and other routes to the frontend. Configure the backend environment variables in Vercel. Production uses same-origin `/api` requests unless `VITE_API_URL` points to a separate API.
+The Vercel configuration routes APIs, RSS, sitemap, and public page metadata through Express. Article and project URLs receive initial HTML metadata and JSON-LD before the React app loads. Configure the backend environment variables in Vercel. Production uses same-origin `/api` requests unless `VITE_API_URL` points to a separate API.
 
 ### Database readiness
 
 `GET /api/health` returns `200` with `database: "connected"` when MongoDB is reachable. Missing configuration or a failed connection returns `503` with a safe error code. Database-backed routes wait for a shared connection rather than buffering queries before MongoDB is ready.
 
 If content does not load, confirm that the production `MONGO_URI` references your current Atlas cluster and intended database, that the cluster is running, and that its DNS records resolve. Update the value in Vercel and redeploy after changing environment variables. Production reads the deployment environment; local development loads `backend/.env`.
+
+## Operating without additional paid services
+
+These upgrades add no new hosted service, paid API, email provider, or cloud scheduler. Existing Vercel, MongoDB Atlas, and optional Cloudinary usage still follows those providers’ plans and quotas; future pricing cannot be guaranteed.
+
+Use the admin Operations panel for health checks and encrypted backup downloads. Local commands support daily backups and 15-minute health checks on your own computer. See [backup, monitoring, and restore instructions](docs/operations.md), including limitations and uninstall steps.
+
+Scheduled posts become public when their date is reached through query-time visibility; no scheduler or paid cron service is required. Allow up to 60 seconds for discovery caches. Series and project pages show only content you classify in the editor. Existing articles are preserved.
+
+### Secret handling
+
+Local environment files and backup keys are ignored by Git. JWT configuration is mandatory and sign-in requests are rate-limited. A previously tracked environment file was removed from the current tree; repository history may still contain its credentials. The JWT signing secret was rotated in Vercel for this release. Rotate the remaining MongoDB, admin, and Cloudinary credentials through their owners and redeploy. Removing a file does not revoke exposed secrets.
 
 The globe and pipeline are browser illustrations. The pipeline demo does not execute commands or deploy infrastructure.
 

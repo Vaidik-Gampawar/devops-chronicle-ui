@@ -1,27 +1,26 @@
-const jwt = require('jsonwebtoken');
-
-// Middleware to verify JWT token
+const jwt = require("jsonwebtoken");
 exports.protect = (req, res, next) => {
-  let token;
-
-  if (req.headers.authorization && req.headers.authorization.startsWith('Bearer')) {
-    token = req.headers.authorization.split(' ')[1];
-  }
-
-  if (!token) {
-    return res.status(401).json({ message: 'Not authorized, no token provided' });
-  }
-
+  if (!process.env.JWT_SECRET)
+    return res
+      .status(503)
+      .json({ message: "Admin authentication is not configured." });
+  const match = /^Bearer ([^\s]+)$/.exec(req.headers.authorization || "");
+  if (!match)
+    return res
+      .status(401)
+      .json({ message: "Admin authentication is required." });
   try {
-    const decoded = jwt.verify(token, process.env.JWT_SECRET || 'fallback_secret_key');
-    // We only care if it's an admin token
-    if (decoded.role !== 'admin') {
-       return res.status(403).json({ message: 'Not authorized as admin' });
-    }
-    
-    req.admin = decoded; // Attach the payload
+    const decoded = jwt.verify(match[1], process.env.JWT_SECRET, {
+      algorithms: ["HS256"],
+    });
+    if (decoded.role !== "admin")
+      return res.status(403).json({ message: "Admin access is required." });
+    req.admin = decoded;
+    res.set("Cache-Control", "no-store");
     next();
-  } catch (error) {
-    res.status(401).json({ message: 'Not authorized, token failed' });
+  } catch {
+    return res
+      .status(401)
+      .json({ message: "Your session has expired. Please sign in again." });
   }
 };
