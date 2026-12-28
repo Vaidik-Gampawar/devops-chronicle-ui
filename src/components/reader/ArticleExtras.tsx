@@ -138,11 +138,16 @@ export function RelatedPosts({ post }: { post: Post }) {
     </section>
   );
 }
-export function ProjectDetails({ post }: { post: Post }) {
+export function ProjectOverview({ post }: { post: Post }) {
   const study = post.caseStudy;
   if (post.kind !== "project" || !study) return null;
   return (
-    <section className="project-details">
+    <section className="project-overview" aria-label="Project overview">
+      <div className="project-tech">
+        {post.tags?.map((tag) => (
+          <span key={tag}>{tag}</span>
+        ))}
+      </div>
       <div className="project-links">
         {safeUrl(study.repositoryUrl) && (
           <a
@@ -169,6 +174,14 @@ export function ProjectDetails({ post }: { post: Post }) {
           <figcaption className="mono">ARCHITECTURE / {post.title}</figcaption>
         </figure>
       )}
+    </section>
+  );
+}
+export function ProjectDetails({ post }: { post: Post }) {
+  const study = post.caseStudy;
+  if (post.kind !== "project" || !study) return null;
+  return (
+    <section className="project-details">
       {(
         [
           { key: "architecture", title: "Architecture & decisions" },
@@ -179,7 +192,11 @@ export function ProjectDetails({ post }: { post: Post }) {
         ] as const
       ).map((item) =>
         study[item.key] ? (
-          <section key={item.key} className="article-body">
+          <section
+            key={item.key}
+            className={`article-body project-section-${item.key}`}
+            id={`project-${item.key}`}
+          >
             <h2>{item.title}</h2>
             <MarkdownContent content={study[item.key] || ""} />
           </section>

@@ -1,70 +1,87 @@
 import { useState } from "react";
-import { Lock } from "lucide-react";
+import { ArrowLeft, ArrowUpRight, LockKeyhole } from "lucide-react";
+import { Link } from "react-router-dom";
+import ThemeToggle from "@/components/layout/ThemeToggle";
 
-export default function AdminLogin({ onLogin }: { onLogin: (token: string) => void }) {
+export default function AdminLogin({
+  onLogin,
+}: {
+  onLogin: (token: string) => void;
+}) {
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
-
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
+  async function handleSubmit(event: React.FormEvent) {
+    event.preventDefault();
     setLoading(true);
     setError("");
-
     try {
-      const apiUrl = import.meta.env.VITE_API_URL || "";
-      const res = await fetch(`${apiUrl}/api/auth/login`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ password }),
-      });
-
-      const data = await res.json();
-      if (res.ok) {
-        onLogin(data.token);
-      } else {
-        setError(data.message || "Login failed");
-      }
-    } catch (err) {
-      setError("Unable to connect to server");
+      const response = await fetch(
+        `${import.meta.env.VITE_API_URL || ""}/api/auth/login`,
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ password }),
+        },
+      );
+      const data = await response.json();
+      if (response.ok) onLogin(data.token);
+      else setError(data.message || "Login failed");
+    } catch {
+      setError("Unable to connect to the server. Please try again.");
     } finally {
       setLoading(false);
     }
-  };
-
+  }
   return (
-    <div className="min-h-screen flex items-center justify-center bg-background px-4">
-      <div className="w-full max-w-sm p-8 rounded-2xl border border-border bg-card shadow-lg text-center">
-        <div className="mx-auto w-12 h-12 bg-primary/10 text-primary rounded-full flex items-center justify-center mb-6">
-          <Lock className="w-6 h-6" />
+    <main className="admin-login" id="main-content">
+      <ThemeToggle />
+      <section className="login-card">
+        <Link to="/" className="brand" aria-label="DevOps Chronicle home">
+          <span className="brand-icon">D.</span>
+          <span className="brand-wordmark">
+            <strong>DEVOPS.CHRONICLE</strong>
+            <small>THE WRITING WORKSHOP</small>
+          </span>
+        </Link>
+        <div className="eyebrow">
+          <LockKeyhole size={13} /> PRIVATE WORKSPACE
         </div>
-        <h2 className="text-2xl font-bold mb-2">Admin Access</h2>
-        <p className="text-sm text-muted-foreground mb-6">Enter your password to access the dashboard</p>
-        
-        <form onSubmit={handleSubmit} className="space-y-4 text-left">
-          <div>
-            <label htmlFor="admin-password" className="text-sm font-medium mb-1.5 block">Password</label>
-            <input
-              id="admin-password"
-              autoComplete="current-password"
-              type="password"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              className="w-full px-4 py-2.5 rounded-lg border border-border bg-background text-foreground text-sm placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary/50"
-              placeholder="••••••••"
-              required
-            />
-          </div>
-          {error && <p className="text-xs text-destructive text-center">{error}</p>}
+        <h1>Back to the workshop.</h1>
+        <p>
+          Sign in to write your next field note, document a build, or pick up
+          where you left off.
+        </p>
+        <form onSubmit={handleSubmit}>
+          <label htmlFor="admin-password">Admin password</label>
+          <input
+            id="admin-password"
+            type="password"
+            autoComplete="current-password"
+            value={password}
+            onChange={(event) => setPassword(event.target.value)}
+            aria-describedby={error ? "login-error" : undefined}
+            placeholder="Enter your password"
+            required
+          />
+          {error && (
+            <p className="login-error" id="login-error" role="alert">
+              {error}
+            </p>
+          )}
           <button
             type="submit"
             disabled={loading}
-            className="w-full px-5 py-2.5 rounded-lg bg-primary text-primary-foreground text-sm font-medium hover:bg-primary/90 transition-colors disabled:opacity-50"
+            className="button button-primary"
           >
-            {loading ? "Verifying..." : "Login"}
+            {loading ? "Verifying…" : "Open the dashboard"}
+            <ArrowUpRight size={16} />
           </button>
         </form>
-      </div>
-    </div>
+        <Link to="/" className="text-link">
+          <ArrowLeft size={14} /> Back to the journal
+        </Link>
+      </section>
+    </main>
   );
 }

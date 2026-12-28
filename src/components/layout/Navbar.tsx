@@ -1,4 +1,5 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import ThemeToggle from "./ThemeToggle";
 import { Link, NavLink, useLocation, useNavigate } from "react-router-dom";
 import { ArrowUpRight, Command, Github, Menu, Search, X } from "lucide-react";
 import {
@@ -20,6 +21,7 @@ const Navbar = () => {
   const [menuOpen, setMenuOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const [query, setQuery] = useState("");
+  const menuButton = useRef<HTMLButtonElement>(null);
   const location = useLocation();
   const navigate = useNavigate();
   useEffect(() => {
@@ -31,11 +33,14 @@ const Navbar = () => {
         event.preventDefault();
         setSearchOpen((value) => !value);
       }
-      if (event.key === "Escape") setMenuOpen(false);
+      if (event.key === "Escape" && menuOpen) {
+        setMenuOpen(false);
+        menuButton.current?.focus();
+      }
     };
     window.addEventListener("keydown", handler);
     return () => window.removeEventListener("keydown", handler);
-  }, []);
+  }, [menuOpen]);
   return (
     <>
       <a className="skip-link" href="#main-content">
@@ -89,7 +94,9 @@ const Navbar = () => {
               <span>GitHub</span>
               <ArrowUpRight size={13} />
             </a>
+            <ThemeToggle />
             <button
+              ref={menuButton}
               className="menu-trigger icon-button"
               aria-label={menuOpen ? "Close navigation" : "Open navigation"}
               aria-expanded={menuOpen}
@@ -103,7 +110,12 @@ const Navbar = () => {
         {menuOpen && (
           <div className="mobile-links shell" id="mobile-navigation">
             {links.map((link) => (
-              <NavLink end={link.path === "/"} key={link.path} to={link.path}>
+              <NavLink
+                end={link.path === "/"}
+                key={link.path}
+                to={link.path}
+                onClick={() => setMenuOpen(false)}
+              >
                 {link.name}
                 <ArrowUpRight size={16} />
               </NavLink>

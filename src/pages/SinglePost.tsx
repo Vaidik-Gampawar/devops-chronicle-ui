@@ -8,6 +8,7 @@ import {
   SeriesNavigation,
   RelatedPosts,
   ProjectDetails,
+  ProjectOverview,
 } from "@/components/reader/ArticleExtras";
 import ArticleReader from "@/components/chronicle/ArticleReader";
 import Navbar from "@/components/layout/Navbar";
@@ -62,6 +63,12 @@ export default function SinglePost() {
               image={`https://devops-chronicle.vercel.app/api/og/${post.slug}`}
             />
             <header className="article-header">
+              {post.kind === "project" && (
+                <div className="eyebrow project-kind">
+                  <span className="status-dot" /> PROJECT CASE STUDY / BUILT &
+                  DOCUMENTED
+                </div>
+              )}
               <div className="article-categories">
                 {post.categories?.map((category) => (
                   <Link
@@ -73,6 +80,9 @@ export default function SinglePost() {
                 ))}
               </div>
               <h1>{post.title}</h1>
+              {post.kind === "project" && post.description && (
+                <p className="project-description">{post.description}</p>
+              )}
               <div className="article-meta">
                 <span>
                   {new Date(post.createdAt).toLocaleDateString("en-US", {
@@ -88,6 +98,7 @@ export default function SinglePost() {
             {post.featuredImage && (
               <img className="article-cover" src={post.featuredImage} alt="" />
             )}
+            <ProjectOverview post={post} />
             <ReaderActions key={`actions-${slug}`} post={post} />
             <SeriesNavigation post={post} />
             <ArticleReader key={slug} content={post.content} />
