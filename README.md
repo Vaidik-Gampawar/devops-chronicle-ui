@@ -193,7 +193,7 @@ Scheduled posts become public when their date is reached through query-time visi
 
 ### Secret handling
 
-Local environment files and backup keys are ignored by Git. JWT configuration is mandatory and sign-in requests are rate-limited. A previously tracked environment file was removed from the current tree; repository history may still contain its credentials. Rotate the MongoDB, admin, Cloudinary, and JWT credentials through their owners and redeploy. Removing a file does not revoke exposed secrets.
+Local environment files and backup keys are ignored by Git. JWT configuration is mandatory and sign-in requests are rate-limited. A previously tracked environment file was removed from the current tree; repository history may still contain its credentials. The JWT signing secret was rotated in Vercel for this release. Rotate the remaining MongoDB, admin, and Cloudinary credentials through their owners and redeploy. Removing a file does not revoke exposed secrets.
 
 The globe and pipeline are browser illustrations. The pipeline demo does not execute commands or deploy infrastructure.
 
