@@ -1,7 +1,6 @@
-import { type ReactNode, useEffect, useMemo, useRef, useState } from "react";
-import { List } from "lucide-react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { ChevronDown, List } from "lucide-react";
 import MarkdownContent from "@/components/reader/MarkdownContent";
-import { toast } from "sonner";
 import { articleOutline } from "@/lib/article-outline";
 function ReadingProgress({
   article,
@@ -61,6 +60,9 @@ export default function ArticleReader({ content }: { content: string }) {
   const article = useRef<HTMLElement>(null);
   const outline = useMemo(() => articleOutline(content), [content]);
   const [active, setActive] = useState("");
+  const [outlineOpen, setOutlineOpen] = useState(
+    () => !window.matchMedia("(max-width: 900px)").matches,
+  );
   useEffect(() => {
     if (!article.current || !outline.length) return;
     const observer = new IntersectionObserver(
@@ -81,9 +83,14 @@ export default function ArticleReader({ content }: { content: string }) {
         <div className="reader-sidebar-inner">
           <ReadingProgress article={article} />
           {!!outline.length && (
-            <details className="reader-outline" open>
+            <details
+              className="reader-outline"
+              open={outlineOpen}
+              onToggle={(event) => setOutlineOpen(event.currentTarget.open)}
+            >
               <summary>
-                <List size={15} /> ON THIS PAGE
+                <List size={15} /> ON THIS PAGE{" "}
+                <ChevronDown className="outline-chevron" size={15} />
               </summary>
               <nav aria-label="On this page">
                 {outline.map((item) => (

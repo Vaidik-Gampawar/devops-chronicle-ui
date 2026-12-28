@@ -11,15 +11,18 @@ Real experiments, practical notes, and lessons from the command line to the clou
 
 </div>
 
-![DevOps Chronicle homepage with forest-green typography, a dotted paper background, and an interactive globe](docs/screenshots/homepage-desktop.jpg)
+![DevOps Chronicle dark terminal theme with emerald accents, bold typography, and an interactive globe](docs/screenshots/terminal-home-desktop.jpg)
 
 ## About
 
 DevOps Chronicle documents my journey through Linux, containers, cloud infrastructure, and automation. It brings together the things I build, the problems I work through, and the notes I wish I had when I started.
 
-The website pairs a searchable Markdown journal with guided learning paths and a reading experience designed for technical content. Its visual identity combines warm paper, forest green, lime highlights, and muted purple accents with bold typography and hard offset shadows.
+The website pairs a searchable Markdown journal with guided learning paths and a reading experience designed for technical content. Its visual identity combines charcoal surfaces, emerald accents, bold typography, subtle grids, and restrained hover effects. An optional light theme keeps the same layout, and your choice is remembered on this device.
 
 ## Features
+
+- **Two coordinated themes** — Dark terminal styling by default, optional light mode, theme-aware globe, and consistent public/admin surfaces.
+- **A focused homepage** — Recent writing, a featured build, guided paths, and milestones from the real author profile.
 
 - **Searchable journal** — Find entries by keyword or topic, with filters and pagination reflected in the URL.
 - **Guided learning paths** — Follow a thread through foundations, containers, or delivery, with links to relevant notes.
@@ -34,33 +37,20 @@ The website pairs a searchable Markdown journal with guided learning paths and a
 
 ## Screenshots
 
-Captured from the live website. Select an image to view it at full size.
+Captured locally with the existing journal database. Select an image to view it at full size.
 
-|                                     Guided learning paths                                      |                                                Topic discovery                                                 |
-| :--------------------------------------------------------------------------------------------: | :------------------------------------------------------------------------------------------------------------: |
-| ![Guided paths for foundations, containers, and delivery](docs/screenshots/learning-paths.jpg) | ![Topic cards for Linux, Docker, Kubernetes, CI/CD, Cloud, and Terraform](docs/screenshots/topics-desktop.jpg) |
+|                                            Dark terminal theme                                             |                                            Optional light theme                                             |
+| :--------------------------------------------------------------------------------------------------------: | :---------------------------------------------------------------------------------------------------------: |
+| ![Dark homepage with emerald accents and an interactive globe](docs/screenshots/terminal-home-desktop.jpg) | ![Light homepage with the same structure and a theme-aware globe](docs/screenshots/terminal-home-light.jpg) |
 
 <details>
-<summary>View the mobile homepage</summary>
+<summary>Mobile homepage</summary>
 
-<p align="center">
-  <img src="docs/screenshots/homepage-mobile.jpg" alt="DevOps Chronicle mobile homepage with compact navigation and responsive typography" width="300" />
-</p>
+<img src="docs/screenshots/terminal-home-mobile.jpg" alt="Mobile dark homepage with compact navigation, theme toggle, clear calls to action, and real journal statistics" width="300" />
 
 </details>
 
-### Reader upgrades
-
-Captured locally against the existing journal database. Bookmarks and completion are private to the browser.
-
-![Article bookmarks, completion, and reading progress](docs/screenshots/upgrades-reader.jpg)
-
-<details>
-<summary>Mobile reading list</summary>
-
-<img src="docs/screenshots/upgrades-mobile.jpg" alt="Mobile bookmarks and completion list" width="300" />
-
-</details>
+Article pages use a comfortable reading column, sticky desktop contents, collapsible mobile contents, and terminal-style syntax-highlighted code. Project case studies put architecture diagrams, technology badges, and repository links near the top. Admin panels load on demand and share the same theme as the public website.
 
 ## Tech stack
 

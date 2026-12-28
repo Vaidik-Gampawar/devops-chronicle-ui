@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { useTheme } from "next-themes";
 import createGlobe from "cobe";
 import { ArrowLeft, ArrowRight, Globe2, Layers } from "lucide-react";
 const lenses = [
@@ -15,6 +16,8 @@ const lenses = [
   },
 ];
 export default function LearningGlobe() {
+  const { resolvedTheme } = useTheme();
+  const dark = resolvedTheme !== "light";
   const canvas = useRef<HTMLCanvasElement>(null);
   const frame = useRef<HTMLDivElement>(null);
   const rotation = useRef(0.5);
@@ -29,6 +32,7 @@ export default function LearningGlobe() {
       setFallback(true);
       return;
     }
+    setFallback(false);
     const element = frame.current;
     let width = element.clientWidth;
     const resize = new ResizeObserver(() => {
@@ -47,13 +51,13 @@ export default function LearningGlobe() {
         height: width * 2,
         phi: rotation.current,
         theta: 0.25,
-        dark: 0,
+        dark: dark ? 1 : 0,
         diffuse: 1.2,
         mapSamples: 18000,
-        mapBrightness: 6,
-        baseColor: [1, 1, 1],
-        markerColor: [0.09, 0.38, 0.32],
-        glowColor: [0.965, 0.953, 0.914],
+        mapBrightness: dark ? 4 : 6,
+        baseColor: dark ? [0.16, 0.28, 0.25] : [1, 1, 1],
+        markerColor: dark ? [0.34, 0.9, 0.67] : [0.09, 0.38, 0.32],
+        glowColor: dark ? [0.035, 0.06, 0.055] : [0.965, 0.953, 0.914],
         markers: [
           { location: [19.07, 72.87], size: 0.065 },
           { location: [50.11, 8.68], size: 0.045 },
@@ -75,7 +79,7 @@ export default function LearningGlobe() {
       resize.disconnect();
       intersection.disconnect();
     };
-  }, []);
+  }, [dark]);
   return (
     <section className="globe-panel" aria-label="Interactive learning globe">
       <div className="globe-heading">

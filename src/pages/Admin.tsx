@@ -1,4 +1,5 @@
-import { useState } from "react";
+import { lazy, Suspense, useState } from "react";
+import ThemeToggle from "@/components/layout/ThemeToggle";
 import { Link } from "react-router-dom";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import {
@@ -15,12 +16,18 @@ import {
   UserCircle,
 } from "lucide-react";
 import AdminLogin from "@/components/admin/AdminLogin";
-import AboutAdminForm from "@/components/admin/AboutAdminForm";
-import SettingsAdminForm from "@/components/admin/SettingsAdminForm";
-import PostsAdminForm from "@/components/admin/PostsAdminForm";
-import CategoriesAdminForm from "@/components/admin/CategoriesAdminForm";
-import TagsAdminForm from "@/components/admin/TagsAdminForm";
-import OperationsAdmin from "@/components/admin/OperationsAdmin";
+const AboutAdminForm = lazy(() => import("@/components/admin/AboutAdminForm"));
+const SettingsAdminForm = lazy(
+  () => import("@/components/admin/SettingsAdminForm"),
+);
+const PostsAdminForm = lazy(() => import("@/components/admin/PostsAdminForm"));
+const CategoriesAdminForm = lazy(
+  () => import("@/components/admin/CategoriesAdminForm"),
+);
+const TagsAdminForm = lazy(() => import("@/components/admin/TagsAdminForm"));
+const OperationsAdmin = lazy(
+  () => import("@/components/admin/OperationsAdmin"),
+);
 import { adminRequest } from "@/lib/admin-api";
 const items = [
   { label: "Dashboard", icon: LayoutDashboard },
@@ -87,58 +94,71 @@ export default function Admin() {
             <div className="eyebrow">BUILD. DOCUMENT. REPEAT.</div>
             <h1>{active}</h1>
           </div>
-          <span className="mono">PRIVATE WORKSPACE</span>
+          <div className="admin-heading-tools">
+            <span className="mono">
+              <span className="status-dot" /> PRIVATE WORKSPACE
+            </span>
+            <ThemeToggle />
+          </div>
         </header>
-        {active === "Dashboard" && (
-          <>
-            {stats.isError ? (
-              <div className="health-banner unhealthy">
-                {stats.error.message}
-                <button onClick={() => stats.refetch()}>Retry</button>
-              </div>
-            ) : (
-              <div className="admin-stats">
-                {[
-                  {
-                    label: "TOTAL ENTRIES",
-                    value: stats.data?.totalPosts,
-                    icon: BookOpen,
-                  },
-                  {
-                    label: "PUBLIC ENTRIES",
-                    value: stats.data?.publishedPosts,
-                    icon: FileText,
-                  },
-                  {
-                    label: "PRIVATE DRAFTS",
-                    value: stats.data?.drafts,
-                    icon: FileText,
-                  },
-                  {
-                    label: "SCHEDULED",
-                    value: stats.data?.scheduled,
-                    icon: Clock,
-                  },
-                ].map((item) => (
-                  <div key={item.label}>
-                    <item.icon size={19} />
-                    <span className="mono">{item.label}</span>
-                    <strong>
-                      {stats.isPending ? "…" : (item.value ?? "—")}
-                    </strong>
-                  </div>
-                ))}
-              </div>
-            )}
-            <PostsAdminForm token={token} hideForm />
-          </>
-        )}
-        {active === "Posts" && <PostsAdminForm token={token} />}{" "}
-        {active === "Categories" && <CategoriesAdminForm token={token} />}{" "}
-        {active === "Tags" && <TagsAdminForm token={token} />}{" "}
-        {active === "About Profile" && <AboutAdminForm token={token} />}{" "}
-        {active === "Settings" && <SettingsAdminForm token={token} />}{" "}
-        {active === "Operations" && <OperationsAdmin token={token} />}
+        <Suspense
+          fallback={
+            <div className="admin-editor mono" role="status">
+              Opening your workspace…
+            </div>
+          }
+        >
+          {active === "Dashboard" && (
+            <>
+              {stats.isError ? (
+                <div className="health-banner unhealthy">
+                  {stats.error.message}
+                  <button onClick={() => stats.refetch()}>Retry</button>
+                </div>
+              ) : (
+                <div className="admin-stats">
+                  {[
+                    {
+                      label: "TOTAL ENTRIES",
+                      value: stats.data?.totalPosts,
+                      icon: BookOpen,
+                    },
+                    {
+                      label: "PUBLIC ENTRIES",
+                      value: stats.data?.publishedPosts,
+                      icon: FileText,
+                    },
+                    {
+                      label: "PRIVATE DRAFTS",
+                      value: stats.data?.drafts,
+                      icon: FileText,
+                    },
+                    {
+                      label: "SCHEDULED",
+                      value: stats.data?.scheduled,
+                      icon: Clock,
+                    },
+                  ].map((item) => (
+                    <div key={item.label}>
+                      <item.icon size={19} />
+                      <span className="mono">{item.label}</span>
+                      <strong>
+                        {stats.isPending ? "…" : (item.value ?? "—")}
+                      </strong>
+                    </div>
+                  ))}
+                </div>
+              )}
+              <PostsAdminForm token={token} hideForm />
+            </>
+          )}
+          {active === "Posts" && <PostsAdminForm token={token} />}{" "}
+          {active === "Categories" && <CategoriesAdminForm token={token} />}{" "}
+          {active === "Tags" && <TagsAdminForm token={token} />}{" "}
+          {active === "About Profile" && <AboutAdminForm token={token} />}{" "}
+          {active === "Settings" && <SettingsAdminForm token={token} />}{" "}
+          {active === "Operations" && <OperationsAdmin token={token} />}
+        </Suspense>
       </main>
     </div>
   );
