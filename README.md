@@ -21,6 +21,7 @@ The website pairs a searchable Markdown journal with guided learning paths and a
 
 ## Features
 
+- **Branded entry screen** — A brief terminal intro appears before the site on full page visits, with an animated loading line, Skip intro control, theme support, and reduced-motion support.
 - **Two coordinated themes** — Dark terminal styling by default, optional light mode, theme-aware globe, and consistent public/admin surfaces.
 - **A focused homepage** — Recent writing, a featured build, guided paths, and milestones from the real author profile.
 
@@ -51,6 +52,13 @@ Captured locally with the existing journal database. Select an image to view it 
 </details>
 
 Article pages use a comfortable reading column, sticky desktop contents, collapsible mobile contents, and terminal-style syntax-highlighted code. Project case studies put architecture diagrams, technology badges, and repository links near the top. Admin panels load on demand and share the same theme as the public website.
+
+<details>
+<summary>Loading screen</summary>
+
+![Terminal loading screen shown before the main website](docs/screenshots/entry-loading.jpg)
+
+</details>
 
 ## Tech stack
 
