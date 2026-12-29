@@ -1,3 +1,4 @@
+import BrandLogo from "./BrandLogo";
 import { ArrowRight, ArrowUp, ArrowUpRight } from "lucide-react";
 import { Link } from "react-router-dom";
 export default function Footer() {
@@ -83,6 +84,13 @@ export default function Footer() {
           </div>
           <div>
             <h2>04 / [ COMMITYARD ]</h2>
+            <Link
+              to="/"
+              className="brand footer-brand"
+              aria-label="CommitYard home"
+            >
+              <BrandLogo />
+            </Link>
             <div className="footer-status">
               WHERE IDEAS BECOME BUILDS.
               <p>

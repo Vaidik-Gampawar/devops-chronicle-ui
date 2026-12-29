@@ -1,3 +1,4 @@
+import BrandLogo from "@/components/layout/BrandLogo";
 import { lazy, Suspense, useState } from "react";
 import ThemeToggle from "@/components/layout/ThemeToggle";
 import { Link } from "react-router-dom";
@@ -62,12 +63,8 @@ export default function Admin() {
   return (
     <div className="admin-app">
       <aside className="admin-sidebar">
-        <Link to="/" className="brand">
-          <span className="brand-icon">C.</span>
-          <span className="brand-wordmark">
-            <strong>COMMITYARD / ADMIN</strong>
-            <small>THE WORKSHOP</small>
-          </span>
+        <Link to="/" className="brand" aria-label="CommitYard home">
+          <BrandLogo priority />
         </Link>
         <nav aria-label="Admin navigation">
           {items.map((item) => (

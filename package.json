@@ -20,7 +20,8 @@
     "ops:tick": "node scripts/operations.cjs tick",
     "ops:install": "node scripts/operations.cjs install",
     "ops:uninstall": "node scripts/operations.cjs uninstall",
-    "ops:status": "node scripts/operations.cjs status"
+    "ops:status": "node scripts/operations.cjs status",
+    "brand:prepare": "node scripts/prepare-brand.cjs"
   },
   "dependencies": {
     "@radix-ui/react-alert-dialog": "^1.1.14",

@@ -2,7 +2,7 @@
   "version": 2,
   "functions": {
     "api/index.js": {
-      "includeFiles": "{dist/index.html,public/fonts/**}"
+      "includeFiles": "{dist/index.html,public/fonts/**,public/branding/commityard-logo.png}"
     }
   },
   "rewrites": [

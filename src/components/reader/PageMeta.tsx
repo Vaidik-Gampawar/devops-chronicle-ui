@@ -23,10 +23,10 @@ export default function PageMeta({
       "og:site_name": "CommitYard",
       "og:description": description,
       "og:url": SITE + pathname,
-      "og:image": image || `${SITE}/social-card.png?brand=commityard`,
+      "og:image": image || `${SITE}/social-card.png?brand=commityard-logo`,
       "twitter:title": document.title,
       "twitter:description": description,
-      "twitter:image": image || `${SITE}/social-card.png?brand=commityard`,
+      "twitter:image": image || `${SITE}/social-card.png?brand=commityard-logo`,
       robots: noIndex ? "noindex,follow" : "index,follow",
     };
     for (const [name, content] of Object.entries(tags)) {

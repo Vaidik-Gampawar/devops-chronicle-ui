@@ -39,6 +39,7 @@ export default function OperationsAdmin({ token }: { token: string }) {
         Notification.permission === "granted"
       )
         new Notification("CommitYard needs attention", {
+          icon: "/branding/commityard-icon-180.png",
           body: "The database readiness check failed. Open Operations to review the connection.",
         });
       previousFailure.current = true;

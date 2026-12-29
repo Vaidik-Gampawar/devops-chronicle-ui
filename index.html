@@ -17,7 +17,18 @@
     </script>
     <link rel="stylesheet" href="/entry-screen.css" />
     <title>CommitYard — DevOps Projects &amp; Learning Journal</title>
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link
+      rel="icon"
+      type="image/svg+xml"
+      href="/favicon.svg?brand=commityard-logo"
+    />
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png" />
+    <link
+      rel="apple-touch-icon"
+      sizes="180x180"
+      href="/branding/commityard-icon-180.png"
+    />
+    <link rel="preload" as="image" href="/branding/commityard-logo.svg" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <meta
@@ -44,7 +55,10 @@
     />
     <meta property="og:type" content="website" />
     <meta property="og:url" content="https://devops-chronicle.vercel.app/" />
-    <meta property="og:image" content="/social-card.png?brand=commityard" />
+    <meta
+      property="og:image"
+      content="/social-card.png?brand=commityard-logo"
+    />
 
     <script type="application/ld+json">
       {
@@ -53,7 +67,12 @@
         "name": "CommitYard",
         "url": "https://devops-chronicle.vercel.app/",
         "description": "Where ideas become builds. A DevOps projects and learning journal by Vaidik Gampawar.",
-        "author": { "@type": "Person", "name": "Vaidik Gampawar" }
+        "author": { "@type": "Person", "name": "Vaidik Gampawar" },
+        "publisher": {
+          "@type": "Organization",
+          "name": "CommitYard",
+          "logo": "https://devops-chronicle.vercel.app/branding/commityard-icon-180.png"
+        }
       }
     </script>
     <meta
@@ -65,7 +84,10 @@
       content="DevOps projects and practical field notes by Vaidik Gampawar."
     />
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:image" content="/social-card.png?brand=commityard" />
+    <meta
+      name="twitter:image"
+      content="/social-card.png?brand=commityard-logo"
+    />
   </head>
 
   <body class="is-entering">
@@ -80,11 +102,14 @@
           <i></i><i></i><i></i><span>~/commityard</span>
         </div>
         <div class="entry-content">
-          <div class="entry-monogram" aria-hidden="true">C.</div>
-          <p class="entry-label">WHERE IDEAS BECOME BUILDS.</p>
-          <p class="entry-title">
-            COMMIT<br />YARD<span style="color: var(--entry-accent)">.</span>
-          </p>
+          <img
+            class="entry-brand"
+            src="/branding/commityard-logo.svg"
+            width="960"
+            height="224"
+            alt="CommitYard — Where ideas become builds."
+            fetchpriority="high"
+          />
           <p class="entry-description">
             Field notes. Real builds.<br />Lessons from the command line to the
             cloud.

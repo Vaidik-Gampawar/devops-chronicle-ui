@@ -61,7 +61,7 @@ export default function SinglePost() {
               title={post.title}
               description={post.description || excerpt(post.content)}
               pathname={postUrl(post)}
-              image={`https://devops-chronicle.vercel.app/api/og/${post.slug}?brand=commityard`}
+              image={`https://devops-chronicle.vercel.app/api/og/${post.slug}?brand=commityard-logo`}
             />
             <header className="article-header">
               {post.kind === "project" && (

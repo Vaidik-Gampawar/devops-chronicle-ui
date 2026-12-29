@@ -29,7 +29,7 @@ function postMeta(post) {
     title: `${post.title} — CommitYard`,
     description: post.description || excerpt(post.content).slice(0, 160),
     pathname: postPath(post),
-    image: `${SITE_URL}/api/og/${encodeURIComponent(post.slug)}?brand=commityard`,
+    image: `${SITE_URL}/api/og/${encodeURIComponent(post.slug)}?brand=commityard-logo`,
     post,
   };
 }
@@ -42,7 +42,8 @@ function renderPage(meta, template) {
     meta.description ||
     "Where ideas become builds. DevOps projects and practical Linux, containers, cloud infrastructure, and automation notes by Vaidik Gampawar.";
   const canonical = `${SITE_URL}${meta.pathname || "/"}`;
-  const image = meta.image || `${SITE_URL}/social-card.png?brand=commityard`;
+  const image =
+    meta.image || `${SITE_URL}/social-card.png?brand=commityard-logo`;
   html = html
     .replace(/<title>[\s\S]*?<\/title>/i, "")
     .replace(
@@ -67,7 +68,17 @@ function renderPage(meta, template) {
         name: "Vaidik Gampawar",
         url: `${SITE_URL}/about`,
       },
-      publisher: { "@type": "Organization", name: "CommitYard", url: SITE_URL },
+      publisher: {
+        "@type": "Organization",
+        name: "CommitYard",
+        url: SITE_URL,
+        logo: {
+          "@type": "ImageObject",
+          url: `${SITE_URL}/branding/commityard-icon-180.png`,
+          width: 180,
+          height: 180,
+        },
+      },
       mainEntityOfPage: canonical,
       image: [image],
     }).replace(/</g, "\\u003c");
