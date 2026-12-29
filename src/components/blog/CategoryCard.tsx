@@ -1,35 +1,6 @@
 import { Link } from "react-router-dom";
-import {
-  ArrowUpRight,
-  BookOpen,
-  Box,
-  Cloud,
-  Container,
-  Cpu,
-  Folder,
-  FolderKanban,
-  GitBranch,
-  Layers,
-  Monitor,
-  Network,
-  Server,
-  Terminal,
-} from "lucide-react";
-const icons = {
-  Terminal,
-  Server,
-  Cloud,
-  GitBranch,
-  Container,
-  Monitor,
-  BookOpen,
-  Cpu,
-  Network,
-  FolderKanban,
-  Folder,
-  Layers,
-  Box,
-};
+import { ArrowUpRight } from "lucide-react";
+import { categoryIcon } from "@/lib/category-icons";
 interface Props {
   title: string;
   description: string;
@@ -44,7 +15,7 @@ export default function CategoryCard({
   count,
   index = 0,
 }: Props) {
-  const Icon = icons[iconString as keyof typeof icons] || Folder;
+  const Icon = categoryIcon(iconString);
   return (
     <Link
       to={`/blog?category=${encodeURIComponent(title)}`}

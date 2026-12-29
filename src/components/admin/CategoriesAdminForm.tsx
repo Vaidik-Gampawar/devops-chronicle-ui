@@ -1,34 +1,40 @@
 import { useState, useEffect } from "react";
-import { Plus, Edit, Trash2 } from "lucide-react";
+import { Edit, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { DeleteConfirmDialog } from "./DeleteConfirmDialog";
 import DynamicIcon from "@/components/blog/DynamicIcon";
+import { categoryIconNames } from "@/lib/category-icons";
+import type { Category } from "@/lib/chronicle";
+interface AdminCategory extends Category {
+  _id: string;
+  slug: string;
+}
 
 function slugify(text: string) {
   return text
     .toString()
     .toLowerCase()
-    .replace(/\s+/g, '-')
-    .replace(/[^\w\-]+/g, '')
-    .replace(/\-\-+/g, '-')
-    .replace(/^-+/, '')
-    .replace(/-+$/, '');
+    .replace(/\s+/g, "-")
+    .replace(/[^\w-]+/g, "")
+    .replace(/--+/g, "-")
+    .replace(/^-+/, "")
+    .replace(/-+$/, "");
 }
 
 export default function CategoriesAdminForm({ token }: { token: string }) {
-  const [categories, setCategories] = useState<any[]>([]);
+  const [categories, setCategories] = useState<AdminCategory[]>([]);
   const [loading, setLoading] = useState(true);
   const [submitting, setSubmitting] = useState(false);
-  
+
   const [deleteId, setDeleteId] = useState<string | null>(null);
   const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
-  
+
   const [formData, setFormData] = useState({
     _id: "",
     name: "",
     slug: "",
     description: "",
-    icon: "Folder"
+    icon: "Folder",
   });
 
   useEffect(() => {
@@ -53,9 +59,9 @@ export default function CategoriesAdminForm({ token }: { token: string }) {
 
   const handleInputChange = (field: string, value: string) => {
     if (field === "name" && !formData._id) {
-      setFormData(prev => ({ ...prev, name: value, slug: slugify(value) }));
+      setFormData((prev) => ({ ...prev, name: value, slug: slugify(value) }));
     } else {
-      setFormData(prev => ({ ...prev, [field]: value }));
+      setFormData((prev) => ({ ...prev, [field]: value }));
     }
   };
 
@@ -68,8 +74,8 @@ export default function CategoriesAdminForm({ token }: { token: string }) {
     setSubmitting(true);
     try {
       const apiUrl = import.meta.env.VITE_API_URL || "";
-      const url = formData._id 
-        ? `${apiUrl}/api/categories/${formData._id}` 
+      const url = formData._id
+        ? `${apiUrl}/api/categories/${formData._id}`
         : `${apiUrl}/api/categories`;
       const method = formData._id ? "PUT" : "POST";
 
@@ -77,14 +83,20 @@ export default function CategoriesAdminForm({ token }: { token: string }) {
         method,
         headers: {
           "Content-Type": "application/json",
-          "Authorization": `Bearer ${token}`
+          Authorization: `Bearer ${token}`,
         },
-        body: JSON.stringify(formData)
+        body: JSON.stringify(formData),
       });
 
       if (res.ok) {
         toast.success(formData._id ? "Category updated!" : "Category created!");
-        setFormData({ _id: "", name: "", slug: "", description: "", icon: "Folder" });
+        setFormData({
+          _id: "",
+          name: "",
+          slug: "",
+          description: "",
+          icon: "Folder",
+        });
         fetchCategories();
       } else {
         const errData = await res.json();
@@ -97,15 +109,15 @@ export default function CategoriesAdminForm({ token }: { token: string }) {
     }
   };
 
-  const handleEdit = (cat: any) => {
+  const handleEdit = (cat: AdminCategory) => {
     setFormData({
       _id: cat._id,
       name: cat.name,
       slug: cat.slug,
       description: cat.description,
-      icon: cat.icon || "Folder"
+      icon: cat.icon || "Folder",
     });
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
   const handleDelete = async (id: string) => {
@@ -119,7 +131,7 @@ export default function CategoriesAdminForm({ token }: { token: string }) {
       const apiUrl = import.meta.env.VITE_API_URL || "";
       const res = await fetch(`${apiUrl}/api/categories/${deleteId}`, {
         method: "DELETE",
-        headers: { "Authorization": `Bearer ${token}` }
+        headers: { Authorization: `Bearer ${token}` },
       });
       if (res.ok) {
         toast.success("Category deleted.");
@@ -135,32 +147,38 @@ export default function CategoriesAdminForm({ token }: { token: string }) {
     }
   };
 
-  // Pre-selected common Lucide icons for the user to pick from or type manually
-  const commonIcons = [
-    "Terminal", "Container", "Cpu", "Cloud", "GitBranch", 
-    "Monitor", "FolderKanban", "BookOpen", "Settings", "Database", "Server", "Network", "Folder"
-  ];
-
   return (
     <div className="space-y-8">
       {/* Form */}
       <div className="rounded-xl border border-border bg-card p-6">
         <div className="flex justify-between items-center mb-5">
-          <h2 className="text-lg font-semibold">{formData._id ? "Edit Category" : "Create New Category"}</h2>
+          <h2 className="text-lg font-semibold">
+            {formData._id ? "Edit Category" : "Create New Category"}
+          </h2>
           {formData._id && (
-            <button 
-              onClick={() => setFormData({ _id: "", name: "", slug: "", description: "", icon: "Folder" })}
+            <button
+              onClick={() =>
+                setFormData({
+                  _id: "",
+                  name: "",
+                  slug: "",
+                  description: "",
+                  icon: "Folder",
+                })
+              }
               className="text-sm text-muted-foreground hover:text-foreground hover:underline"
             >
               Cancel Edit
             </button>
           )}
         </div>
-        
+
         <form onSubmit={handleSubmit} className="space-y-4">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
-              <label className="text-sm font-medium mb-1.5 block">Category Name</label>
+              <label className="text-sm font-medium mb-1.5 block">
+                Category Name
+              </label>
               <input
                 type="text"
                 value={formData.name}
@@ -170,7 +188,9 @@ export default function CategoriesAdminForm({ token }: { token: string }) {
               />
             </div>
             <div>
-              <label className="text-sm font-medium mb-1.5 block">URL Slug</label>
+              <label className="text-sm font-medium mb-1.5 block">
+                URL Slug
+              </label>
               <input
                 type="text"
                 value={formData.slug}
@@ -182,7 +202,9 @@ export default function CategoriesAdminForm({ token }: { token: string }) {
           </div>
 
           <div>
-            <label className="text-sm font-medium mb-1.5 block">Description</label>
+            <label className="text-sm font-medium mb-1.5 block">
+              Description
+            </label>
             <textarea
               rows={3}
               value={formData.description}
@@ -193,41 +215,52 @@ export default function CategoriesAdminForm({ token }: { token: string }) {
           </div>
 
           <div>
-             <label className="text-sm font-medium mb-1.5 block">Lucide Icon Name</label>
-             <div className="flex items-center gap-3">
-               <div className="p-3 bg-muted rounded-lg border border-border">
-                  <DynamicIcon iconName={formData.icon} className="w-5 h-5" />
-               </div>
-               <input
-                  type="text"
-                  value={formData.icon}
-                  onChange={(e) => handleInputChange("icon", e.target.value)}
-                  placeholder="e.g. Terminal"
-                  className="flex-1 px-4 py-2.5 rounded-lg border border-border bg-background text-foreground text-sm focus:outline-none focus:ring-2 focus:ring-primary/50"
-               />
-             </div>
-             <div className="flex flex-wrap gap-2 mt-3">
-               <span className="text-xs text-muted-foreground pt-1">Suggestions:</span>
-               {commonIcons.map(icon => (
-                 <button
-                   key={icon}
-                   type="button"
-                   onClick={() => handleInputChange("icon", icon)}
-                   className={`px-2 py-1 text-xs rounded border transition-colors ${formData.icon === icon ? "bg-primary/20 border-primary text-primary" : "bg-muted border-border hover:bg-background"}`}
-                 >
-                   {icon}
-                 </button>
-               ))}
-             </div>
+            <label className="text-sm font-medium mb-1.5 block">
+              Lucide Icon Name
+            </label>
+            <div className="flex items-center gap-3">
+              <div className="p-3 bg-muted rounded-lg border border-border">
+                <DynamicIcon iconName={formData.icon} className="w-5 h-5" />
+              </div>
+              <input
+                type="text"
+                value={formData.icon}
+                onChange={(e) => handleInputChange("icon", e.target.value)}
+                placeholder="e.g. Terminal"
+                className="flex-1 px-4 py-2.5 rounded-lg border border-border bg-background text-foreground text-sm focus:outline-none focus:ring-2 focus:ring-primary/50"
+              />
+            </div>
+            <p className="text-xs text-muted-foreground mt-2">
+              Choose a supported icon below. Other names use the Folder icon.
+            </p>
+            <div className="flex flex-wrap gap-2 mt-3">
+              <span className="text-xs text-muted-foreground pt-1">
+                Supported icons:
+              </span>
+              {categoryIconNames.map((icon) => (
+                <button
+                  key={icon}
+                  type="button"
+                  onClick={() => handleInputChange("icon", icon)}
+                  className={`px-2 py-1 text-xs rounded border transition-colors ${formData.icon === icon ? "bg-primary/20 border-primary text-primary" : "bg-muted border-border hover:bg-background"}`}
+                >
+                  {icon}
+                </button>
+              ))}
+            </div>
           </div>
 
           <div className="pt-2">
-            <button 
+            <button
               type="submit"
               disabled={submitting}
               className="px-5 py-2.5 rounded-lg bg-primary text-primary-foreground text-sm font-medium hover:bg-primary/90 transition-colors disabled:opacity-50"
             >
-              {submitting ? "Saving..." : formData._id ? "Update Category" : "Create Category"}
+              {submitting
+                ? "Saving..."
+                : formData._id
+                  ? "Update Category"
+                  : "Create Category"}
             </button>
           </div>
         </form>
@@ -237,35 +270,70 @@ export default function CategoriesAdminForm({ token }: { token: string }) {
       <div className="rounded-xl border border-border bg-card overflow-hidden">
         <div className="p-5 border-b border-border flex justify-between items-center">
           <h2 className="text-lg font-semibold">Manage Categories</h2>
-          <button onClick={fetchCategories} className="text-sm text-primary hover:underline">Refresh</button>
+          <button
+            onClick={fetchCategories}
+            className="text-sm text-primary hover:underline"
+          >
+            Refresh
+          </button>
         </div>
         <div className="overflow-x-auto">
           {loading ? (
-             <div className="p-8 text-center text-muted-foreground">Loading categories...</div>
+            <div className="p-8 text-center text-muted-foreground">
+              Loading categories...
+            </div>
           ) : categories.length === 0 ? (
-             <div className="p-8 text-center text-muted-foreground">No categories found.</div>
+            <div className="p-8 text-center text-muted-foreground">
+              No categories found.
+            </div>
           ) : (
             <table className="w-full">
               <thead>
                 <tr className="border-b border-border bg-muted/30">
-                  <th className="text-left text-xs font-medium text-muted-foreground px-5 py-3">Icon</th>
-                  <th className="text-left text-xs font-medium text-muted-foreground px-5 py-3">Name</th>
-                  <th className="text-left text-xs font-medium text-muted-foreground px-5 py-3">Slug</th>
-                  <th className="text-right text-xs font-medium text-muted-foreground px-5 py-3">Actions</th>
+                  <th className="text-left text-xs font-medium text-muted-foreground px-5 py-3">
+                    Icon
+                  </th>
+                  <th className="text-left text-xs font-medium text-muted-foreground px-5 py-3">
+                    Name
+                  </th>
+                  <th className="text-left text-xs font-medium text-muted-foreground px-5 py-3">
+                    Slug
+                  </th>
+                  <th className="text-right text-xs font-medium text-muted-foreground px-5 py-3">
+                    Actions
+                  </th>
                 </tr>
               </thead>
               <tbody>
                 {categories.map((cat) => (
-                  <tr key={cat._id} className="border-b border-border last:border-0 hover:bg-muted/50 transition-colors">
-                    <td className="px-5 py-3.5"><DynamicIcon iconName={cat.icon} className="w-5 h-5 text-muted-foreground" /></td>
-                    <td className="px-5 py-3.5 text-sm font-medium">{cat.name}</td>
-                    <td className="px-5 py-3.5 text-sm text-muted-foreground">{cat.slug}</td>
+                  <tr
+                    key={cat._id}
+                    className="border-b border-border last:border-0 hover:bg-muted/50 transition-colors"
+                  >
+                    <td className="px-5 py-3.5">
+                      <DynamicIcon
+                        iconName={cat.icon}
+                        className="w-5 h-5 text-muted-foreground"
+                      />
+                    </td>
+                    <td className="px-5 py-3.5 text-sm font-medium">
+                      {cat.name}
+                    </td>
+                    <td className="px-5 py-3.5 text-sm text-muted-foreground">
+                      {cat.slug}
+                    </td>
                     <td className="px-5 py-3.5">
                       <div className="flex items-center justify-end gap-1">
-                        <button onClick={() => handleEdit(cat)} className="p-1.5 rounded hover:bg-muted transition-colors text-muted-foreground hover:text-foreground">
+                        <button
+                          onClick={() => handleEdit(cat)}
+                          className="p-1.5 rounded hover:bg-muted transition-colors text-muted-foreground hover:text-foreground"
+                        >
                           <Edit className="h-4 w-4" />
                         </button>
-                        <button onClick={() => handleDelete(cat._id)} className="p-1.5 rounded hover:bg-destructive/10 transition-colors text-muted-foreground hover:text-destructive">
+                        <button
+                          onClick={() => handleDelete(cat._id)}
+                          className="p-1.5 rounded hover:bg-destructive/10 transition-colors text-muted-foreground hover:text-destructive"
+                        >
                           <Trash2 className="h-4 w-4" />
                         </button>
                       </div>
@@ -278,7 +346,7 @@ export default function CategoriesAdminForm({ token }: { token: string }) {
         </div>
       </div>
 
-      <DeleteConfirmDialog 
+      <DeleteConfirmDialog
         open={isDeleteDialogOpen}
         onOpenChange={setIsDeleteDialogOpen}
         onConfirm={confirmDelete}

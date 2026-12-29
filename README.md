@@ -60,19 +60,23 @@ Article pages use a comfortable reading column, sticky desktop contents, collaps
 
 </details>
 
+## Performance
+
+The production cleanup reduced combined JavaScript output by **55%** and the main stylesheet by **32%**. The app loads routes on demand, uses one notification system, and pauses globe rendering offscreen. See [measured bundle sizes and validation](docs/performance.md).
+
 ## Tech stack
 
-| Layer            | Technologies                             |
-| ---------------- | ---------------------------------------- |
-| Frontend         | React 18, TypeScript, Vite               |
-| Styling          | Tailwind CSS, Radix UI, Syne, Space Mono |
-| Routing and data | React Router, TanStack Query             |
-| Articles         | React Markdown, remark, unified          |
-| Interactions     | COBE globe, Framer Motion, Lucide icons  |
-| Backend          | Node.js, Express, MongoDB / Mongoose     |
-| Media uploads    | Cloudinary                               |
-| Testing          | Vitest, React Testing Library            |
-| Hosting          | Vercel                                   |
+| Layer            | Technologies                              |
+| ---------------- | ----------------------------------------- |
+| Frontend         | React 18, TypeScript, Vite                |
+| Styling          | Tailwind CSS, Radix UI, Syne, Space Mono  |
+| Routing and data | React Router, TanStack Query              |
+| Articles         | React Markdown, remark, unified           |
+| Interactions     | COBE globe, CSS transitions, Lucide icons |
+| Backend          | Node.js, Express, MongoDB / Mongoose      |
+| Media uploads    | Cloudinary                                |
+| Testing          | Vitest, React Testing Library             |
+| Hosting          | Vercel                                    |
 
 ## Run locally
 

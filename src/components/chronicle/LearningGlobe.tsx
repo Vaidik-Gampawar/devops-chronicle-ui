@@ -35,20 +35,25 @@ export default function LearningGlobe() {
     setFallback(false);
     const element = frame.current;
     let width = element.clientWidth;
+    const pixelRatio = Math.min(window.devicePixelRatio || 1, 2);
+    let globe: ReturnType<typeof createGlobe> | undefined;
+    const updateVisibility = () =>
+      globe?.toggle(visible.current && !document.hidden);
     const resize = new ResizeObserver(() => {
       width = element.clientWidth;
     });
     resize.observe(element);
     const intersection = new IntersectionObserver(([entry]) => {
       visible.current = entry.isIntersecting;
+      updateVisibility();
     });
     intersection.observe(element);
-    let globe: ReturnType<typeof createGlobe> | undefined;
+    document.addEventListener("visibilitychange", updateVisibility);
     try {
       globe = createGlobe(canvas.current, {
-        devicePixelRatio: 2,
-        width: width * 2,
-        height: width * 2,
+        devicePixelRatio: pixelRatio,
+        width: width * pixelRatio,
+        height: width * pixelRatio,
         phi: rotation.current,
         theta: 0.25,
         dark: dark ? 1 : 0,
@@ -67,14 +72,16 @@ export default function LearningGlobe() {
           if (visible.current && !document.hidden && dragging.current === null)
             rotation.current += 0.002;
           state.phi = rotation.current;
-          state.width = width * 2;
-          state.height = width * 2;
+          state.width = width * pixelRatio;
+          state.height = width * pixelRatio;
         },
       });
+      updateVisibility();
     } catch {
       setFallback(true);
     }
     return () => {
+      document.removeEventListener("visibilitychange", updateVisibility);
       globe?.destroy();
       resize.disconnect();
       intersection.disconnect();
