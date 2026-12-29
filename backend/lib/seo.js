@@ -29,7 +29,7 @@ function postMeta(post) {
     title: `${post.title} — CommitYard`,
     description: post.description || excerpt(post.content).slice(0, 160),
     pathname: postPath(post),
-    image: `${SITE_URL}/api/og/${encodeURIComponent(post.slug)}?brand=commityard-logo`,
+    image: `${SITE_URL}/api/og/${encodeURIComponent(post.slug)}?brand=transparent-v1`,
     post,
   };
 }
@@ -43,7 +43,7 @@ function renderPage(meta, template) {
     "Where ideas become builds. DevOps projects and practical Linux, containers, cloud infrastructure, and automation notes by Vaidik Gampawar.";
   const canonical = `${SITE_URL}${meta.pathname || "/"}`;
   const image =
-    meta.image || `${SITE_URL}/social-card.png?brand=commityard-logo`;
+    meta.image || `${SITE_URL}/social-card.png?brand=transparent-v1`;
   html = html
     .replace(/<title>[\s\S]*?<\/title>/i, "")
     .replace(
