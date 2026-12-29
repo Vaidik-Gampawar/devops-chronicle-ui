@@ -1,0 +1,27 @@
+# CommitYard visual system
+
+## User brief
+
+Minimalism + Swiss Style. Density 3/10 (spacious), motion 3/10 (subtle), variance 4/10 (moderate layout variety). Preserve existing content, links, routes, logo, features, database and reader/editor state. The user's brief takes precedence over generic skill recommendations.
+
+## Visual direction
+
+- Helvetica Neue / Helvetica / Arial for interface and editorial typography. System monospace for code, metadata and small section labels. No external font download.
+- Left-aligned hierarchy, consistent gutters, a 12-column-inspired 7:5 hero, shared section spacing, and simple dividing rules.
+- Keep the existing approved logo and mint identity. Dark remains the default, with the existing optional light theme and saved preference.
+- Charcoal #0C1112, ivory #F2F4F2, mint #86E5B0. Light theme uses paper #F8F9F6, dark ink #17201B and forest #17603F. Secondary text must meet 4.5:1 on its surface.
+- Remove the decorative background grid, floating shadows and rounded card stacks. Use 2px corners and border rules. Keep the functional globe, pipeline, tabs, search, filters, pagination and reader tools.
+- Shared 16/24/32/48/64/96px rhythm. Section space 64–112px, responsive gutters 20–64px. Reading measure at most 70ch.
+- Headline 46–88px; section title 32–48px; body 16–18px; metadata generally 10–12px. Strong hierarchy through size and space rather than heavy display type.
+- Hover/focus feedback around 160ms; no card lift or image zoom. Respect reduced-motion. Keep user-triggered feedback and existing functional interactions.
+- Touch controls at least 44px where practical, visible focus rings, preserved accessible names, no page-level horizontal overflow.
+
+## Implementation
+
+`src/styles/swiss.css` owns the current visual treatment and token aliases, loaded after shared component/theme compatibility styles. `public/entry-screen.css` matches it before React loads. Component markup, copy, destinations and data logic remain intact.
+
+The initial skill search was used to explore the 3/3/4 dials. Its generic FAQ pattern, third-party font pairing, glow, and shadow suggestions were replaced by this project-specific specification to follow the user brief and existing brand.
+
+## Validation
+
+Check both themes, desktop/tablet/mobile widths, navigation/search, journal filters and pagination, article reader controls, learning tabs, pipeline demo, intro and admin login. Compare homepage content and link destinations with the pre-change baseline. Run existing lint, TypeScript, frontend/backend tests and build checks.

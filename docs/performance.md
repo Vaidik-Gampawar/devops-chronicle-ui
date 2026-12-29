@@ -45,3 +45,11 @@ The next pass generated 16 existing public images as static WebP variants. Their
 Journal navigation now requests nine summaries at a time; the homepage requests four recent summaries and one project. The detail route still fetches the full article. Search waits 250 ms after typing, and obsolete query fetches are canceled through their abort signal. The legacy unpaged API remains compatible.
 
 The added recovery UI and image manifest increase the entry chunk to about 241.5 KB (76.9 KB gzip). This intentionally adds failure recovery while keeping the previous route splitting. Automated PR checks validate lint, both TypeScript projects, all tests, and the production build. Compatible dependency patches were applied; `npm audit` still reports advisories requiring separate major-version migrations, so these checks do not imply an advisory-free dependency tree.
+
+## Swiss visual refinement
+
+The Minimalism + Swiss Style pass adds an explicit visual layer in `src/styles/swiss.css`, using the requested density 3, motion 3 and variance 4. Existing route/component logic and the approved logo are preserved. System sans-serif and monospace stacks replace the previous Google Fonts import and preconnects.
+
+The combined production CSS is approximately 123.2 KB (23.6 KB gzip); application JavaScript and its dependencies are unchanged. This adds around 3.7 KB gzip of visual rules over the previous theme, while eliminating the external typography stylesheet/font requests. No animation library or hosted service was added.
+
+Browser validation compared all 26 homepage headings and 29 main-content link labels/destinations against production before the change; they matched. Additional checks covered both themes, 320/390/768/1024px bounds, mobile navigation, journal search, pagination, save-for-later with state restored, learning tabs, pipeline execution, search dialog, intro and admin login. Key normal-text color pairs exceed 4.5:1 contrast. Existing tests remain 30 frontend and 22 backend.
