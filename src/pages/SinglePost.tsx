@@ -1,3 +1,4 @@
+import ResponsiveImage from "@/components/chronicle/ResponsiveImage";
 import { useQuery } from "@tanstack/react-query";
 import { ArrowLeft, Check, Copy, Linkedin } from "lucide-react";
 import { Link, useParams } from "react-router-dom";
@@ -96,7 +97,13 @@ export default function SinglePost() {
               </div>
             </header>
             {post.featuredImage && (
-              <img className="article-cover" src={post.featuredImage} alt="" />
+              <ResponsiveImage
+                className="article-cover"
+                loading="eager"
+                sizes="(min-width: 900px) 880px, 100vw"
+                src={post.featuredImage}
+                alt=""
+              />
             )}
             <ProjectOverview post={post} />
             <ReaderActions key={`actions-${slug}`} post={post} />

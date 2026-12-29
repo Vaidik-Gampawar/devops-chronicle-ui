@@ -176,10 +176,14 @@ export default function CategoriesAdminForm({ token }: { token: string }) {
         <form onSubmit={handleSubmit} className="space-y-4">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
-              <label className="text-sm font-medium mb-1.5 block">
+              <label
+                htmlFor="categories-field-1"
+                className="text-sm font-medium mb-1.5 block"
+              >
                 Category Name
               </label>
               <input
+                id="categories-field-1"
                 type="text"
                 value={formData.name}
                 onChange={(e) => handleInputChange("name", e.target.value)}
@@ -188,10 +192,14 @@ export default function CategoriesAdminForm({ token }: { token: string }) {
               />
             </div>
             <div>
-              <label className="text-sm font-medium mb-1.5 block">
+              <label
+                htmlFor="categories-field-2"
+                className="text-sm font-medium mb-1.5 block"
+              >
                 URL Slug
               </label>
               <input
+                id="categories-field-2"
                 type="text"
                 value={formData.slug}
                 onChange={(e) => handleInputChange("slug", e.target.value)}
@@ -202,10 +210,14 @@ export default function CategoriesAdminForm({ token }: { token: string }) {
           </div>
 
           <div>
-            <label className="text-sm font-medium mb-1.5 block">
+            <label
+              htmlFor="categories-field-3"
+              className="text-sm font-medium mb-1.5 block"
+            >
               Description
             </label>
             <textarea
+              id="categories-field-3"
               rows={3}
               value={formData.description}
               onChange={(e) => handleInputChange("description", e.target.value)}
@@ -215,7 +227,10 @@ export default function CategoriesAdminForm({ token }: { token: string }) {
           </div>
 
           <div>
-            <label className="text-sm font-medium mb-1.5 block">
+            <label
+              htmlFor="categories-field-4"
+              className="text-sm font-medium mb-1.5 block"
+            >
               Lucide Icon Name
             </label>
             <div className="flex items-center gap-3">
@@ -223,6 +238,7 @@ export default function CategoriesAdminForm({ token }: { token: string }) {
                 <DynamicIcon iconName={formData.icon} className="w-5 h-5" />
               </div>
               <input
+                id="categories-field-4"
                 type="text"
                 value={formData.icon}
                 onChange={(e) => handleInputChange("icon", e.target.value)}
@@ -325,12 +341,14 @@ export default function CategoriesAdminForm({ token }: { token: string }) {
                     <td className="px-5 py-3.5">
                       <div className="flex items-center justify-end gap-1">
                         <button
+                          aria-label={`Edit category ${cat.name}`}
                           onClick={() => handleEdit(cat)}
                           className="p-1.5 rounded hover:bg-muted transition-colors text-muted-foreground hover:text-foreground"
                         >
                           <Edit className="h-4 w-4" />
                         </button>
                         <button
+                          aria-label={`Delete category ${cat.name}`}
                           onClick={() => handleDelete(cat._id)}
                           className="p-1.5 rounded hover:bg-destructive/10 transition-colors text-muted-foreground hover:text-destructive"
                         >

@@ -346,3 +346,71 @@ test("revision restores preserve the current version and always return a private
     for (const stub of stubs) stub.mock.restore();
   }
 });
+
+test("paginated summaries clamp the last page, keep publication filters, and omit article bodies", async () => {
+  let skip, limit, filter;
+  const stubs = [
+    mock.method(Post, "countDocuments", async (query) => {
+      filter = query;
+      return 15;
+    }),
+    mock.method(Post, "find", () => ({
+      sort: () => ({
+        skip: (n) => {
+          skip = n;
+          return {
+            limit: (n) => {
+              limit = n;
+              return { lean: async () => [post] };
+            },
+          };
+        },
+      }),
+    })),
+  ];
+  try {
+    const res = response();
+    await controller.getPosts(
+      {
+        query: {
+          page: "999",
+          limit: "9",
+          summary: "1",
+          category: "Linux",
+          search: ".*",
+          kind: "project",
+          status: "draft",
+        },
+      },
+      res,
+    );
+    assert.equal(res.statusCode, 200);
+    assert.equal(res.body.page, 2);
+    assert.equal(res.body.totalPages, 2);
+    assert.equal(res.body.total, 15);
+    assert.equal(skip, 9);
+    assert.equal(limit, 9);
+    assert.equal(filter.categories, "Linux");
+    assert.equal(filter.kind, "project");
+    assert.deepEqual(filter.$or[0], { status: "published", publishAt: null });
+    assert.equal(filter.$and[0].$or[0].title.source, "\\.\\*");
+    assert.equal(res.body.posts[0].content, "");
+    assert.equal(res.body.posts[0].description, "Hello Some useful notes.");
+  } finally {
+    stubs.forEach((stub) => stub.mock.restore());
+  }
+});
+test("pagination rejects malformed or excessive bounds before querying the database", async () => {
+  for (const query of [
+    { page: "0" },
+    { page: "-1" },
+    { limit: "51" },
+    { page: "1.5" },
+    { page: ["1"] },
+    { limit: "0" },
+  ]) {
+    const res = response();
+    await controller.getPosts({ query }, res);
+    assert.equal(res.statusCode, 400);
+  }
+});

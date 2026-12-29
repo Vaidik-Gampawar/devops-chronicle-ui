@@ -60,11 +60,64 @@ export async function fetchResource<T>(
     throw new Error("We couldn’t load this content. Please try again.");
   return response.json();
 }
+export interface PostPage {
+  posts: Post[];
+  page: number;
+  limit: number;
+  total: number;
+  totalPages: number;
+}
+export interface PostListOptions {
+  page?: number;
+  limit?: number;
+  category?: string;
+  search?: string;
+  kind?: "article" | "project";
+}
+export function postPagePath(options: PostListOptions = {}) {
+  const query = new URLSearchParams({
+    page: String(options.page || 1),
+    limit: String(options.limit || 9),
+    summary: "1",
+  });
+  for (const key of ["category", "search", "kind"] as const)
+    if (options[key]) query.set(key, options[key]!);
+  return `posts?${query}`;
+}
+export function usePostPage(options: PostListOptions = {}) {
+  return useQuery({
+    queryKey: [
+      "postPage",
+      options.page || 1,
+      options.limit || 9,
+      options.category || "",
+      options.search || "",
+      options.kind || "",
+    ],
+    queryFn: ({ signal }) =>
+      fetchResource<PostPage>(postPagePath(options), signal),
+    staleTime: 60000,
+    retry: 1,
+  });
+}
 export function usePosts() {
   return useQuery({
     queryKey: ["publishedPosts"],
-    queryFn: ({ signal }) =>
-      fetchResource<Post[]>("posts?status=published", signal),
+    queryFn: async ({ signal }) => {
+      const first = await fetchResource<PostPage>(
+        postPagePath({ limit: 50 }),
+        signal,
+      );
+      const posts = [...first.posts];
+      for (let page = 2; page <= first.totalPages; page++) {
+        const next = await fetchResource<PostPage>(
+          postPagePath({ page, limit: 50 }),
+          signal,
+        );
+        posts.push(...next.posts);
+      }
+      return [...new Map(posts.map((post) => [post.slug, post])).values()];
+    },
     staleTime: 60000,
     retry: 1,
   });

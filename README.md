@@ -25,7 +25,10 @@ The website pairs a searchable Markdown journal with guided learning paths and a
 - **Two coordinated themes** — Dark terminal styling by default, optional light mode, theme-aware globe, and consistent public/admin surfaces.
 - **A focused homepage** — Recent writing, a featured build, guided paths, and milestones from the real author profile.
 
-- **Searchable journal** — Find entries by keyword or topic, with filters and pagination reflected in the URL.
+- **Searchable journal** — Server-side keyword/topic filtering, debounced search, and nine summaries per page, with filters and pagination reflected in the URL.
+- **Smaller images** — Local responsive WebP covers, native lazy loading, image fallbacks, and compression on the device before profile uploads.
+- **Page recovery** — A focused reload/home screen handles rendering errors and stale deployment chunks.
+- **Automated quality checks** — Every pull request and push to main runs lint, TypeScript, frontend/backend tests, and a production build.
 - **Guided learning paths** — Follow a thread through foundations, containers, or delivery, with links to relevant notes.
 - **Technical reading tools** — Syntax-highlighted code with copy buttons, section navigation, reading progress, related posts, local bookmarks, and completion tracking.
 - **Ordered series and project case studies** — Group real lessons into series; document architecture, deployment, failures, lessons, and outcomes.
@@ -206,3 +209,24 @@ The globe and pipeline are browser illustrations. The pipeline demo does not exe
 Made by [Vaidik Gampawar](https://github.com/Vaidik-Gampawar) · Learning in public, one commit at a time.
 
 </div>
+
+## Images, API pagination, and quality checks
+
+Run `npm run images:optimize` locally after changing published cover or profile image URLs. The script reads the public website API, downloads the existing public images from the allowed hosts, and generates WebP sizes up to 1600 pixels in `public/media/`. Commit those assets with `src/generated/image-manifest.json`. It uses local Sharp processing and static hosting, with no hosted image transformation API. `IMAGE_SOURCE_ORIGIN=http://localhost:5001` selects a local source API. URLs absent from the manifest continue to display their originals until optimization is run again. Inline Markdown images are unchanged.
+
+The journal requests `GET /api/posts?page=1&limit=9&summary=1`. Optional `search`, `category`, and `kind=article|project` filters combine on the server. Responses contain `posts`, `page`, `limit`, `total`, and `totalPages`; the maximum limit is 50 and pages beyond the end resolve to the final page. Summaries include an excerpt and metadata with an empty `content` string; full article bodies remain available at `/api/posts/:slug`. Requests without pagination retain the original array response for compatibility. Publication rules continue to hide drafts and future releases. Collections such as saved notes/series fetch lightweight summaries in batches of 50.
+
+The error boundary handles failures after the application starts, including failed lazy route imports. It offers manual reload and homepage navigation, releases the intro overlay, and preserves existing browser drafts. It cannot recover a failure to download the initial JavaScript bundle itself.
+
+The GitHub Actions workflow uses standard `ubuntu-latest` runners, read-only repository permissions, pinned official actions, and no secrets or artifact storage. Standard runners are currently [free for public repositories](https://docs.github.com/en/actions/concepts/billing-and-usage), as this repository is. No paid service or plan was added; existing hosting/database limits and providers' future pricing still apply.
+
+Run all checks locally:
+
+```sh
+npm ci
+npm run lint
+npm run typecheck
+npm test
+npm --prefix backend test
+npm run build
+```

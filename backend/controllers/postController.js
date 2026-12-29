@@ -1,11 +1,8 @@
 const mongoose = require("mongoose");
 const Post = require("../models/Post");
 const Revision = require("../models/PostRevision");
-const {
-  publishedFilter,
-  escapeRegex,
-  cleanPostInput,
-} = require("../lib/publication");
+const { publishedFilter, cleanPostInput } = require("../lib/publication");
+const { listOptions, summarizePost } = require("../lib/post-list");
 const validId = (value) =>
   typeof value === "string" && mongoose.isValidObjectId(value);
 function errorResponse(res, error) {
@@ -24,18 +21,36 @@ function errorResponse(res, error) {
 }
 exports.getPosts = async (req, res) => {
   try {
-    const query = publishedFilter();
-    if (typeof req.query.category === "string")
-      query.categories = req.query.category;
-    if (typeof req.query.search === "string" && req.query.search.trim()) {
-      const term = new RegExp(escapeRegex(req.query.search.slice(0, 200)), "i");
-      query.$and = [
-        { $or: [{ title: term }, { content: term }, { tags: term }] },
-      ];
-    }
+    const options = listOptions(req.query);
     res.set("Cache-Control", "no-store");
-    res.json(await Post.find(query).sort({ createdAt: -1 }));
+    if (!options.paginated) {
+      const posts = await Post.find(options.query).sort({ createdAt: -1 });
+      return res.json(
+        options.summary
+          ? posts.map((post) => summarizePost(post.toObject()))
+          : posts,
+      );
+    }
+    const total = await Post.countDocuments(options.query);
+    const totalPages = Math.max(1, Math.ceil(total / options.limit));
+    const page = Math.min(options.page, totalPages);
+    const posts = await Post.find(options.query)
+      .sort({ createdAt: -1, _id: -1 })
+      .skip((page - 1) * options.limit)
+      .limit(options.limit)
+      .lean();
+    return res.json({
+      posts: options.summary ? posts.map(summarizePost) : posts,
+      page,
+      limit: options.limit,
+      total,
+      totalPages,
+    });
   } catch (error) {
+    if (error.message === "Invalid pagination.")
+      return res
+        .status(400)
+        .json({ message: "Use a positive page and a limit between 1 and 50." });
     errorResponse(res, error);
   }
 };

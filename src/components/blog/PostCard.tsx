@@ -1,3 +1,4 @@
+import ResponsiveImage from "@/components/chronicle/ResponsiveImage";
 import { Link } from "react-router-dom";
 import {
   ArrowUpRight,
@@ -63,7 +64,16 @@ export default function PostCard({
       <Link to={slug || "/blog"} className="post-card-link">
         <div className="post-image">
           {image ? (
-            <img src={image} alt="" loading="lazy" />
+            <ResponsiveImage
+              src={image}
+              alt=""
+              sizes={
+                featured
+                  ? "(min-width: 900px) 60vw, 100vw"
+                  : "(min-width: 900px) 33vw, (min-width: 600px) 50vw, 100vw"
+              }
+              fallback={<PostArtwork category={categories[0]} />}
+            />
           ) : (
             <PostArtwork category={categories[0]} />
           )}

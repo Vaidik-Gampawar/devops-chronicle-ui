@@ -1,3 +1,4 @@
+import ResponsiveImage from "@/components/chronicle/ResponsiveImage";
 import { ArrowUpRight, Github, Linkedin, Twitter } from "lucide-react";
 import { Link } from "react-router-dom";
 import Navbar from "@/components/layout/Navbar";
@@ -26,7 +27,12 @@ export default function About() {
           <aside className="profile-card">
             <div className="profile-image">
               {profile?.profileImage ? (
-                <img src={profile.profileImage} alt={name} />
+                <ResponsiveImage
+                  src={profile.profileImage}
+                  alt={name}
+                  loading="eager"
+                  sizes="(min-width: 900px) 400px, 90vw"
+                />
               ) : (
                 "VG"
               )}

@@ -1,3 +1,4 @@
+import { compressImage } from "@/lib/image-upload";
 import { useState, useEffect, useRef } from "react";
 import { Plus, Trash2, Save, GripVertical, Upload } from "lucide-react";
 import { toast } from "sonner";
@@ -64,10 +65,10 @@ export default function AboutAdminForm({ token }: { token: string }) {
 
     setUploadingImage(true);
     const formData = new FormData();
-    formData.append("profileImage", file);
 
     const apiUrl = import.meta.env.VITE_API_URL || "";
     try {
+      formData.append("profileImage", await compressImage(file));
       const res = await fetch(`${apiUrl}/api/upload`, {
         method: "POST",
         headers: {
@@ -183,28 +184,42 @@ export default function AboutAdminForm({ token }: { token: string }) {
         <h3 className="text-lg font-semibold mb-5">Basic Information</h3>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div>
-            <label className="text-sm font-medium mb-1.5 block">Name</label>
+            <label
+              htmlFor="about-field-1"
+              className="text-sm font-medium mb-1.5 block"
+            >
+              Name
+            </label>
             <input
+              id="about-field-1"
               value={profile.name}
               onChange={(e) => handleChange("name", e.target.value)}
               className="w-full px-4 py-2.5 rounded-lg border border-border bg-background"
             />
           </div>
           <div>
-            <label className="text-sm font-medium mb-1.5 block">
+            <label
+              htmlFor="about-field-2"
+              className="text-sm font-medium mb-1.5 block"
+            >
               Role / Title
             </label>
             <input
+              id="about-field-2"
               value={profile.role}
               onChange={(e) => handleChange("role", e.target.value)}
               className="w-full px-4 py-2.5 rounded-lg border border-border bg-background"
             />
           </div>
           <div className="md:col-span-2">
-            <label className="text-sm font-medium mb-1.5 block">
+            <label
+              htmlFor="about-field-3"
+              className="text-sm font-medium mb-1.5 block"
+            >
               Bio (Long text)
             </label>
             <textarea
+              id="about-field-3"
               rows={4}
               value={profile.bio}
               onChange={(e) => handleChange("bio", e.target.value)}
@@ -212,19 +227,23 @@ export default function AboutAdminForm({ token }: { token: string }) {
             />
           </div>
           <div className="md:col-span-2">
-            <label className="text-sm font-medium mb-1.5 block">
+            <label
+              htmlFor="profile-image-upload"
+              className="text-sm font-medium mb-1.5 block"
+            >
               Profile Image
             </label>
             <div className="flex items-center gap-4">
               {profile.profileImage && (
                 <img
                   src={profile.profileImage}
-                  alt="Profile"
+                  alt={profile.name || "Profile"}
                   className="h-16 w-16 rounded-lg object-cover border border-border"
                 />
               )}
               <div className="flex-1">
                 <input
+                  id="profile-image-upload"
                   type="file"
                   accept="image/*"
                   onChange={handleImageUpload}
@@ -260,10 +279,14 @@ export default function AboutAdminForm({ token }: { token: string }) {
           {(["github", "twitter", "linkedin", "email"] as const).map(
             (network) => (
               <div key={network}>
-                <label className="text-sm font-medium mb-1.5 block capitalize">
+                <label
+                  htmlFor={`about-social-${network}`}
+                  className="text-sm font-medium mb-1.5 block capitalize"
+                >
                   {network}
                 </label>
                 <input
+                  id={`about-social-${network}`}
                   value={profile.socials[network] || ""}
                   onChange={(e) => handleSocialChange(network, e.target.value)}
                   className="w-full px-4 py-2.5 rounded-lg border border-border bg-background placeholder:text-muted-foreground/50"
@@ -291,6 +314,7 @@ export default function AboutAdminForm({ token }: { token: string }) {
             <div key={i} className="flex items-center gap-3">
               <input
                 placeholder="Skill Name (e.g. Linux)"
+                aria-label={`Skill name ${i + 1}`}
                 value={skill.name}
                 onChange={(e) => updateSkill(i, "name", e.target.value)}
                 className="flex-1 px-4 py-2 rounded-lg border border-border bg-background"
@@ -300,6 +324,7 @@ export default function AboutAdminForm({ token }: { token: string }) {
                 min="0"
                 max="100"
                 placeholder="%"
+                aria-label={`Skill proficiency percentage ${i + 1}`}
                 value={skill.percentage}
                 onChange={(e) =>
                   updateSkill(i, "percentage", parseInt(e.target.value) || 0)
@@ -307,6 +332,7 @@ export default function AboutAdminForm({ token }: { token: string }) {
                 className="w-24 px-4 py-2 rounded-lg border border-border bg-background"
               />
               <button
+                aria-label={`Remove skill ${i + 1}`}
                 onClick={() => removeSkill(i)}
                 className="p-2 text-destructive hover:bg-destructive/10 rounded-lg"
               >
@@ -339,8 +365,9 @@ export default function AboutAdminForm({ token }: { token: string }) {
               key={i}
               className="flex items-start gap-4 p-4 border border-border rounded-lg bg-background relative group"
             >
-              <div className="flex flex-col gap-1 pt-1 opacity-50 group-hover:opacity-100 transition-opacity">
+              <div className="flex flex-col gap-1 pt-1 opacity-50 group-hover:opacity-100 focus-within:opacity-100 transition-opacity">
                 <button
+                  aria-label={`Move timeline entry up ${i + 1}`}
                   onClick={() => moveJourney(i, -1)}
                   disabled={i === 0}
                   className="hover:text-primary disabled:opacity-30"
@@ -348,6 +375,7 @@ export default function AboutAdminForm({ token }: { token: string }) {
                   <GripVertical className="h-4 w-4 rotate-90" />
                 </button>
                 <button
+                  aria-label={`Move timeline entry down ${i + 1}`}
                   onClick={() => moveJourney(i, 1)}
                   disabled={i === profile.journey.length - 1}
                   className="hover:text-primary disabled:opacity-30"
@@ -359,12 +387,14 @@ export default function AboutAdminForm({ token }: { token: string }) {
                 <div className="flex gap-3">
                   <input
                     placeholder="Date Label (e.g. Feb 2026)"
+                    aria-label={`Timeline date ${i + 1}`}
                     value={item.date}
                     onChange={(e) => updateJourney(i, "date", e.target.value)}
                     className="w-1/3 px-3 py-2 rounded-md border border-border bg-muted/50"
                   />
                   <input
                     placeholder="Title"
+                    aria-label={`Timeline title ${i + 1}`}
                     value={item.title}
                     onChange={(e) => updateJourney(i, "title", e.target.value)}
                     className="w-2/3 px-3 py-2 rounded-md border border-border bg-muted/50"
@@ -372,6 +402,7 @@ export default function AboutAdminForm({ token }: { token: string }) {
                 </div>
                 <textarea
                   placeholder="Description..."
+                  aria-label={`Timeline description ${i + 1}`}
                   value={item.description}
                   onChange={(e) =>
                     updateJourney(i, "description", e.target.value)
@@ -381,8 +412,9 @@ export default function AboutAdminForm({ token }: { token: string }) {
                 />
               </div>
               <button
+                aria-label={`Remove timeline entry ${i + 1}`}
                 onClick={() => removeJourney(i)}
-                className="p-2 text-destructive hover:bg-destructive/10 rounded-lg absolute top-3 right-3 opacity-0 group-hover:opacity-100 transition-opacity"
+                className="p-2 text-destructive hover:bg-destructive/10 rounded-lg absolute top-3 right-3 opacity-0 group-hover:opacity-100 focus:opacity-100 transition-opacity"
               >
                 <Trash2 className="h-4 w-4" />
               </button>

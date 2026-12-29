@@ -1,3 +1,4 @@
+import ResponsiveImage from "@/components/chronicle/ResponsiveImage";
 import { Link } from "react-router-dom";
 import {
   ArrowLeft,
@@ -166,7 +167,7 @@ export function ProjectOverview({ post }: { post: Post }) {
       </div>
       {safeUrl(study.architectureImage) && (
         <figure>
-          <img
+          <ResponsiveImage
             src={safeUrl(study.architectureImage)}
             alt={`Architecture diagram for ${post.title}`}
             loading="lazy"

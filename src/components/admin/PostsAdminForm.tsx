@@ -308,6 +308,7 @@ export default function PostsAdminForm({
       );
       await load();
       queryClient.invalidateQueries({ queryKey: ["publishedPosts"] });
+      queryClient.invalidateQueries({ queryKey: ["postPage"] });
       queryClient.invalidateQueries({ queryKey: ["admin"] });
     } catch (error) {
       toast.error(
@@ -359,6 +360,7 @@ export default function PostsAdminForm({
       toast.success("Post removed.");
       await load();
       queryClient.invalidateQueries({ queryKey: ["publishedPosts"] });
+      queryClient.invalidateQueries({ queryKey: ["postPage"] });
     } catch (error) {
       toast.error(
         error instanceof Error ? error.message : "Could not remove post.",

@@ -4,6 +4,7 @@ import {
   fireEvent,
   render,
   screen,
+  waitFor,
 } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { MemoryRouter } from "react-router-dom";
@@ -14,12 +15,36 @@ import { excerpt, Post, safeUrl } from "@/lib/chronicle";
 afterEach(() => {
   cleanup();
   vi.useRealTimers();
+  vi.unstubAllGlobals();
 });
 function renderJournal(url: string, posts: Post[]) {
   const client = new QueryClient({
     defaultOptions: { queries: { retry: false, staleTime: Infinity } },
   });
-  client.setQueryData(["publishedPosts"], posts);
+  vi.stubGlobal(
+    "fetch",
+    vi.fn(async (input: string) => {
+      const url = new URL(input, "http://localhost");
+      const search = url.searchParams.get("search")?.toLowerCase() || "";
+      const category = url.searchParams.get("category");
+      const filtered = posts.filter(
+        (post) =>
+          (!category || post.categories.includes(category)) &&
+          JSON.stringify(post).toLowerCase().includes(search),
+      );
+      const page = Number(url.searchParams.get("page") || 1);
+      return {
+        ok: true,
+        json: async () => ({
+          posts: filtered.slice((page - 1) * 9, page * 9),
+          page,
+          limit: 9,
+          total: filtered.length,
+          totalPages: Math.max(1, Math.ceil(filtered.length / 9)),
+        }),
+      };
+    }),
+  );
   client.setQueryData(
     ["categories"],
     [
@@ -71,10 +96,10 @@ describe("pipeline demo", () => {
   });
 });
 describe("journal", () => {
-  it("combines the URL topic and search filters", () => {
+  it("combines the URL topic and search filters", async () => {
     renderJournal("/blog?category=Docker&q=experiment", posts);
     expect(
-      screen.getByRole("heading", { name: "A Docker experiment" }),
+      await screen.findByRole("heading", { name: "A Docker experiment" }),
     ).toBeInTheDocument();
     expect(
       screen.queryByRole("heading", { name: "Linux permissions" }),
@@ -84,10 +109,10 @@ describe("journal", () => {
       { target: { value: "chmod" } },
     );
     expect(
-      screen.getByText("No entries match this search."),
+      await screen.findByText("No entries match this search."),
     ).toBeInTheDocument();
   });
-  it("paginates the collection and keeps the query in sync", () => {
+  it("paginates the collection and keeps the query in sync", async () => {
     renderJournal(
       "/blog",
       Array.from({ length: 10 }, (_, index) => ({
@@ -96,9 +121,9 @@ describe("journal", () => {
         slug: `entry-${index}`,
       })),
     );
-    expect(screen.getAllByRole("article")).toHaveLength(9);
+    expect(await screen.findAllByRole("article")).toHaveLength(9);
     fireEvent.click(screen.getByRole("button", { name: "Next" }));
-    expect(screen.getAllByRole("article")).toHaveLength(1);
+    await waitFor(() => expect(screen.getAllByRole("article")).toHaveLength(1));
     expect(
       screen.getByRole("heading", { name: "Entry 9" }),
     ).toBeInTheDocument();
