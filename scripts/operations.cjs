@@ -118,7 +118,7 @@ async function monitor() {
   const record = { checkedAt: new Date().toISOString(), healthy };
   if (s.healthy !== healthy)
     console[healthy ? "log" : "error"](
-      `${healthy ? "RECOVERED" : "ALERT"}: Chronicle database ${healthy ? "is available" : "is unavailable"}.`,
+      `${healthy ? "RECOVERED" : "ALERT"}: CommitYard database ${healthy ? "is available" : "is unavailable"}.`,
     );
   await saveState({ ...s, ...record });
   console.log(
@@ -159,7 +159,7 @@ async function install() {
   try {
     await fs.access(dest);
     throw new Error(
-      "A Chronicle schedule already exists. Run ops:uninstall before replacing it.",
+      "A CommitYard schedule already exists. Run ops:uninstall before replacing it.",
     );
   } catch (e) {
     if (e.code !== "ENOENT") throw e;

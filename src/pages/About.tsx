@@ -79,9 +79,8 @@ export default function About() {
           <section className="about-story">
             <h2>Learning by doing. Sharing as I go.</h2>
             <p>
-              DevOps Chronicle is my personal field journal: a place to make
-              sense of the tools, workflows, and ideas I encounter as I learn
-              DevOps.
+              CommitYard is my personal field journal: a place to make sense of
+              the tools, workflows, and ideas I encounter as I learn DevOps.
             </p>
             <p>
               I document the experiments, the things that break, and the small

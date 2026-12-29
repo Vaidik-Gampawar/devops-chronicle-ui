@@ -6,44 +6,44 @@ const { renderPage, postMeta, rss, sitemap } = require("../lib/seo");
 const { renderSocialCard } = require("../lib/social-card");
 const pageMeta = {
   "/": {
-    title: "DevOps Chronicle — Learning in Public. Building for Real.",
+    title: "CommitYard — DevOps Projects & Learning Journal",
     description:
-      "A personal DevOps journal by Vaidik Gampawar. Real experiments with Linux, containers, cloud infrastructure, and automation.",
+      "Where ideas become builds. A DevOps journal by Vaidik Gampawar. Real experiments with Linux, containers, cloud infrastructure, and automation.",
   },
   "/blog": {
-    title: "The Journal — DevOps Chronicle",
+    title: "The Journal — CommitYard",
     description:
       "Practical notes, tutorials, and experiments from a personal DevOps learning journey.",
   },
   "/categories": {
-    title: "Explore DevOps Topics — DevOps Chronicle",
+    title: "Explore DevOps Topics — CommitYard",
     description:
       "Browse Linux, Docker, Kubernetes, CI/CD, cloud infrastructure, and automation notes.",
   },
   "/about": {
-    title: "About Vaidik Gampawar — DevOps Chronicle",
+    title: "About Vaidik Gampawar — CommitYard",
     description:
-      "Meet the engineer behind DevOps Chronicle and follow a journey of continuous learning.",
+      "Meet the engineer behind CommitYard and follow a journey of continuous learning.",
   },
   "/projects": {
-    title: "Projects & Case Studies — DevOps Chronicle",
+    title: "Projects & Case Studies — CommitYard",
     description:
       "Architecture, deployment steps, failures, and lessons from real DevOps projects.",
   },
   "/series": {
-    title: "Learning Series — DevOps Chronicle",
+    title: "Learning Series — CommitYard",
     description:
       "Follow ordered lessons through DevOps topics and track your progress on this device.",
   },
   "/saved": {
-    title: "Your Saved Notes — DevOps Chronicle",
+    title: "Your Saved Notes — CommitYard",
     description:
       "Your bookmarks and completed articles, stored privately on this device.",
   },
   "/documentation": {
-    title: "Behind the Project — DevOps Chronicle",
+    title: "Behind the Project — CommitYard",
     description:
-      "The mission, architecture, and building blocks behind DevOps Chronicle.",
+      "The mission, architecture, and building blocks behind CommitYard.",
   },
 };
 for (const pathname of Object.keys(pageMeta))
@@ -106,7 +106,7 @@ router.get(
           .type("html")
           .send(
             renderPage({
-              title: "Article not found — DevOps Chronicle",
+              title: "Article not found — CommitYard",
               pathname: req.path,
             }),
           );
@@ -131,15 +131,13 @@ router.get("/series/:slug", requireDatabase, async (req, res) => {
       ...publishedFilter(),
     }).lean();
     if (!post) return res.sendStatus(404);
-    res
-      .type("html")
-      .send(
-        renderPage({
-          title: `${post.series.title} — DevOps Chronicle`,
-          description: `Follow the ${post.series.title} learning series.`,
-          pathname: `/series/${encodeURIComponent(req.params.slug)}`,
-        }),
-      );
+    res.type("html").send(
+      renderPage({
+        title: `${post.series.title} — CommitYard`,
+        description: `Follow the ${post.series.title} learning series.`,
+        pathname: `/series/${encodeURIComponent(req.params.slug)}`,
+      }),
+    );
   } catch {
     res.sendStatus(503);
   }

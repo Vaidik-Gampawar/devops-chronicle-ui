@@ -1,8 +1,8 @@
 <div align="center">
 
-# DevOps Chronicle
+# CommitYard
 
-**Build. Break. Learn. Do it again.**
+**Where ideas become builds.**
 
 A personal DevOps journal by **Vaidik Gampawar**.<br />
 Real experiments, practical notes, and lessons from the command line to the cloud.
@@ -11,11 +11,13 @@ Real experiments, practical notes, and lessons from the command line to the clou
 
 </div>
 
-![DevOps Chronicle dark terminal theme with emerald accents, bold typography, and an interactive globe](docs/screenshots/terminal-home-desktop.jpg)
+![CommitYard dark terminal theme with emerald accents, bold typography, and an interactive globe](docs/screenshots/terminal-home-desktop.jpg)
+
+Previously **DevOps Chronicle**, now **CommitYard**. The existing website address and repository URL continue to work.
 
 ## About
 
-DevOps Chronicle documents my journey through Linux, containers, cloud infrastructure, and automation. It brings together the things I build, the problems I work through, and the notes I wish I had when I started.
+CommitYard documents my journey through Linux, containers, cloud infrastructure, and automation. It brings together the things I build, the problems I work through, and the notes I wish I had when I started.
 
 The website pairs a searchable Markdown journal with guided learning paths and a reading experience designed for technical content. Its visual identity combines charcoal surfaces, emerald accents, bold typography, subtle grids, and restrained hover effects. An optional light theme keeps the same layout, and your choice is remembered on this device.
 

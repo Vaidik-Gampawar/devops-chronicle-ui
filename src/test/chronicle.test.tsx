@@ -92,7 +92,9 @@ describe("pipeline demo", () => {
   it("lets readers inspect each stage", () => {
     render(<Pipeline />);
     fireEvent.click(screen.getByRole("button", { name: "Build" }));
-    expect(screen.getByText("docker build -t chronicle .")).toBeInTheDocument();
+    expect(
+      screen.getByText("docker build -t commityard ."),
+    ).toBeInTheDocument();
   });
 });
 describe("journal", () => {

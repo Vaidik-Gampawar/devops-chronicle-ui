@@ -216,6 +216,9 @@ test("HTML metadata is unique, canonical, and escapes article text", () => {
   assert.equal((html.match(/<title>/g) || []).length, 1);
   assert.ok(html.includes("&lt;script&gt;alert(1)&lt;/script&gt;"));
   assert.ok(html.includes("application/ld+json"));
+  assert.ok(html.includes("— CommitYard</title>"));
+  assert.ok(html.includes('property="og:site_name" content="CommitYard"'));
+  assert.equal(postMeta(post).title, `${post.title} — CommitYard`);
   assert.ok(
     html.includes("https://devops-chronicle.vercel.app/blog/hello-cloud"),
   );
@@ -225,6 +228,7 @@ test("HTML metadata is unique, canonical, and escapes article text", () => {
 test("RSS and sitemap use canonical URLs and valid XML escaping", () => {
   const feed = rss([post]);
   assert.ok(feed.includes("Cloud &lt;notes&gt; &amp; lessons"));
+  assert.ok(feed.includes("<channel><title>CommitYard</title>"));
   assert.ok(feed.includes("<category>Cloud &amp; Linux</category>"));
   assert.ok(feed.includes("/blog/hello-cloud"));
   const map = sitemap([

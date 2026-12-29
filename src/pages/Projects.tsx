@@ -12,7 +12,7 @@ export default function Projects() {
     <>
       <Navbar />
       <PageMeta
-        title="Projects & Case Studies — DevOps Chronicle"
+        title="Projects & Case Studies — CommitYard"
         description="Architecture diagrams, deployment walkthroughs, failures, and lessons from hands-on DevOps projects."
         pathname="/projects"
       />

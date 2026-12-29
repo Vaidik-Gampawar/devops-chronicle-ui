@@ -65,10 +65,10 @@ export default function Index() {
               <span className="status-dot" /> VAIDIK’S DEVOPS FIELD JOURNAL
             </div>
             <h1>
-              Learning in public.
+              Where ideas
               <br />
               <span>
-                Building for <em>real.</em>
+                become <em>builds.</em>
               </span>
             </h1>
             <p className="hero-tagline">
@@ -203,7 +203,7 @@ export default function Index() {
                 </div>
                 <div className="lab-project-icon">
                   <Terminal size={30} />
-                  <span className="mono">devops-chronicle / main</span>
+                  <span className="mono">commityard / main</span>
                 </div>
                 <h3>The journal is a project, too.</h3>
                 <p>

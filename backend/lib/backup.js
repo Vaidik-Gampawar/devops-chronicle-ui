@@ -4,6 +4,7 @@ const { promisify } = require("node:util");
 const { mongo } = require("mongoose");
 const gzip = promisify(zlib.gzip);
 const gunzip = promisify(zlib.gunzip);
+// Preserve the archive signature so existing backups remain restorable.
 const MAGIC = Buffer.from("DCHRONICLE1\n");
 const COLLECTIONS = [
   "posts",
@@ -57,7 +58,7 @@ async function unpackBackup(archive, passphrase) {
     archive.length < MAGIC.length + 45 ||
     !archive.subarray(0, MAGIC.length).equals(MAGIC)
   )
-    throw new Error("Not a DevOps Chronicle backup.");
+    throw new Error("Not a supported CommitYard backup.");
   let offset = MAGIC.length;
   const salt = archive.subarray(offset, (offset += 16)),
     iv = archive.subarray(offset, (offset += 12)),

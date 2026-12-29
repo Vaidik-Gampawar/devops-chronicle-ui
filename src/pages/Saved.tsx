@@ -13,7 +13,7 @@ export default function Saved() {
     <>
       <Navbar />
       <PageMeta
-        title="Your Reading List — DevOps Chronicle"
+        title="Your Reading List — CommitYard"
         description="Bookmarks and completed lessons stored on this device."
         pathname="/saved"
         noIndex
