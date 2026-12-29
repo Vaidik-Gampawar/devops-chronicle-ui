@@ -1,3 +1,4 @@
+import BrandLogo from "@/components/layout/BrandLogo";
 import { useEffect, useRef } from "react";
 import { ArrowLeft, RefreshCw, Terminal } from "lucide-react";
 import { releaseIntro } from "@/lib/release-intro";
@@ -10,9 +11,7 @@ export default function Recovery({ reload }: { reload: () => void }) {
   return (
     <main className="recovery-page">
       <section className="recovery-panel">
-        <span className="brand-icon" aria-hidden="true">
-          C.
-        </span>
+        <BrandLogo iconOnly priority />
         <div className="eyebrow">
           <Terminal size={14} /> A SMALL DETOUR
         </div>

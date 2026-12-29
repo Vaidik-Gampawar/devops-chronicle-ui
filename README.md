@@ -1,5 +1,7 @@
 <div align="center">
 
+<img src="public/branding/commityard-logo.png" width="480" alt="CommitYard — Where ideas become builds." />
+
 # CommitYard
 
 **Where ideas become builds.**
@@ -232,3 +234,11 @@ npm test
 npm --prefix backend test
 npm run build
 ```
+
+## Brand assets
+
+The approved CommitYard logo is used in the public navigation, footer, admin login/dashboard, recovery screen, intro, favicon, touch icon, and sharing cards. Its charcoal backing preserves the approved colors in both themes. Narrow mobile headers use the Git-node symbol; larger placements use the full wordmark and tagline.
+
+[Original artwork](public/branding/commityard-original.png) · [Web logo](public/branding/commityard-logo.svg) · [Icon](public/branding/commityard-icon.svg)
+
+Run `npm run brand:prepare` after replacing the approved source artwork with the same canvas/proportions, then `npm run build` to regenerate sharing cards. The local export script resizes the original and renders logo/icon viewports; it does not redraw the design. Update viewport coordinates if the source composition changes. All generated assets are committed and served locally. Web SVG files embed the approved raster artwork.

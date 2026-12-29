@@ -1,3 +1,4 @@
+import BrandLogo from "@/components/layout/BrandLogo";
 import { useState } from "react";
 import { ArrowLeft, ArrowUpRight, LockKeyhole } from "lucide-react";
 import { Link } from "react-router-dom";
@@ -38,11 +39,7 @@ export default function AdminLogin({
       <ThemeToggle />
       <section className="login-card">
         <Link to="/" className="brand" aria-label="CommitYard home">
-          <span className="brand-icon">C.</span>
-          <span className="brand-wordmark">
-            <strong>COMMITYARD</strong>
-            <small>THE WRITING WORKSHOP</small>
-          </span>
+          <BrandLogo priority />
         </Link>
         <div className="eyebrow">
           <LockKeyhole size={13} /> PRIVATE WORKSPACE

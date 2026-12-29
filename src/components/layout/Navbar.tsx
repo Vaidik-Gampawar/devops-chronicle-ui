@@ -1,3 +1,4 @@
+import BrandLogo from "@/components/layout/BrandLogo";
 import { useEffect, useRef, useState } from "react";
 import ThemeToggle from "./ThemeToggle";
 import { Link, NavLink, useLocation, useNavigate } from "react-router-dom";
@@ -49,13 +50,7 @@ const Navbar = () => {
       <header className="site-header">
         <nav className="shell nav-inner" aria-label="Main navigation">
           <Link to="/" className="brand" aria-label="CommitYard home">
-            <span className="brand-icon">
-              C<span>.</span>
-            </span>
-            <span className="brand-wordmark">
-              <strong>COMMITYARD</strong>
-              <small>WHERE IDEAS BECOME BUILDS.</small>
-            </span>
+            <BrandLogo responsive priority />
           </Link>
           <div className="desktop-links">
             {links.map((link, index) => (
