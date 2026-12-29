@@ -112,6 +112,16 @@ export default function BlogListing() {
               empty={
                 query || category ? "No entries match this search." : undefined
               }
+              description={
+                query || category
+                  ? "Try a broader phrase or clear your filters to explore the full journal."
+                  : undefined
+              }
+              action={
+                query || category
+                  ? { label: "View all entries", to: "/blog" }
+                  : undefined
+              }
             />
           ) : (
             <div className="post-grid">

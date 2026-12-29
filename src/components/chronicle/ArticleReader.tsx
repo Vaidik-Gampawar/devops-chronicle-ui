@@ -97,6 +97,10 @@ export default function ArticleReader({ content }: { content: string }) {
                   <a
                     key={item.id}
                     href={`#${item.id}`}
+                    onClick={() => {
+                      if (window.matchMedia("(max-width: 900px)").matches)
+                        setOutlineOpen(false);
+                    }}
                     className={`${item.depth === 3 ? "subheading" : ""} ${active === item.id ? "active" : ""}`}
                     aria-current={active === item.id ? "location" : undefined}
                   >

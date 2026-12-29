@@ -18,10 +18,19 @@ Minimalism + Swiss Style. Density 3/10 (spacious), motion 3/10 (subtle), varianc
 
 ## Implementation
 
-`src/styles/swiss.css` owns the current visual treatment and token aliases, loaded after shared component/theme compatibility styles. `public/entry-screen.css` matches it before React loads. Component markup, copy, destinations and data logic remain intact.
+`src/styles/swiss.css` owns the current visual treatment and token aliases, loaded after shared component/theme compatibility styles. `public/entry-screen.css` matches it before React loads. Existing routes, article content and data logic are preserved. Shared component markup can evolve to improve hierarchy and navigation.
 
 The initial skill search was used to explore the 3/3/4 dials. Its generic FAQ pattern, third-party font pairing, glow, and shadow suggestions were replaced by this project-specific specification to follow the user brief and existing brand.
 
 ## Validation
 
 Check both themes, desktop/tablet/mobile widths, navigation/search, journal filters and pagination, article reader controls, learning tabs, pipeline demo, intro and admin login. Compare homepage content and link destinations with the pre-change baseline. Run existing lint, TypeScript, frontend/backend tests and build checks.
+
+## Editorial refinements
+
+- Journal covers share a 16:10 ratio. Grid cards fill their row; metadata aligns along the bottom. Title and summary previews are clamped visually; complete titles remain in their link text and article pages.
+- The reader keeps long code inside horizontal scrollers. Contents are height-limited on desktop and compact/sticky on mobile, closing after a section is selected.
+- Mobile navigation uses numbered rows, an active-page rail, and Escape-to-close behavior.
+- Empty search and project states include useful next destinations; saved notes explain how to add a bookmark. Error retry remains available.
+- The project lab showcases the actual CommitYard stack and local website captures without adding database records or external services.
+- Entry feedback is a short 200ms opacity transition, enabled only when reduced motion is not requested.

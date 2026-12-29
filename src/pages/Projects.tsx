@@ -4,6 +4,7 @@ import Footer from "@/components/layout/Footer";
 import PageMeta from "@/components/reader/PageMeta";
 import ContentState from "@/components/chronicle/ContentState";
 import PostCard from "@/components/blog/PostCard";
+import ProjectShowcase from "@/components/chronicle/ProjectShowcase";
 import { postCard, usePosts } from "@/lib/chronicle";
 export default function Projects() {
   const posts = usePosts();
@@ -30,12 +31,21 @@ export default function Projects() {
             idea to deployment.
           </p>
         </header>
+        <ProjectShowcase />
+        <div className="section-heading project-studies-heading">
+          <div>
+            <div className="eyebrow">FROM THE WORKSHOP</div>
+            <h2>Project field notes.</h2>
+          </div>
+        </div>
         {posts.isPending || posts.isError || !projects.length ? (
           <ContentState
             loading={posts.isPending}
             error={posts.isError}
             retry={() => posts.refetch()}
             empty="The next build is still in the workshop."
+            description="More case studies will appear here as the experiments become documented builds. Explore the journal in the meantime."
+            action={{ label: "Explore field notes", to: "/blog" }}
           />
         ) : (
           <div className="post-grid">

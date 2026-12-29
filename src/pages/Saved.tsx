@@ -32,7 +32,10 @@ export default function Saved() {
           </p>
         </header>
         {!state.bookmarks.length ? (
-          <ContentState empty="A little room for your next discovery." />
+          <ContentState
+            empty="A little room for your next discovery."
+            description="Open a field note and choose ‘Save for later’. Your next read will be waiting right here, on this device."
+          />
         ) : (
           <ul className="saved-list">
             {state.bookmarks.map((post) => (

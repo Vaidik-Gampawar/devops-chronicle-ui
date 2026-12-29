@@ -61,7 +61,18 @@ Captured locally with the existing journal database. Select an image to view it 
 
 </details>
 
-Article pages use a comfortable reading column, sticky desktop contents, collapsible mobile contents, and terminal-style syntax-highlighted code. Project case studies put architecture diagrams, technology badges, and repository links near the top. Admin panels load on demand and share the same theme as the public website.
+Article cards use consistent covers, aligned metadata, and concise previews. Article pages use a comfortable reading column, sticky desktop contents, a compact sticky mobile outline that closes after selection, and terminal-style syntax-highlighted code. Project case studies put architecture diagrams, technology badges, and repository links near the top. Admin panels load on demand and share the same theme as the public website.
+
+<details>
+<summary>Journal cards and project showcase</summary>
+
+![Aligned article covers, titles, and metadata in the light theme](docs/screenshots/journal-cards.jpg)
+
+![CommitYard architecture diagram and website captures in the project lab](docs/screenshots/project-lab.jpg)
+
+The project lab includes a CommitYard showcase with its actual React → Express → MongoDB architecture, stack badges, source link, and local WebP website captures. Published case studies continue to appear underneath.
+
+</details>
 
 <details>
 <summary>Loading screen</summary>
@@ -79,7 +90,7 @@ The production cleanup reduced combined JavaScript output by **55%** and the mai
 | Layer            | Technologies                              |
 | ---------------- | ----------------------------------------- |
 | Frontend         | React 18, TypeScript, Vite                |
-| Styling          | Tailwind CSS, Radix UI, Syne, Space Mono  |
+| Styling          | Tailwind CSS, Radix UI, system fonts      |
 | Routing and data | React Router, TanStack Query              |
 | Articles         | React Markdown, remark, unified           |
 | Interactions     | COBE globe, CSS transitions, Lucide icons |
