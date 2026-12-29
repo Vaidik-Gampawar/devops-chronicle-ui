@@ -20,15 +20,24 @@
     <link
       rel="icon"
       type="image/svg+xml"
-      href="/favicon.svg?brand=commityard-logo"
+      href="/favicon.svg?brand=transparent-v1"
     />
-    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png" />
+    <link
+      rel="icon"
+      type="image/png"
+      sizes="32x32"
+      href="/favicon-32.png?v=transparent-v1"
+    />
     <link
       rel="apple-touch-icon"
       sizes="180x180"
-      href="/branding/commityard-icon-180.png"
+      href="/branding/commityard-icon-180.png?v=transparent-v1"
     />
-    <link rel="preload" as="image" href="/branding/commityard-logo.svg" />
+    <link
+      rel="preload"
+      as="image"
+      href="/branding/commityard-logo.svg?v=transparent-v1"
+    />
     <meta
       name="description"
       content="Where ideas become builds. DevOps projects and practical Linux, Docker, Kubernetes, AWS, and CI/CD field notes by Vaidik Gampawar."
@@ -53,10 +62,7 @@
     />
     <meta property="og:type" content="website" />
     <meta property="og:url" content="https://devops-chronicle.vercel.app/" />
-    <meta
-      property="og:image"
-      content="/social-card.png?brand=commityard-logo"
-    />
+    <meta property="og:image" content="/social-card.png?brand=transparent-v1" />
 
     <script type="application/ld+json">
       {
@@ -69,7 +75,7 @@
         "publisher": {
           "@type": "Organization",
           "name": "CommitYard",
-          "logo": "https://devops-chronicle.vercel.app/branding/commityard-icon-180.png"
+          "logo": "https://devops-chronicle.vercel.app/branding/commityard-icon-180.png?v=transparent-v1"
         }
       }
     </script>
@@ -84,7 +90,7 @@
     <meta name="twitter:card" content="summary_large_image" />
     <meta
       name="twitter:image"
-      content="/social-card.png?brand=commityard-logo"
+      content="/social-card.png?brand=transparent-v1"
     />
   </head>
 
@@ -101,8 +107,16 @@
         </div>
         <div class="entry-content">
           <img
-            class="entry-brand"
-            src="/branding/commityard-logo.svg"
+            class="entry-brand entry-brand--dark"
+            src="/branding/commityard-logo.svg?v=transparent-v1"
+            width="960"
+            height="224"
+            alt="CommitYard — Where ideas become builds."
+            fetchpriority="high"
+          />
+          <img
+            class="entry-brand entry-brand--light"
+            src="/branding/commityard-logo-light.svg?v=transparent-v1"
             width="960"
             height="224"
             alt="CommitYard — Where ideas become builds."

@@ -179,3 +179,13 @@ body.is-entering {
     opacity: 0.5;
   }
 }
+
+.entry-brand--light {
+  display: none;
+}
+:root.light .entry-brand--dark {
+  display: none;
+}
+:root.light .entry-brand--light {
+  display: block;
+}
