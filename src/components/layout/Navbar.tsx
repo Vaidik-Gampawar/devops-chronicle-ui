@@ -104,17 +104,24 @@ const Navbar = () => {
         </nav>
         {menuOpen && (
           <div className="mobile-links shell" id="mobile-navigation">
-            {links.map((link) => (
+            <div className="mobile-menu-label mono">
+              EXPLORE COMMITYARD <span>01 — 06</span>
+            </div>
+            {links.map((link, index) => (
               <NavLink
                 end={link.path === "/"}
                 key={link.path}
                 to={link.path}
                 onClick={() => setMenuOpen(false)}
               >
-                {link.name}
+                <span className="mobile-nav-title">
+                  <span className="mono">0{index + 1}</span>
+                  {link.name}
+                </span>
                 <ArrowUpRight size={16} />
               </NavLink>
             ))}
+            <p className="mobile-menu-note mono">ONE COMMIT AT A TIME.</p>
           </div>
         )}
       </header>

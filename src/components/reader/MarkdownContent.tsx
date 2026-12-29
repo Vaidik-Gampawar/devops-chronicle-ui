@@ -1,4 +1,10 @@
-import { type ReactNode, isValidElement, useMemo, useState } from "react";
+import {
+  type ReactNode,
+  isValidElement,
+  useEffect,
+  useMemo,
+  useState,
+} from "react";
 import ReactMarkdown, { type Components } from "react-markdown";
 import remarkBreaks from "remark-breaks";
 import { Check, Copy, Terminal } from "lucide-react";
@@ -36,6 +42,11 @@ const aliases: Record<string, string> = {
 };
 function CodeSnippet({ children }: { children?: ReactNode }) {
   const [copied, setCopied] = useState(false);
+  useEffect(() => {
+    if (!copied) return;
+    const timer = window.setTimeout(() => setCopied(false), 2000);
+    return () => window.clearTimeout(timer);
+  }, [copied]);
   const element = isValidElement<{ children?: ReactNode; className?: string }>(
     children,
   )
