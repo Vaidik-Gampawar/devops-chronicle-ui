@@ -34,3 +34,7 @@ Check both themes, desktop/tablet/mobile widths, navigation/search, journal filt
 - Empty search and project states include useful next destinations; saved notes explain how to add a bookmark. Error retry remains available.
 - The project lab showcases the actual CommitYard stack and local website captures without adding database records or external services.
 - Entry feedback is a short 200ms opacity transition, enabled only when reduced motion is not requested.
+
+## Learning toolkit
+
+`src/styles/toolkit.css` extends the same semantic tokens for command cards, roadmap stages, reading preferences, article feedback, and advisory publishing checks. New pages stay lazy-loaded. Command snippets scroll within their cards; controls remain at least 44px. The Learn disclosure keeps the primary navigation compact and exposes both resources in the mobile menu and keyboard search. Reading mode keeps an always-available exit control and Escape shortcut.

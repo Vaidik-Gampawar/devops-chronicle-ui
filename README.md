@@ -36,6 +36,11 @@ The website pairs a searchable Markdown journal with guided learning paths and a
 - **Smaller images** — Local responsive WebP covers, native lazy loading, image fallbacks, and compression on the device before profile uploads.
 - **Page recovery** — A focused reload/home screen handles rendering errors and stale deployment chunks.
 - **Automated quality checks** — Every pull request and push to main runs lint, TypeScript, frontend/backend tests, and a production build.
+- **Command library** — [24 searchable Linux, Docker, Git, and Kubernetes commands](https://devops-chronicle.vercel.app/commands), with exact-copy buttons, explanations, official documentation, related notes, and shareable filters.
+- **Learning roadmap** — [Published notes organized into a suggested learning order](https://devops-chronicle.vercel.app/roadmap), using the article reader’s existing completion tracking on this device.
+- **Reading preferences** — Small/default/large article text and a distraction-free reading mode, saved in the browser. Escape or the exit button restores the full page.
+- **Reader feedback** — Helpful/not-yet responses saved in the existing MongoDB and summarized in the admin dashboard. One record per browser/article, with answer updates, rate limits, and one-year retention.
+- **Publishing checks** — Advisory checks for missing descriptions, Markdown image alt text, broken internal page links, and current-section heading links. Code examples are excluded; external URLs are not fetched.
 - **Guided learning paths** — Follow a thread through foundations, containers, or delivery, with links to relevant notes.
 - **Technical reading tools** — Syntax-highlighted code with copy buttons, section navigation, reading progress, related posts, local bookmarks, and completion tracking.
 - **Ordered series and project case studies** — Group real lessons into series; document architecture, deployment, failures, lessons, and outcomes.
@@ -71,6 +76,15 @@ Article cards use consistent covers, aligned metadata, and concise previews. Art
 ![CommitYard architecture diagram and website captures in the project lab](docs/screenshots/project-lab.jpg)
 
 The project lab includes a CommitYard showcase with its actual React → Express → MongoDB architecture, stack badges, source link, and local WebP website captures. Published case studies continue to appear underneath.
+
+</details>
+
+<details>
+<summary>Command library and learning roadmap</summary>
+
+![Searchable command cards with copy controls and documentation links](docs/screenshots/command-library.jpg)
+
+![Reading progress and ordered field notes in the learning roadmap](docs/screenshots/learning-roadmap.jpg)
 
 </details>
 
@@ -262,3 +276,17 @@ Run `npm run brand:prepare` after replacing the approved source artwork with the
 Minimalism + Swiss Style, with density **3/10**, motion **3/10**, and layout variance **4/10**. The visual layer uses system sans-serif type, consistent gutters, 2px corners, flat surfaces and dividing rules. Existing content, logo, links, routes, interactive globe/pipeline, publishing, search, pagination and reading tools are preserved.
 
 The current specification is [the CommitYard design system](design-system/commityard/MASTER.md). `src/styles/swiss.css` owns the visual treatment over the shared component/theme styles. System typography removes the previous Google Fonts request. The intro uses matching static CSS before the application loads.
+
+## Learning tools and feedback
+
+Find the command library and roadmap under **Learn** in the desktop navigation, the mobile menu, search dialog, or footer. Commands are examples to inspect and copy; the site never executes them. Reference sources are the [Linux manual pages](https://man7.org/linux/man-pages/), [Docker CLI reference](https://docs.docker.com/reference/cli/docker/), [Git reference](https://git-scm.com/docs), and [kubectl quick reference](https://kubernetes.io/docs/reference/kubectl/quick-reference/).
+
+The roadmap assigns each published note to one stage, preferring its title over broad topic labels, then sorts by publication creation time. It shows available notes, not a claim of a complete DevOps curriculum. Completion and reading preferences remain on the device and work without an account.
+
+Article feedback uses `POST /api/feedback/:slug` with `{ clientId, value: "yes" | "no" }`. The client ID is a random browser UUID; MongoDB stores a hashed browser/article record key, post ID, answer, timestamps, and expiration. It does not store names, email addresses, or raw IP addresses in feedback records. These responses are not verified unique people: clearing storage or using another browser creates another identity. A new answer updates that record instead of incrementing a counter.
+
+The endpoint accepts only published articles and limits submissions to 30 per IP bucket and 300 globally per hour. Rate-limit buckets use hourly IP hashes in the existing expiring `AuthLimit` collection. Feedback expires one year after the latest answer; the admin summary excludes expired records immediately and MongoDB TTL cleanup removes them asynchronously. `GET /api/feedback` requires the existing admin token and returns up to 100 recently rated articles. See **Dashboard → Article feedback**. Feedback records are included in new backups; existing backups remain compatible.
+
+The writing desk shows publishing checks above its save controls. They are editorial suggestions, not a publishing gate. It checks known public page routes and currently publishable articles, Markdown image alt text, and the reader’s generated `section-<line>` heading anchors in the current section. It does not fetch external links, validate remote image availability, or replace a final preview review.
+
+These features add no dependencies, paid integrations, external tracking scripts, or subscription requirements. Feedback uses the existing database and deployment; normal hosting/database quotas still apply.

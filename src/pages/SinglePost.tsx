@@ -2,7 +2,10 @@ import ResponsiveImage from "@/components/chronicle/ResponsiveImage";
 import { useQuery } from "@tanstack/react-query";
 import { ArrowLeft, Check, Copy, Linkedin } from "lucide-react";
 import { Link, useParams } from "react-router-dom";
-import { useState } from "react";
+import { type CSSProperties, useState } from "react";
+import { useReadingPreferences } from "@/lib/reading-preferences";
+import ReadingPreferences from "@/components/reader/ReadingPreferences";
+import ArticleFeedback from "@/components/reader/ArticleFeedback";
 import PageMeta from "@/components/reader/PageMeta";
 import {
   ReaderActions,
@@ -18,6 +21,7 @@ import ContentState from "@/components/chronicle/ContentState";
 import { fetchResource, Post, excerpt, postUrl } from "@/lib/chronicle";
 import { toast } from "sonner";
 export default function SinglePost() {
+  const { preferences, update } = useReadingPreferences();
   const { slug } = useParams();
   const {
     data: post,
@@ -43,12 +47,23 @@ export default function SinglePost() {
     }
   }
   return (
-    <>
+    <div
+      className={
+        preferences.focus ? "article-page reading-focused" : "article-page"
+      }
+    >
       <Navbar />
-      <main className="shell article-shell" id="main-content">
+      <main
+        className="shell article-shell"
+        id="main-content"
+        style={
+          { "--reader-font-size": `${preferences.size}px` } as CSSProperties
+        }
+      >
         <Link to="/blog" className="text-link article-back">
           <ArrowLeft size={15} /> Back to the journal
         </Link>
+        <ReadingPreferences value={preferences} onChange={update} />
         {isPending || isError || !post ? (
           <ContentState
             loading={isPending}
@@ -110,6 +125,7 @@ export default function SinglePost() {
             <SeriesNavigation post={post} />
             <ArticleReader key={slug} content={post.content} />
             <ProjectDetails post={post} />
+            <ArticleFeedback key={`feedback-${slug}`} slug={post.slug} />
             <div className="article-share">
               <span>Found this useful? Pass it on.</span>
               <button onClick={copy}>
@@ -137,6 +153,6 @@ export default function SinglePost() {
         )}
       </main>
       <Footer />
-    </>
+    </div>
   );
 }

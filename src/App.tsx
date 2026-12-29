@@ -15,6 +15,8 @@ const Admin = lazy(() => import("./pages/Admin"));
 const Series = lazy(() => import("./pages/Series"));
 const Projects = lazy(() => import("./pages/Projects"));
 const Saved = lazy(() => import("./pages/Saved"));
+const Commands = lazy(() => import("./pages/Commands"));
+const Roadmap = lazy(() => import("./pages/Roadmap"));
 const NotFound = lazy(() => import("./pages/NotFound"));
 const queryClient = new QueryClient();
 function RouteEffects() {
@@ -30,6 +32,8 @@ function RouteEffects() {
     "/projects": "Projects & Case Studies",
     "/series": "Learning Series",
     "/saved": "Your Reading List",
+    "/commands": "DevOps Command Library",
+    "/roadmap": "DevOps Learning Roadmap",
     "/admin": "Admin",
     "/documentation": "Behind the Project",
   };
@@ -74,6 +78,8 @@ const App = () => (
             <Route path="/projects" element={<Projects />} />
             <Route path="/projects/:slug" element={<SinglePost />} />
             <Route path="/saved" element={<Saved />} />
+            <Route path="/commands" element={<Commands />} />
+            <Route path="/roadmap" element={<Roadmap />} />
             <Route path="/admin" element={<Admin />} />
             <Route path="*" element={<NotFound />} />
           </Routes>

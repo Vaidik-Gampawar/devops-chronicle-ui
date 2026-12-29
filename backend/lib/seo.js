@@ -106,6 +106,8 @@ function sitemap(posts) {
     "/projects",
     "/series",
     "/documentation",
+    "/commands",
+    "/roadmap",
   ];
   const series = [
     ...new Set(posts.map((post) => post.series?.slug).filter(Boolean)),

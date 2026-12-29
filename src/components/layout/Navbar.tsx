@@ -23,10 +23,12 @@ const Navbar = () => {
   const [searchOpen, setSearchOpen] = useState(false);
   const [query, setQuery] = useState("");
   const menuButton = useRef<HTMLButtonElement>(null);
+  const learnMenu = useRef<HTMLDetailsElement>(null);
   const location = useLocation();
   const navigate = useNavigate();
   useEffect(() => {
     setMenuOpen(false);
+    if (learnMenu.current) learnMenu.current.open = false;
   }, [location.pathname]);
   useEffect(() => {
     const handler = (event: KeyboardEvent) => {
@@ -37,6 +39,10 @@ const Navbar = () => {
       if (event.key === "Escape" && menuOpen) {
         setMenuOpen(false);
         menuButton.current?.focus();
+      }
+      if (event.key === "Escape" && learnMenu.current?.open) {
+        learnMenu.current.open = false;
+        learnMenu.current.querySelector("summary")?.focus();
       }
     };
     window.addEventListener("keydown", handler);
@@ -65,6 +71,25 @@ const Navbar = () => {
                 <span className="nav-number">0{index + 1}</span> {link.name}
               </NavLink>
             ))}
+            <details className="nav-learn" ref={learnMenu}>
+              <summary
+                className={
+                  ["/commands", "/roadmap"].includes(location.pathname)
+                    ? "nav-link active"
+                    : "nav-link"
+                }
+              >
+                LEARN <span aria-hidden="true">⌄</span>
+              </summary>
+              <div>
+                <Link to="/commands">
+                  Command library <ArrowUpRight size={14} />
+                </Link>
+                <Link to="/roadmap">
+                  Learning roadmap <ArrowUpRight size={14} />
+                </Link>
+              </div>
+            </details>
           </div>
           <div className="nav-tools">
             <button
@@ -121,6 +146,23 @@ const Navbar = () => {
                 <ArrowUpRight size={16} />
               </NavLink>
             ))}
+            <div className="mobile-menu-label mono">LEARN & PRACTICE</div>
+            {[
+              { name: "COMMAND LIBRARY", path: "/commands" },
+              { name: "LEARNING ROADMAP", path: "/roadmap" },
+            ].map((link, index) => (
+              <NavLink
+                key={link.path}
+                to={link.path}
+                onClick={() => setMenuOpen(false)}
+              >
+                <span className="mobile-nav-title">
+                  <span className="mono">0{index + 7}</span>
+                  {link.name}
+                </span>
+                <ArrowUpRight size={16} />
+              </NavLink>
+            ))}
             <p className="mobile-menu-note mono">ONE COMMIT AT A TIME.</p>
           </div>
         )}
@@ -159,6 +201,12 @@ const Navbar = () => {
             </div>
           </form>
           <div className="search-topics">
+            <Link to="/commands" onClick={() => setSearchOpen(false)}>
+              Command library <ArrowUpRight size={12} />
+            </Link>
+            <Link to="/roadmap" onClick={() => setSearchOpen(false)}>
+              Learning roadmap <ArrowUpRight size={12} />
+            </Link>
             {["Linux", "Docker", "Kubernetes", "CI/CD"].map((topic) => (
               <Link
                 key={topic}

@@ -110,6 +110,9 @@ export default function LearningPaths() {
           <Link to="/blog" className="text-link">
             OR BROWSE EVERYTHING <ArrowUpRight size={15} />
           </Link>
+          <Link to="/roadmap" className="text-link">
+            YOUR LEARNING ROADMAP <ArrowUpRight size={15} />
+          </Link>
         </header>
         <Tabs defaultValue="foundations" className="path-tabs">
           <TabsList

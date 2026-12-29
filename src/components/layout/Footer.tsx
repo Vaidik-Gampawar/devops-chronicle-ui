@@ -35,6 +35,12 @@ export default function Footer() {
                 <Link to="/categories">The toolbox</Link>
               </li>
               <li>
+                <Link to="/commands">Command library</Link>
+              </li>
+              <li>
+                <Link to="/roadmap">Learning roadmap</Link>
+              </li>
+              <li>
                 <Link to="/series">Learning series</Link>
               </li>
               <li>

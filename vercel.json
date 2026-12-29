@@ -31,7 +31,7 @@
       "destination": "/api/index.js"
     },
     {
-      "source": "/:page(blog|categories|about|projects|series|saved|documentation)",
+      "source": "/:page(blog|categories|about|projects|series|saved|documentation|commands|roadmap)",
       "destination": "/api/index.js"
     },
     {
