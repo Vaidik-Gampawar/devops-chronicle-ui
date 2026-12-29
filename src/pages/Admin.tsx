@@ -29,6 +29,9 @@ const TagsAdminForm = lazy(() => import("@/components/admin/TagsAdminForm"));
 const OperationsAdmin = lazy(
   () => import("@/components/admin/OperationsAdmin"),
 );
+const FeedbackSummary = lazy(
+  () => import("@/components/admin/FeedbackSummary"),
+);
 import { adminRequest } from "@/lib/admin-api";
 const items = [
   { label: "Dashboard", icon: LayoutDashboard },
@@ -147,6 +150,7 @@ export default function Admin() {
                 </div>
               )}
               <PostsAdminForm token={token} hideForm />
+              <FeedbackSummary token={token} />
             </>
           )}
           {active === "Posts" && <PostsAdminForm token={token} />}{" "}

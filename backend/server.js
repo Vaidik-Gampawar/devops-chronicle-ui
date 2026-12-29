@@ -34,6 +34,7 @@ app.use(
     "/api/tags",
     "/api/settings",
     "/api/operations",
+    "/api/feedback",
   ],
   requireDatabase,
 );
@@ -43,6 +44,7 @@ app.use("/api/auth", require("./routes/authRoutes"));
 app.use("/api/upload", require("./routes/uploadRoutes"));
 app.use("/api/settings", require("./routes/settingsRoutes"));
 app.use("/api/posts", require("./routes/postRoutes"));
+app.use("/api/feedback", require("./routes/feedbackRoutes"));
 app.use("/api/categories", require("./routes/categoryRoutes"));
 app.use("/api/tags", require("./routes/tagRoutes"));
 

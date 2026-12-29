@@ -19,6 +19,7 @@ import MarkdownContent from "@/components/reader/MarkdownContent";
 import { adminRequest } from "@/lib/admin-api";
 import { type Category, type Post, postUrl } from "@/lib/chronicle";
 import { DeleteConfirmDialog } from "./DeleteConfirmDialog";
+import ContentChecks from "./ContentChecks";
 interface Draft {
   _id: string;
   version: number;
@@ -698,6 +699,7 @@ export default function PostsAdminForm({
                 ))}
               </details>
             )}
+            <ContentChecks draft={draft} posts={posts} />
             <div className="editor-publish">
               <div>
                 <label>

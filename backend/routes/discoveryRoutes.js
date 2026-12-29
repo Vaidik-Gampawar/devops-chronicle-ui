@@ -5,6 +5,16 @@ const { publishedFilter } = require("../lib/publication");
 const { renderPage, postMeta, rss, sitemap } = require("../lib/seo");
 const { renderSocialCard } = require("../lib/social-card");
 const pageMeta = {
+  "/commands": {
+    title: "DevOps Command Library — CommitYard",
+    description:
+      "Search Linux, Git, Docker, and Kubernetes commands with explanations and official documentation.",
+  },
+  "/roadmap": {
+    title: "DevOps Learning Roadmap — CommitYard",
+    description:
+      "Follow the published field notes from Linux and Git to containers, CI/CD, and cloud infrastructure.",
+  },
   "/": {
     title: "CommitYard — DevOps Projects & Learning Journal",
     description:

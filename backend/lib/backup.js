@@ -13,6 +13,7 @@ const COLLECTIONS = [
   "aboutprofiles",
   "settings",
   "postrevisions",
+  "articlefeedbacks",
 ];
 async function collectBackup(db) {
   const collections = [];
