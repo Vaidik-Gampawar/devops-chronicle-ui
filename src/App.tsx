@@ -51,7 +51,6 @@ const App = () => (
     disableTransitionOnChange
   >
     <QueryClientProvider client={queryClient}>
-      <EntryScreen />
       <Toaster />
       <BrowserRouter>
         <RouteEffects />
@@ -62,6 +61,7 @@ const App = () => (
             </div>
           }
         >
+          <EntryScreen />
           <Routes>
             <Route path="/" element={<Index />} />
             <Route path="/blog" element={<BlogListing />} />
