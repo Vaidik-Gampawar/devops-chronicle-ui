@@ -13,7 +13,7 @@ Real experiments, practical notes, and lessons from the command line to the clou
 
 </div>
 
-![CommitYard dark terminal theme with emerald accents, bold typography, and an interactive globe](docs/screenshots/terminal-home-desktop.jpg)
+![CommitYard Swiss-style dark theme with emerald accents, clear typography, and an interactive globe](docs/screenshots/terminal-home-desktop.jpg)
 
 Previously **DevOps Chronicle**, now **CommitYard**. The existing website address and repository URL continue to work.
 
@@ -21,12 +21,12 @@ Previously **DevOps Chronicle**, now **CommitYard**. The existing website addres
 
 CommitYard documents my journey through Linux, containers, cloud infrastructure, and automation. It brings together the things I build, the problems I work through, and the notes I wish I had when I started.
 
-The website pairs a searchable Markdown journal with guided learning paths and a reading experience designed for technical content. Its visual identity combines charcoal surfaces, emerald accents, bold typography, subtle grids, and restrained hover effects. An optional light theme keeps the same layout, and your choice is remembered on this device.
+The website pairs a searchable Markdown journal with guided learning paths and a reading experience designed for technical content. Its visual identity follows minimalist Swiss styling: charcoal surfaces, emerald accents, clear sans-serif typography, aligned grids, generous spacing, and restrained hover feedback. An optional light theme keeps the same layout, and your choice is remembered on this device.
 
 ## Features
 
 - **Branded entry screen** — A brief terminal intro appears before the site on full page visits, with an animated loading line, Skip intro control, theme support, and reduced-motion support.
-- **Two coordinated themes** — Dark terminal styling by default, optional light mode, theme-aware globe, and consistent public/admin surfaces.
+- **Two coordinated themes** — A minimalist dark theme by default, optional light mode, theme-aware globe, and consistent public/admin surfaces.
 - **A focused homepage** — Recent writing, a featured build, guided paths, and milestones from the real author profile.
 
 - **Searchable journal** — Server-side keyword/topic filtering, debounced search, and nine summaries per page, with filters and pagination reflected in the URL.
@@ -47,7 +47,7 @@ The website pairs a searchable Markdown journal with guided learning paths and a
 
 Captured locally with the existing journal database. Select an image to view it at full size.
 
-|                                            Dark terminal theme                                             |                                            Optional light theme                                             |
+|                                           Swiss-style dark theme                                           |                                            Optional light theme                                             |
 | :--------------------------------------------------------------------------------------------------------: | :---------------------------------------------------------------------------------------------------------: |
 | ![Dark homepage with emerald accents and an interactive globe](docs/screenshots/terminal-home-desktop.jpg) | ![Light homepage with the same structure and a theme-aware globe](docs/screenshots/terminal-home-light.jpg) |
 
@@ -242,3 +242,9 @@ The approved CommitYard logo is used in the public navigation, footer, admin log
 [Original artwork](public/branding/commityard-original.png) · [Web logo](public/branding/commityard-logo.svg) · [Icon](public/branding/commityard-icon.svg)
 
 Run `npm run brand:prepare` after replacing the approved source artwork with the same canvas/proportions, then `npm run build` to regenerate sharing cards. The local export script resizes the original and renders logo/icon viewports; it does not redraw the design. Update viewport coordinates if the source composition changes. All generated assets are committed and served locally. Web SVG files embed the approved raster artwork.
+
+## Design direction
+
+Minimalism + Swiss Style, with density **3/10**, motion **3/10**, and layout variance **4/10**. The visual layer uses system sans-serif type, consistent gutters, 2px corners, flat surfaces and dividing rules. Existing content, logo, links, routes, interactive globe/pipeline, publishing, search, pagination and reading tools are preserved.
+
+The current specification is [the CommitYard design system](design-system/commityard/MASTER.md). `src/styles/swiss.css` owns the visual treatment over the shared component/theme styles. System typography removes the previous Google Fonts request. The intro uses matching static CSS before the application loads.
