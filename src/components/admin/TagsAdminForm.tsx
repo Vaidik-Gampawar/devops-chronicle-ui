@@ -4,7 +4,7 @@ import { toast } from "sonner";
 import { DeleteConfirmDialog } from "./DeleteConfirmDialog";
 
 export default function TagsAdminForm({ token }: { token: string }) {
-  const [tags, setTags] = useState<any[]>([]);
+  const [tags, setTags] = useState<{ _id: string; name: string }[]>([]);
   const [tagName, setTagName] = useState("");
   const [loading, setLoading] = useState(true);
   const [submitting, setSubmitting] = useState(false);
@@ -43,9 +43,9 @@ export default function TagsAdminForm({ token }: { token: string }) {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
-          "Authorization": `Bearer ${token}`
+          Authorization: `Bearer ${token}`,
         },
-        body: JSON.stringify({ name: tagName.trim() })
+        body: JSON.stringify({ name: tagName.trim() }),
       });
 
       if (res.ok) {
@@ -70,12 +70,12 @@ export default function TagsAdminForm({ token }: { token: string }) {
 
   const confirmDelete = async () => {
     if (!deleteId) return;
-    
+
     try {
       const apiUrl = import.meta.env.VITE_API_URL || "";
       const res = await fetch(`${apiUrl}/api/tags/${deleteId}`, {
         method: "DELETE",
-        headers: { "Authorization": `Bearer ${token}` }
+        headers: { Authorization: `Bearer ${token}` },
       });
 
       if (res.ok) {
@@ -100,7 +100,7 @@ export default function TagsAdminForm({ token }: { token: string }) {
           <TagIcon className="h-5 w-5 text-primary" />
           Create Predefined Tag
         </h2>
-        
+
         <form onSubmit={handleSubmit} className="flex gap-3">
           <div className="flex-1">
             <input
@@ -116,7 +116,9 @@ export default function TagsAdminForm({ token }: { token: string }) {
             disabled={submitting}
             className="px-5 py-2.5 rounded-lg bg-primary text-primary-foreground text-sm font-medium hover:bg-primary/90 transition-colors disabled:opacity-50 flex items-center gap-2"
           >
-            {submitting ? "Adding..." : (
+            {submitting ? (
+              "Adding..."
+            ) : (
               <>
                 <Plus className="h-4 w-4" />
                 Add Tag
@@ -136,28 +138,32 @@ export default function TagsAdminForm({ token }: { token: string }) {
             <Hash className="h-5 w-5 text-primary" />
             Manage Predefined Tags
           </h2>
-          <button 
-             onClick={fetchTags}
-             className="text-sm text-primary hover:underline"
+          <button
+            onClick={fetchTags}
+            className="text-sm text-primary hover:underline"
           >
             Refresh
           </button>
         </div>
-        
+
         <div className="p-5">
           {loading ? (
-            <div className="text-center py-8 text-muted-foreground">Loading tags...</div>
+            <div className="text-center py-8 text-muted-foreground">
+              Loading tags...
+            </div>
           ) : tags.length === 0 ? (
-            <div className="text-center py-8 text-muted-foreground">No predefined tags found. Add one above!</div>
+            <div className="text-center py-8 text-muted-foreground">
+              No predefined tags found. Add one above!
+            </div>
           ) : (
             <div className="flex flex-wrap gap-2">
               {tags.map((tag) => (
-                <div 
-                  key={tag._id} 
+                <div
+                  key={tag._id}
                   className="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-muted border border-border group"
                 >
                   <span className="text-sm font-medium">{tag.name}</span>
-                  <button 
+                  <button
                     onClick={() => handleDelete(tag._id)}
                     className="text-muted-foreground hover:text-destructive transition-colors opacity-0 group-hover:opacity-100 focus:opacity-100"
                     title="Delete tag"
@@ -171,7 +177,7 @@ export default function TagsAdminForm({ token }: { token: string }) {
         </div>
       </div>
 
-      <DeleteConfirmDialog 
+      <DeleteConfirmDialog
         open={isDeleteDialogOpen}
         onOpenChange={setIsDeleteDialogOpen}
         onConfirm={confirmDelete}

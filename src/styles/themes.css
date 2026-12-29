@@ -670,9 +670,6 @@ p {
   box-shadow: none;
   border-color: var(--green);
 }
-.node-complete {
-  color: var(--accent-ink);
-}
 .pipeline-console {
   background: var(--terminal-bg);
   color: var(--terminal-text);
