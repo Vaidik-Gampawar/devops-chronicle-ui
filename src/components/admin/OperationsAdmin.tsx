@@ -38,7 +38,7 @@ export default function OperationsAdmin({ token }: { token: string }) {
         typeof Notification !== "undefined" &&
         Notification.permission === "granted"
       )
-        new Notification("DevOps Chronicle needs attention", {
+        new Notification("CommitYard needs attention", {
           body: "The database readiness check failed. Open Operations to review the connection.",
         });
       previousFailure.current = true;
@@ -87,7 +87,7 @@ export default function OperationsAdmin({ token }: { token: string }) {
       const url = URL.createObjectURL(blob);
       const anchor = document.createElement("a");
       anchor.href = url;
-      anchor.download = `chronicle-${new Date().toISOString().slice(0, 10)}.dcb`;
+      anchor.download = `commityard-${new Date().toISOString().slice(0, 10)}.dcb`;
       anchor.click();
       setTimeout(() => URL.revokeObjectURL(url), 2000);
       setPassphrase("");

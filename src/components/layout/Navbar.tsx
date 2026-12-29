@@ -48,13 +48,13 @@ const Navbar = () => {
       </a>
       <header className="site-header">
         <nav className="shell nav-inner" aria-label="Main navigation">
-          <Link to="/" className="brand" aria-label="DevOps Chronicle home">
+          <Link to="/" className="brand" aria-label="CommitYard home">
             <span className="brand-icon">
-              D<span>.</span>
+              C<span>.</span>
             </span>
             <span className="brand-wordmark">
-              <strong>DEVOPS.CHRONICLE</strong>
-              <small>A JOURNEY, DOCUMENTED.</small>
+              <strong>COMMITYARD</strong>
+              <small>WHERE IDEAS BECOME BUILDS.</small>
             </span>
           </Link>
           <div className="desktop-links">

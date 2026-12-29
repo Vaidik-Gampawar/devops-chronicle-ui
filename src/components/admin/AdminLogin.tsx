@@ -37,10 +37,10 @@ export default function AdminLogin({
     <main className="admin-login" id="main-content">
       <ThemeToggle />
       <section className="login-card">
-        <Link to="/" className="brand" aria-label="DevOps Chronicle home">
-          <span className="brand-icon">D.</span>
+        <Link to="/" className="brand" aria-label="CommitYard home">
+          <span className="brand-icon">C.</span>
           <span className="brand-wordmark">
-            <strong>DEVOPS.CHRONICLE</strong>
+            <strong>COMMITYARD</strong>
             <small>THE WRITING WORKSHOP</small>
           </span>
         </Link>

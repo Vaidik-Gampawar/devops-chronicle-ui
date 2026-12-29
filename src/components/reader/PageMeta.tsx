@@ -14,18 +14,19 @@ export default function PageMeta({
   noIndex?: boolean;
 }) {
   useEffect(() => {
-    document.title = title.includes("DevOps Chronicle")
+    document.title = title.includes("CommitYard")
       ? title
-      : `${title} — DevOps Chronicle`;
+      : `${title} — CommitYard`;
     const tags: Record<string, string> = {
       description,
       "og:title": document.title,
+      "og:site_name": "CommitYard",
       "og:description": description,
       "og:url": SITE + pathname,
-      "og:image": image || `${SITE}/social-card.png`,
+      "og:image": image || `${SITE}/social-card.png?brand=commityard`,
       "twitter:title": document.title,
       "twitter:description": description,
-      "twitter:image": image || `${SITE}/social-card.png`,
+      "twitter:image": image || `${SITE}/social-card.png?brand=commityard`,
       robots: noIndex ? "noindex,follow" : "index,follow",
     };
     for (const [name, content] of Object.entries(tags)) {

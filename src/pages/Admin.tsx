@@ -63,9 +63,9 @@ export default function Admin() {
     <div className="admin-app">
       <aside className="admin-sidebar">
         <Link to="/" className="brand">
-          <span className="brand-icon">D.</span>
+          <span className="brand-icon">C.</span>
           <span className="brand-wordmark">
-            <strong>CHRONICLE / ADMIN</strong>
+            <strong>COMMITYARD / ADMIN</strong>
             <small>THE WORKSHOP</small>
           </span>
         </Link>

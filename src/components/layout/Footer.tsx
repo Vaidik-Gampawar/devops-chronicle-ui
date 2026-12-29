@@ -82,9 +82,9 @@ export default function Footer() {
             </ul>
           </div>
           <div>
-            <h2>04 / [ THE CHRONICLE ]</h2>
+            <h2>04 / [ COMMITYARD ]</h2>
             <div className="footer-status">
-              BUILD. BREAK. LEARN.
+              WHERE IDEAS BECOME BUILDS.
               <p>
                 A personal DevOps journal.
                 <br />
@@ -95,8 +95,7 @@ export default function Footer() {
         </div>
         <div className="footer-bottom">
           <span>
-            © {new Date().getFullYear()} DevOps Chronicle — one commit at a
-            time.
+            © {new Date().getFullYear()} CommitYard — one commit at a time.
           </span>
           <button
             onClick={() =>

@@ -26,10 +26,10 @@ function postPath(post) {
 }
 function postMeta(post) {
   return {
-    title: `${post.title} — DevOps Chronicle`,
+    title: `${post.title} — CommitYard`,
     description: post.description || excerpt(post.content).slice(0, 160),
     pathname: postPath(post),
-    image: `${SITE_URL}/api/og/${encodeURIComponent(post.slug)}`,
+    image: `${SITE_URL}/api/og/${encodeURIComponent(post.slug)}?brand=commityard`,
     post,
   };
 }
@@ -37,13 +37,12 @@ function renderPage(meta, template) {
   let html =
     template ||
     fs.readFileSync(path.join(__dirname, "../../dist/index.html"), "utf8");
-  const title =
-    meta.title || "DevOps Chronicle — Learning in Public. Building for Real.";
+  const title = meta.title || "CommitYard — DevOps Projects & Learning Journal";
   const description =
     meta.description ||
-    "A personal DevOps journal by Vaidik Gampawar. Practical Linux, containers, cloud infrastructure, and automation notes.";
+    "Where ideas become builds. DevOps projects and practical Linux, containers, cloud infrastructure, and automation notes by Vaidik Gampawar.";
   const canonical = `${SITE_URL}${meta.pathname || "/"}`;
-  const image = meta.image || `${SITE_URL}/social-card.png`;
+  const image = meta.image || `${SITE_URL}/social-card.png?brand=commityard`;
   html = html
     .replace(/<title>[\s\S]*?<\/title>/i, "")
     .replace(
@@ -52,7 +51,7 @@ function renderPage(meta, template) {
     )
     .replace(/<link\s[^>]*rel=["']canonical["'][^>]*>/gi, "")
     .replace(/<link\s[^>]*type=["']application\/rss\+xml["'][^>]*>/gi, "");
-  const tags = `<title>${escapeHtml(title)}</title><meta name="description" content="${escapeHtml(description)}"><meta name="author" content="Vaidik Gampawar"><link rel="canonical" href="${escapeHtml(canonical)}"><meta property="og:type" content="${meta.post ? "article" : "website"}"><meta property="og:title" content="${escapeHtml(title)}"><meta property="og:description" content="${escapeHtml(description)}"><meta property="og:url" content="${escapeHtml(canonical)}"><meta property="og:image" content="${escapeHtml(image)}"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="${escapeHtml(title)}"><meta name="twitter:description" content="${escapeHtml(description)}"><meta name="twitter:image" content="${escapeHtml(image)}"><link rel="alternate" type="application/rss+xml" title="DevOps Chronicle" href="${SITE_URL}/rss.xml">`;
+  const tags = `<title>${escapeHtml(title)}</title><meta name="description" content="${escapeHtml(description)}"><meta name="author" content="Vaidik Gampawar"><link rel="canonical" href="${escapeHtml(canonical)}"><meta property="og:site_name" content="CommitYard"><meta property="og:type" content="${meta.post ? "article" : "website"}"><meta property="og:title" content="${escapeHtml(title)}"><meta property="og:description" content="${escapeHtml(description)}"><meta property="og:url" content="${escapeHtml(canonical)}"><meta property="og:image" content="${escapeHtml(image)}"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="${escapeHtml(title)}"><meta name="twitter:description" content="${escapeHtml(description)}"><meta name="twitter:image" content="${escapeHtml(image)}"><link rel="alternate" type="application/rss+xml" title="CommitYard" href="${SITE_URL}/rss.xml">`;
   html = html.replace("</head>", `${tags}</head>`);
   if (meta.post) {
     const post = meta.post;
@@ -68,6 +67,7 @@ function renderPage(meta, template) {
         name: "Vaidik Gampawar",
         url: `${SITE_URL}/about`,
       },
+      publisher: { "@type": "Organization", name: "CommitYard", url: SITE_URL },
       mainEntityOfPage: canonical,
       image: [image],
     }).replace(/</g, "\\u003c");
@@ -84,7 +84,7 @@ function renderPage(meta, template) {
   return html;
 }
 function rss(posts) {
-  return `<?xml version="1.0" encoding="UTF-8"?><rss version="2.0"><channel><title>DevOps Chronicle</title><link>${SITE_URL}</link><description>A personal DevOps field journal by Vaidik Gampawar.</description><language>en</language>${posts.map((post) => `<item><title>${escapeHtml(post.title)}</title><link>${SITE_URL}${postPath(post)}</link><guid isPermaLink="true">${SITE_URL}${postPath(post)}</guid><description>${escapeHtml(post.description || excerpt(post.content).slice(0, 500))}</description><pubDate>${new Date(post.publishAt || post.createdAt).toUTCString()}</pubDate>${(post.categories || []).map((c) => `<category>${escapeHtml(c)}</category>`).join("")}</item>`).join("")}</channel></rss>`;
+  return `<?xml version="1.0" encoding="UTF-8"?><rss version="2.0"><channel><title>CommitYard</title><link>${SITE_URL}</link><description>Where ideas become builds. A DevOps field journal by Vaidik Gampawar.</description><language>en</language>${posts.map((post) => `<item><title>${escapeHtml(post.title)}</title><link>${SITE_URL}${postPath(post)}</link><guid isPermaLink="true">${SITE_URL}${postPath(post)}</guid><description>${escapeHtml(post.description || excerpt(post.content).slice(0, 500))}</description><pubDate>${new Date(post.publishAt || post.createdAt).toUTCString()}</pubDate>${(post.categories || []).map((c) => `<category>${escapeHtml(c)}</category>`).join("")}</item>`).join("")}</channel></rss>`;
 }
 function sitemap(posts) {
   const pages = [

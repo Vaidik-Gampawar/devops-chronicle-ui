@@ -17,11 +17,7 @@ export default function Series() {
     <>
       <Navbar />
       <PageMeta
-        title={
-          slug
-            ? `${title} — DevOps Chronicle`
-            : "Learning Series — DevOps Chronicle"
-        }
+        title={slug ? `${title} — CommitYard` : "Learning Series — CommitYard"}
         description="Follow ordered DevOps lessons and track your progress privately on this device."
         pathname={slug ? `/series/${slug}` : "/series"}
       />

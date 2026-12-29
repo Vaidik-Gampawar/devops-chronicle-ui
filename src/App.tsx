@@ -23,7 +23,7 @@ function RouteEffects() {
     window.scrollTo({ top: 0, behavior: "instant" });
   }, [pathname]);
   const names: Record<string, string> = {
-    "/": "DevOps Chronicle — Learning in Public. Building for Real.",
+    "/": "CommitYard — DevOps Projects & Learning Journal",
     "/blog": "The Journal",
     "/categories": "Explore DevOps Topics",
     "/about": "About Vaidik",
@@ -35,7 +35,7 @@ function RouteEffects() {
   };
   return (
     <PageMeta
-      title={names[pathname] || "DevOps Chronicle"}
+      title={names[pathname] || "CommitYard"}
       description="Practical DevOps field notes, projects, and learning series by Vaidik Gampawar."
       pathname={pathname}
       noIndex={pathname === "/admin" || pathname === "/saved"}

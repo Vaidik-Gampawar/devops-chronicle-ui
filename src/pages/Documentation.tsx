@@ -16,7 +16,7 @@ export default function Documentation() {
             A journal built to grow<span className="lime">.</span>
           </h1>
           <p>
-            DevOps Chronicle is a living notebook for the things I learn while
+            CommitYard is a living notebook for the things I learn while
             building, debugging, and exploring modern infrastructure.
           </p>
         </header>

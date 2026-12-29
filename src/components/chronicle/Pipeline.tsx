@@ -18,7 +18,7 @@ const steps = [
   },
   {
     name: "Build",
-    command: "docker build -t chronicle .",
+    command: "docker build -t commityard .",
     detail: "Packaging ideas into something that runs.",
     icon: Box,
   },
@@ -66,7 +66,7 @@ export default function Pipeline() {
           <i />
           <i />
         </span>
-        <span>~/devops-chronicle</span>
+        <span>~/commityard</span>
         <span className="window-branch">
           <GitBranch size={12} /> main
         </span>

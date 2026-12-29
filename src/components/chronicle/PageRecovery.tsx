@@ -11,7 +11,7 @@ export default function Recovery({ reload }: { reload: () => void }) {
     <main className="recovery-page">
       <section className="recovery-panel">
         <span className="brand-icon" aria-hidden="true">
-          D.
+          C.
         </span>
         <div className="eyebrow">
           <Terminal size={14} /> A SMALL DETOUR
