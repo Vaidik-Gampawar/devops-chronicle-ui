@@ -103,7 +103,11 @@ export default function TagsAdminForm({ token }: { token: string }) {
 
         <form onSubmit={handleSubmit} className="flex gap-3">
           <div className="flex-1">
+            <label htmlFor="new-tag-name" className="sr-only">
+              Tag name
+            </label>
             <input
+              id="new-tag-name"
               type="text"
               value={tagName}
               onChange={(e) => setTagName(e.target.value)}
@@ -166,7 +170,7 @@ export default function TagsAdminForm({ token }: { token: string }) {
                   <button
                     onClick={() => handleDelete(tag._id)}
                     className="text-muted-foreground hover:text-destructive transition-colors opacity-0 group-hover:opacity-100 focus:opacity-100"
-                    title="Delete tag"
+                    aria-label={`Delete tag ${tag.name}`}
                   >
                     <Trash2 className="h-3.5 w-3.5" />
                   </button>

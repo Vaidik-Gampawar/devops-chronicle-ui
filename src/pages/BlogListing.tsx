@@ -1,30 +1,37 @@
+import { useEffect, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { ArrowLeft, ArrowRight, Search, X } from "lucide-react";
 import Navbar from "@/components/layout/Navbar";
 import Footer from "@/components/layout/Footer";
 import PostCard from "@/components/blog/PostCard";
 import ContentState from "@/components/chronicle/ContentState";
-import { postCard, topics, useCategories, usePosts } from "@/lib/chronicle";
+import { postCard, topics, useCategories, usePostPage } from "@/lib/chronicle";
 const PAGE_SIZE = 9;
 export default function BlogListing() {
   const [params, setParams] = useSearchParams();
   const category = params.get("category") || "";
   const query = params.get("q") || "";
-  const posts = usePosts();
+  const [search, setSearch] = useState(query);
+  useEffect(() => {
+    const timer = window.setTimeout(() => setSearch(query), 250);
+    return () => window.clearTimeout(timer);
+  }, [query]);
+  const searching = search !== query;
+  const requestedPage = Math.max(
+    1,
+    Math.floor(Number(params.get("page"))) || 1,
+  );
+  const posts = usePostPage({
+    page: requestedPage,
+    limit: PAGE_SIZE,
+    category,
+    search,
+  });
   const categories = useCategories();
-  const filtered = (posts.data || []).filter(
-    (post) =>
-      (!category || post.categories?.includes(category)) &&
-      (!query ||
-        `${post.title} ${post.content} ${post.tags?.join(" ")} ${post.categories?.join(" ")}`
-          .toLowerCase()
-          .includes(query.toLowerCase())),
-  );
-  const pageCount = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
-  const page = Math.min(
-    Math.max(1, Math.floor(Number(params.get("page"))) || 1),
-    pageCount,
-  );
+  const entries = posts.data?.posts || [];
+  const total = posts.data?.total || 0;
+  const pageCount = posts.data?.totalPages || 1;
+  const page = posts.data?.page || requestedPage;
   function update(key: string, value: string) {
     const next = new URLSearchParams(params);
     if (value) next.set(key, value);
@@ -51,7 +58,10 @@ export default function BlogListing() {
             Grab a topic and follow the thread.
           </p>
         </header>
-        <section className="listing-content">
+        <section
+          className="listing-content"
+          aria-busy={posts.isFetching || searching}
+        >
           <div className="listing-toolbar">
             <div className="search-field listing-search">
               <Search size={17} />
@@ -66,10 +76,10 @@ export default function BlogListing() {
                 onChange={(event) => update("q", event.target.value)}
               />
             </div>
-            <span className="mono">
-              {posts.isPending
+            <span className="mono" role="status" aria-live="polite">
+              {posts.isPending || searching
                 ? "LOADING ENTRIES…"
-                : `${String(filtered.length).padStart(2, "0")} ${filtered.length === 1 ? "ENTRY" : "ENTRIES"}${category ? ` / ${category}` : " / THE FULL COLLECTION"}`}
+                : `${String(total).padStart(2, "0")} ${total === 1 ? "ENTRY" : "ENTRIES"}${category ? ` / ${category}` : " / THE FULL COLLECTION"}`}
             </span>
           </div>
           <div className="journal-filter">
@@ -94,9 +104,9 @@ export default function BlogListing() {
               </Link>
             )}
           </div>
-          {posts.isPending || posts.isError || !filtered.length ? (
+          {posts.isPending || searching || posts.isError || !entries.length ? (
             <ContentState
-              loading={posts.isPending}
+              loading={posts.isPending || searching}
               error={posts.isError}
               retry={() => posts.refetch()}
               empty={
@@ -105,14 +115,12 @@ export default function BlogListing() {
             />
           ) : (
             <div className="post-grid">
-              {filtered
-                .slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE)
-                .map((post) => (
-                  <PostCard key={post.slug} {...postCard(post)} />
-                ))}
+              {entries.map((post) => (
+                <PostCard key={post.slug} {...postCard(post)} />
+              ))}
             </div>
           )}
-          {pageCount > 1 && (
+          {!searching && pageCount > 1 && (
             <nav className="pagination" aria-label="Journal pages">
               <button
                 disabled={page <= 1}

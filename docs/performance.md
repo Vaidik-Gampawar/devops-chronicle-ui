@@ -36,4 +36,12 @@ npx tsc --noEmit -p tsconfig.app.json
 npm run build
 ```
 
-The suite contains 23 frontend tests and 20 backend tests. The unused placeholder test was replaced with a functional check of globe pause/resume behavior. Browser checks cover the loader, themes, homepage appearance, journal filtering, search dialog, article navigation, and mobile overflow.
+The suite contains 30 frontend tests and 22 backend tests. The unused placeholder test was replaced with a functional check of globe pause/resume behavior. Browser checks cover the loader, themes, homepage appearance, journal filtering, search dialog, article navigation, and mobile overflow.
+
+## Responsive covers and paged API
+
+The next pass generated 16 existing public images as static WebP variants. Their originals total approximately 17.8 MB; the smallest variants total 528 KB and the largest variants total 1.89 MB. This is a library comparison, not a claim that every page downloads the entire library. The browser selects an appropriate source using `srcset` and `sizes`; offscreen covers are lazy-loaded. Content-addressed media gets a one-year immutable cache header. No Cloudinary transformations are requested.
+
+Journal navigation now requests nine summaries at a time; the homepage requests four recent summaries and one project. The detail route still fetches the full article. Search waits 250 ms after typing, and obsolete query fetches are canceled through their abort signal. The legacy unpaged API remains compatible.
+
+The added recovery UI and image manifest increase the entry chunk to about 241.5 KB (76.9 KB gzip). This intentionally adds failure recovery while keeping the previous route splitting. Automated PR checks validate lint, both TypeScript projects, all tests, and the production build. Compatible dependency patches were applied; `npm audit` still reports advisories requiring separate major-version migrations, so these checks do not imply an advisory-free dependency tree.

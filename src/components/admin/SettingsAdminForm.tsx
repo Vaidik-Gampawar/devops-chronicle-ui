@@ -171,11 +171,16 @@ export default function SettingsAdminForm({ token }: { token: string }) {
                 Change Admin Password
               </h3>
               <div>
-                <label className="text-sm font-medium mb-1.5 block">
+                <label
+                  htmlFor="settings-field-1"
+                  className="text-sm font-medium mb-1.5 block"
+                >
                   Current Password
                 </label>
                 <input
+                  id="settings-field-1"
                   type="password"
+                  autoComplete="current-password"
                   value={passwordForm.currentPassword}
                   onChange={(e) =>
                     setPasswordForm({
@@ -187,11 +192,16 @@ export default function SettingsAdminForm({ token }: { token: string }) {
                 />
               </div>
               <div>
-                <label className="text-sm font-medium mb-1.5 block">
+                <label
+                  htmlFor="settings-field-2"
+                  className="text-sm font-medium mb-1.5 block"
+                >
                   New Password
                 </label>
                 <input
+                  id="settings-field-2"
                   type="password"
+                  autoComplete="new-password"
                   value={passwordForm.newPassword}
                   onChange={(e) =>
                     setPasswordForm({
@@ -203,11 +213,16 @@ export default function SettingsAdminForm({ token }: { token: string }) {
                 />
               </div>
               <div>
-                <label className="text-sm font-medium mb-1.5 block">
+                <label
+                  htmlFor="settings-field-3"
+                  className="text-sm font-medium mb-1.5 block"
+                >
                   Confirm New Password
                 </label>
                 <input
+                  id="settings-field-3"
                   type="password"
+                  autoComplete="new-password"
                   value={passwordForm.confirmPassword}
                   onChange={(e) =>
                     setPasswordForm({
@@ -232,10 +247,14 @@ export default function SettingsAdminForm({ token }: { token: string }) {
                 Session Settings
               </h3>
               <div>
-                <label className="text-sm font-medium mb-1.5 block">
+                <label
+                  htmlFor="settings-field-4"
+                  className="text-sm font-medium mb-1.5 block"
+                >
                   Session Timeout (hours)
                 </label>
                 <input
+                  id="settings-field-4"
                   type="number"
                   min="1"
                   max="720"
@@ -261,10 +280,14 @@ export default function SettingsAdminForm({ token }: { token: string }) {
           <div className="space-y-4">
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div>
-                <label className="text-sm font-medium mb-1.5 block">
+                <label
+                  htmlFor="settings-field-5"
+                  className="text-sm font-medium mb-1.5 block"
+                >
                   Posts Per Page
                 </label>
                 <input
+                  id="settings-field-5"
                   type="number"
                   value={settings.postsPerPage || 10}
                   onChange={(e) =>
@@ -274,10 +297,14 @@ export default function SettingsAdminForm({ token }: { token: string }) {
                 />
               </div>
               <div>
-                <label className="text-sm font-medium mb-1.5 block">
+                <label
+                  htmlFor="settings-field-6"
+                  className="text-sm font-medium mb-1.5 block"
+                >
                   Default Post Status
                 </label>
                 <select
+                  id="settings-field-6"
                   value={settings.defaultPostStatus || "draft"}
                   onChange={(e) =>
                     handleChange("defaultPostStatus", e.target.value)
@@ -322,10 +349,14 @@ export default function SettingsAdminForm({ token }: { token: string }) {
           <div className="space-y-4">
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div>
-                <label className="text-sm font-medium mb-1.5 block">
+                <label
+                  htmlFor="settings-field-7"
+                  className="text-sm font-medium mb-1.5 block"
+                >
                   Max Upload Size (MB)
                 </label>
                 <input
+                  id="settings-field-7"
                   type="number"
                   value={settings.maxUploadSizeMB || 5}
                   onChange={(e) =>
@@ -335,10 +366,14 @@ export default function SettingsAdminForm({ token }: { token: string }) {
                 />
               </div>
               <div>
-                <label className="text-sm font-medium mb-1.5 block">
+                <label
+                  htmlFor="settings-field-8"
+                  className="text-sm font-medium mb-1.5 block"
+                >
                   Storage Provider
                 </label>
                 <select
+                  id="settings-field-8"
                   value={settings.storageProvider || "local"}
                   onChange={(e) =>
                     handleChange("storageProvider", e.target.value)
@@ -352,10 +387,14 @@ export default function SettingsAdminForm({ token }: { token: string }) {
               </div>
             </div>
             <div>
-              <label className="text-sm font-medium mb-1.5 block">
+              <label
+                htmlFor="settings-field-9"
+                className="text-sm font-medium mb-1.5 block"
+              >
                 Allowed Mimetypes (comma separated)
               </label>
               <input
+                id="settings-field-9"
                 value={(settings.allowedFileTypes || []).join(", ")}
                 onChange={(e) =>
                   handleChange(
@@ -402,10 +441,14 @@ export default function SettingsAdminForm({ token }: { token: string }) {
               </label>
             </div>
             <div>
-              <label className="text-sm font-medium mb-1.5 block">
+              <label
+                htmlFor="settings-field-10"
+                className="text-sm font-medium mb-1.5 block"
+              >
                 Tracking ID (e.g. Google Analytics G-XXXX)
               </label>
               <input
+                id="settings-field-10"
                 disabled={!settings.analyticsEnabled}
                 value={settings.trackingId || ""}
                 onChange={(e) => handleChange("trackingId", e.target.value)}

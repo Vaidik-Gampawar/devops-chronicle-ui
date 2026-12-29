@@ -21,17 +21,18 @@ import {
   postUrl,
   topics,
   useCategories,
-  usePosts,
+  usePostPage,
   useProfile,
 } from "@/lib/chronicle";
 
 export default function Index() {
-  const posts = usePosts();
+  const posts = usePostPage({ limit: 4 });
+  const projects = usePostPage({ limit: 1, kind: "project" });
   const categories = useCategories();
   const profile = useProfile();
-  const allPosts = posts.data || [];
+  const allPosts = posts.data?.posts || [];
   const availableTopics = categories.data?.length ? categories.data : topics;
-  const project = allPosts.find((post) => post.kind === "project");
+  const project = projects.data?.posts[0];
   const latest = allPosts[0];
   const milestones = profile.data?.journey?.length
     ? [...profile.data.journey]
@@ -89,7 +90,7 @@ export default function Index() {
             <div className="hero-proof mono">
               <span>
                 <strong>
-                  {posts.data ? String(allPosts.length).padStart(2, "0") : "—"}
+                  {posts.data ? String(posts.data.total).padStart(2, "0") : "—"}
                 </strong>{" "}
                 FIELD NOTES
               </span>
