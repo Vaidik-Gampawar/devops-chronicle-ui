@@ -47,7 +47,7 @@ npm run seo:audit -- --base http://localhost:4173 --out /tmp/commityard-seo-loca
 npm run seo:audit -- --out /tmp/commityard-seo-live.json
 ```
 
-The audit reads every sitemap URL in batches of four, with no JavaScript execution. It checks HTTP status, nonempty initial content, one h1/title/canonical/JSON-LD graph, canonical agreement, article metadata, exclusion rules, missing-page responses, robots, and duplicate sitemap entries. Long editorial titles are reported as warnings rather than silently rewritten. Automated tests also cover client schema cleanup, public cache seeding, script escaping, aliases, and pagination.
+The audit reads every sitemap URL in batches of four, with no JavaScript execution. It checks HTTP status, nonempty initial content, one h1/title/canonical/JSON-LD graph, canonical agreement, article metadata, exclusion rules, missing-page responses, robots, and duplicate sitemap entries. An appended brand suffix is omitted when it would make a search title exceed 80 characters; the original headline’s words are retained. Remaining long editorial titles are reported as warnings rather than truncated. Automated tests also cover client schema cleanup, public cache seeding, script escaping, aliases, and pagination.
 
 These checks validate the implementation; they do not measure search rankings, field Core Web Vitals, or Google’s rich-result eligibility decisions. Use Google’s URL Inspection and Rich Results tools after ownership is verified.
 
