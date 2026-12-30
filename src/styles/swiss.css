@@ -1993,3 +1993,144 @@ a {
 .page-intro + .project-showcase {
   border-top: 0;
 }
+
+/* A clear first step and a quiet return path for readers. */
+.start-here {
+  padding-block: var(--section-space) 0;
+}
+.start-here-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 24px;
+  margin-bottom: 32px;
+}
+.start-here-heading h2 {
+  font-size: clamp(28px, 3.4vw, 42px);
+  margin-block: 12px;
+  line-height: 1.12;
+}
+.start-here-heading p,
+.starting-points p {
+  color: var(--body-text);
+  font-size: 15px;
+}
+.starting-points {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border-block: 1px solid var(--line);
+}
+.starting-points li + li {
+  border-left: 1px solid var(--line);
+}
+.starting-points a {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  padding: 28px;
+  color: var(--ink);
+}
+.starting-points a:hover,
+.starting-points a:focus-visible {
+  background: var(--soft-green);
+}
+.starting-point-label {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  color: var(--green);
+  font-size: 10px;
+  letter-spacing: 0.04em;
+}
+.starting-points h3 {
+  font-size: 24px;
+  line-height: 1.2;
+  margin-block: 28px 14px;
+  max-width: 20ch;
+}
+.starting-points p { margin-bottom: 24px; }
+.starting-point-action {
+  display: flex;
+  justify-content: space-between;
+  margin-top: auto;
+  font-size: 13px;
+  font-weight: 500;
+}
+.continue-reading {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  position: relative;
+  margin-top: 40px;
+  padding: 28px;
+  border: 1px solid var(--line);
+  border-left: 3px solid var(--green);
+  background: var(--surface);
+}
+.continue-reading-icon { flex-shrink: 0; color: var(--green); }
+.continue-reading-copy { flex: 1; min-width: 0; }
+.continue-reading h2 {
+  font-size: 22px;
+  line-height: 1.3;
+  margin-block: 8px 14px;
+  overflow-wrap: anywhere;
+}
+.continue-reading p { font-size: 12px; color: var(--muted-text); margin-top: 8px; }
+.continue-reading .button { flex-shrink: 0; margin-right: 28px; }
+.resume-progress { width: min(100%, 240px); height: 3px; background: var(--line); }
+.resume-progress span { display: block; height: 100%; background: var(--green); }
+.resume-dismiss {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  color: var(--muted-text);
+  border: 0;
+  background: transparent;
+}
+.resume-dismiss:hover { color: var(--ink); background: var(--raised); }
+.mobile-topic-select { display: none; }
+
+@media (max-width: 700px) {
+  .start-here-heading { align-items: flex-start; flex-direction: column; gap: 12px; }
+  .starting-points { grid-template-columns: minmax(0, 1fr); }
+  .starting-points li + li { border-left: 0; border-top: 1px solid var(--line); }
+  .starting-points a { padding: 24px 4px; }
+  .starting-points h3 { margin-top: 20px; max-width: none; }
+  .continue-reading { flex-wrap: wrap; gap: 16px; padding: 24px; }
+  .continue-reading-icon { display: none; }
+  .continue-reading-copy { flex-basis: 100%; padding-right: 24px; }
+  .continue-reading .button { margin-right: 0; }
+  .continue-reading .eyebrow { font-size: 9px; }
+  .mobile-topic-select { display: flex; flex-direction: column; gap: 8px; width: 100%; }
+  .mobile-topic-select > span { font-size: 10px; color: var(--muted-text); }
+  .mobile-topic-select select {
+    width: 100%;
+    min-height: 48px;
+    font: 16px var(--font-sans);
+    padding: 12px;
+    color: var(--ink);
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 2px;
+  }
+  .journal-filter .filter-tabs { display: none; }
+  .journal-filter { width: 100%; }
+  .journal-filter > .text-link { min-height: 44px; }
+  .search-trigger, .theme-toggle, .menu-trigger { min-width: 44px; min-height: 44px; }
+  .mobile-links { max-height: calc(100dvh - 90px); overflow-y: auto; overscroll-behavior: contain; }
+  .mobile-links a[aria-current="page"] .mobile-nav-title::after {
+    content: "YOU ARE HERE";
+    font: 9px var(--font-mono);
+    margin-left: auto;
+    letter-spacing: 0.04em;
+  }
+  .mobile-nav-title { flex: 1; margin-right: 12px; }
+}

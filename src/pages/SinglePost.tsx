@@ -3,7 +3,7 @@ import { breadcrumbs, topicPath } from "../../shared/seo.js";
 import ResponsiveImage from "@/components/chronicle/ResponsiveImage";
 import { useQuery } from "@tanstack/react-query";
 import { ArrowLeft, Check, Copy, Linkedin } from "lucide-react";
-import { Link, useParams } from "react-router-dom";
+import { Link, useLocation, useParams } from "react-router-dom";
 import { type CSSProperties, useState } from "react";
 import { useReadingPreferences } from "@/lib/reading-preferences";
 import ReadingPreferences from "@/components/reader/ReadingPreferences";
@@ -32,6 +32,7 @@ import { toast } from "sonner";
 export default function SinglePost() {
   const { preferences, update } = useReadingPreferences();
   const { slug } = useParams();
+  const location = useLocation();
   const categories = useCategories();
   const {
     data: post,
@@ -167,7 +168,15 @@ export default function SinglePost() {
             <ProjectOverview post={post} />
             <ReaderActions key={`actions-${slug}`} post={post} />
             <SeriesNavigation post={post} />
-            <ArticleReader key={slug} content={post.content} />
+            <ArticleReader
+              key={slug}
+              content={post.content}
+              post={post}
+              resume={
+                new URLSearchParams(location.search).get("resume") === "1" &&
+                !location.hash
+              }
+            />
             <ProjectDetails post={post} />
             <ArticleFeedback key={`feedback-${slug}`} slug={post.slug} />
             <div className="article-share">

@@ -98,6 +98,15 @@ describe("pipeline demo", () => {
   });
 });
 describe("journal", () => {
+  it("filters from the mobile topic selector and resets pagination", async () => {
+    renderJournal("/blog?page=2", posts);
+    fireEvent.change(screen.getByRole("combobox", { name: "FILTER BY TOPIC" }), { target: { value: "Linux" } });
+    expect(await screen.findByRole("heading", { name: "Linux permissions" })).toBeInTheDocument();
+    expect(screen.queryByRole("heading", { name: "A Docker experiment" })).not.toBeInTheDocument();
+    expect(screen.getByRole("combobox", { name: "FILTER BY TOPIC" })).toHaveValue("Linux");
+    fireEvent.click(screen.getByRole("link", { name: "Clear" }));
+    expect(await screen.findByRole("heading", { name: "A Docker experiment" })).toBeInTheDocument();
+  });
   it("combines the URL topic and search filters", async () => {
     renderJournal("/blog?category=Docker&q=experiment", posts);
     expect(
