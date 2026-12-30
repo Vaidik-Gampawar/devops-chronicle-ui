@@ -55,9 +55,9 @@ These checks validate the implementation; they do not measure search rankings, f
 
 No Google Search Console account is connected to this workspace. The code cannot verify ownership or inspect real search performance without that access.
 
-1. In the free [Google Search Console](https://search.google.com/search-console), add the URL-prefix property `https://devops-chronicle.vercel.app/`.
+1. In the free [Google Search Console](https://search.google.com/search-console), add the URL-prefix property `https://commityard.vercel.app/`.
 2. Choose HTML-tag verification. Set the token value as `GOOGLE_SITE_VERIFICATION` in the existing Vercel environment and redeploy. No placeholder token is emitted by default. `BING_SITE_VERIFICATION` supports the equivalent Bing meta tag if supplied.
-3. Verify ownership and submit `https://devops-chronicle.vercel.app/sitemap.xml`.
+3. Verify ownership and submit `https://commityard.vercel.app/sitemap.xml`.
 4. Inspect the homepage, an article, and an active topic hub. Monitor indexing, query impressions, clicks, and field performance before choosing further changes.
 
 A domain purchase, SEO subscription, advertising account, or new analytics dependency is not required for these improvements. Existing hosting and database quotas still apply.
@@ -76,3 +76,7 @@ Keep publishing original explanations of the commands, failures, and decisions b
 - [Google: Breadcrumb structured data](https://developers.google.com/search/docs/appearance/structured-data/breadcrumb)
 - [Google: favicon guidelines](https://developers.google.com/search/docs/appearance/favicon-in-search)
 - [Vercel: rewrites and filesystem precedence](https://vercel.com/docs/migrate/incremental)
+
+## CommitYard URL migration
+
+The primary site is `https://commityard.vercel.app`. The previous `devops-chronicle.vercel.app` address remains connected and permanently redirects each path (including query parameters) to the new host. Vercel `SITE_URL` must use the new origin so server metadata, RSS, and the sitemap agree with client metadata. Add the new URL-prefix property in Search Console; verification of the old property does not automatically verify the new one.

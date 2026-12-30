@@ -1,7 +1,7 @@
 const fs = require("node:fs");
 const path = require("node:path");
 const SITE_URL = (
-  process.env.SITE_URL || "https://devops-chronicle.vercel.app"
+  process.env.SITE_URL || "https://commityard.vercel.app"
 ).replace(/\/$/, "");
 const seo = () => import("../../shared/seo.js");
 function escapeHtml(value = "") {

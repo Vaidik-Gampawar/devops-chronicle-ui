@@ -4,7 +4,7 @@ const fs = require('node:fs/promises');
 const path = require('node:path');
 const { createHash } = require('node:crypto');
 const root = path.join(__dirname, '..');
-const origin = process.env.IMAGE_SOURCE_ORIGIN || 'https://devops-chronicle.vercel.app';
+const origin = process.env.IMAGE_SOURCE_ORIGIN || 'https://commityard.vercel.app';
 async function json(route) {
   const res = await fetch(new URL(route, origin), { signal: AbortSignal.timeout(20000) });
   if (!res.ok) throw new Error(`Source returned ${res.status}`);
@@ -18,7 +18,7 @@ async function json(route) {
   for (const source of urls) {
     const url = new URL(source);
     // Restrict this build utility to the site's existing public image library.
-    if (url.protocol !== 'https:' || !['res.cloudinary.com', 'images.unsplash.com', 'devops-chronicle.vercel.app'].includes(url.hostname)) {
+    if (url.protocol !== 'https:' || !['res.cloudinary.com', 'images.unsplash.com', 'commityard.vercel.app', 'devops-chronicle.vercel.app'].includes(url.hostname)) {
       console.warn(`Skipped unsupported image host: ${url.hostname}`); continue;
     }
     const res = await fetch(url, { signal: AbortSignal.timeout(20000), redirect: 'error' });

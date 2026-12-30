@@ -1,4 +1,4 @@
-import { topicPath } from "../../shared/seo.js";
+import { SITE_URL, topicPath } from "../../shared/seo.js";
 import { unified } from "unified";
 import remarkParse from "remark-parse";
 import { articleOutline } from "./article-outline";
@@ -35,7 +35,7 @@ export function checkContent(
     "slug" | "content" | "description" | "kind" | "series" | "caseStudy"
   >,
   posts: Post[],
-  origin = "https://devops-chronicle.vercel.app",
+  origin = SITE_URL,
   categories: Category[] = [],
 ): ContentIssue[] {
   const issues: ContentIssue[] = [];
@@ -134,6 +134,7 @@ export function checkContent(
       }
       if (
         url.origin !== new URL(origin).origin &&
+        url.origin !== SITE_URL &&
         url.origin !== "https://devops-chronicle.vercel.app"
       )
         continue;

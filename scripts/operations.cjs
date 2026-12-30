@@ -32,7 +32,7 @@ async function configure() {
       .catch(() => Buffer.from("")),
   );
   config = { ...local, ...saved, ...process.env };
-  config.SITE_URL ||= "https://devops-chronicle.vercel.app";
+  config.SITE_URL ||= "https://commityard.vercel.app";
   if (!config.BACKUP_PASSPHRASE) {
     config.BACKUP_PASSPHRASE = crypto.randomBytes(32).toString("base64url");
     await fs.writeFile(

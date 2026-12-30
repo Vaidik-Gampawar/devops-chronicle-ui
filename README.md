@@ -12,7 +12,7 @@
 A personal DevOps journal by **Vaidik Gampawar**.<br />
 Real experiments, practical notes, and lessons from the command line to the cloud.
 
-[Live website](https://devops-chronicle.vercel.app) · [Read the journal](https://devops-chronicle.vercel.app/blog) · [Explore topics](https://devops-chronicle.vercel.app/categories)
+[Live website](https://commityard.vercel.app) · [Read the journal](https://commityard.vercel.app/blog) · [Explore topics](https://commityard.vercel.app/categories)
 
 </div>
 
@@ -36,8 +36,8 @@ The website pairs a searchable Markdown journal with guided learning paths and a
 - **Smaller images** — Local responsive WebP covers, native lazy loading, image fallbacks, and compression on the device before profile uploads.
 - **Page recovery** — A focused reload/home screen handles rendering errors and stale deployment chunks.
 - **Automated quality checks** — Every pull request and push to main runs lint, TypeScript, frontend/backend tests, and a production build.
-- **Command library** — [24 searchable Linux, Docker, Git, and Kubernetes commands](https://devops-chronicle.vercel.app/commands), with exact-copy buttons, explanations, official documentation, related notes, and shareable filters.
-- **Learning roadmap** — [Published notes organized into a suggested learning order](https://devops-chronicle.vercel.app/roadmap), using the article reader’s existing completion tracking on this device.
+- **Command library** — [24 searchable Linux, Docker, Git, and Kubernetes commands](https://commityard.vercel.app/commands), with exact-copy buttons, explanations, official documentation, related notes, and shareable filters.
+- **Learning roadmap** — [Published notes organized into a suggested learning order](https://commityard.vercel.app/roadmap), using the article reader’s existing completion tracking on this device.
 - **Reading preferences** — Small/default/large article text and a distraction-free reading mode, saved in the browser. Escape or the exit button restores the full page.
 - **Reader feedback** — Helpful/not-yet responses saved in the existing MongoDB and summarized in the admin dashboard. One record per browser/article, with answer updates, rate limits, and one-year retention.
 - **Publishing checks** — Advisory checks for missing descriptions, Markdown image alt text, broken internal page links, and current-section heading links. Code examples are excluded; external URLs are not fetched.

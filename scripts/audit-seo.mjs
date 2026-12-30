@@ -5,7 +5,7 @@ const option = (name, fallback) => {
   const i = args.indexOf(name);
   return i >= 0 ? args[i + 1] : fallback;
 };
-const base = option("--base", "https://devops-chronicle.vercel.app").replace(
+const base = option("--base", "https://commityard.vercel.app").replace(
   /\/$/,
   "",
 );

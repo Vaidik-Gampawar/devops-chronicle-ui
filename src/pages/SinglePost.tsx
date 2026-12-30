@@ -111,7 +111,7 @@ export default function SinglePost() {
               post={post}
               description={post.description || excerpt(post.content)}
               pathname={postUrl(post)}
-              image={`https://devops-chronicle.vercel.app/api/og/${post.slug}?brand=transparent-v1`}
+              image={`https://commityard.vercel.app/api/og/${post.slug}?brand=transparent-v1`}
             />
             <Breadcrumbs
               items={breadcrumbs({ pathname: postUrl(post), post })}
