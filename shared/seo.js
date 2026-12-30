@@ -116,7 +116,13 @@ export function textExcerpt(value = "", length = 160) {
     .slice(0, length);
 }
 export function brandedTitle(title = "") {
-  return title.includes(BRAND) ? title : `${title} — ${BRAND}`;
+  const value = String(title || "").trim();
+  if (value.includes(BRAND))
+    return value.length > 80
+      ? value.replace(/\s+(?:—|\|)\s+CommitYard$/, "")
+      : value;
+  const branded = `${value} — ${BRAND}`;
+  return branded.length > 80 ? value : branded;
 }
 export function listingLocation(pathname, query) {
   const next = new URLSearchParams();

@@ -1,7 +1,12 @@
 import { afterEach, expect, it } from "vitest";
 import { cleanup, render } from "@testing-library/react";
 import PageMeta from "@/components/reader/PageMeta";
-import { collectionMeta, structuredData, topicMeta } from "../../shared/seo.js";
+import {
+  collectionMeta,
+  brandedTitle,
+  structuredData,
+  topicMeta,
+} from "../../shared/seo.js";
 import { createQueryClient } from "@/lib/query-client";
 import type { Post } from "@/lib/chronicle";
 const post: Post = {
@@ -119,4 +124,14 @@ it("reuses only public server query data and tolerates malformed data", () => {
   bad.textContent = "{bad";
   document.head.append(bad);
   expect(() => createQueryClient()).not.toThrow();
+});
+
+it("omits redundant branding from a long search title without truncating its words", () => {
+  const title =
+    "Jenkins Not Working After an EC2 Restart? Understand the Real Root Cause";
+  expect(brandedTitle(title)).toBe(title);
+  expect(brandedTitle(`${title} — CommitYard`)).toBe(title);
+  expect(brandedTitle("Docker field notes")).toBe(
+    "Docker field notes — CommitYard",
+  );
 });
