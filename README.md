@@ -30,7 +30,9 @@ The website pairs a searchable Markdown journal with guided learning paths and a
 
 - **Branded entry screen** — A brief terminal intro appears before the site on full page visits, with an animated loading line, Skip intro control, theme support, and reduced-motion support.
 - **Two coordinated themes** — A minimalist dark theme by default, optional light mode, theme-aware globe, and consistent public/admin surfaces.
-- **A focused homepage** — Recent writing, a featured build, guided paths, and milestones from the real author profile.
+- **A focused homepage** — Recent writing, a featured build, guided paths, and milestones from the real author profile. A compact “Start here” section points new readers to Linux, Docker, and CI/CD notes.
+- **Continue reading** — Resume the last unfinished note at its saved relative position. Positions stay on this device, completed notes are hidden, and reminders can be dismissed.
+- **Mobile browsing** — A native topic picker keeps journal filters compact; navigation highlights the current section, including topic detail pages.
 
 - **Searchable journal** — Server-side keyword/topic filtering, debounced search, and nine summaries per page, with filters and pagination reflected in the URL.
 - **Smaller images** — Local responsive WebP covers, native lazy loading, image fallbacks, and compression on the device before profile uploads.
@@ -59,6 +61,18 @@ Captured locally with the existing journal database. Select an image to view it 
 |                                           Swiss-style dark theme                                           |                                            Optional light theme                                             |
 | :--------------------------------------------------------------------------------------------------------: | :---------------------------------------------------------------------------------------------------------: |
 | ![Dark homepage with emerald accents and an interactive globe](docs/screenshots/terminal-home-desktop.jpg) | ![Light homepage with the same structure and a theme-aware globe](docs/screenshots/terminal-home-light.jpg) |
+
+<details>
+<summary>Starting points and mobile reading</summary>
+
+![Three clear starting points for Linux, Docker, and CI/CD](docs/screenshots/start-here.jpg)
+
+<img src="docs/screenshots/continue-reading-mobile.jpg" alt="Continue-reading reminder with saved progress above the Start here section" width="300" />
+<img src="docs/screenshots/mobile-topic-filter.jpg" alt="Mobile journal with the native Docker topic filter selected" width="300" />
+
+Reading positions are saved after meaningful scrolling, with throttled writes and a final flush when leaving the article. Continue reading is an explicit action; regular article links still open normally. Public article availability is checked before a reminder appears. Browser storage can be disabled without preventing reading.
+
+</details>
 
 <details>
 <summary>Mobile homepage</summary>

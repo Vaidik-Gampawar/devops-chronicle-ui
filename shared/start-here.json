@@ -1,0 +1,20 @@
+[
+  {
+    "title": "Get comfortable with Linux.",
+    "description": "Files, permissions, and the shell. Build the foundations you’ll use everywhere.",
+    "label": "LINUX BASICS",
+    "url": "/blog?q=Linux"
+  },
+  {
+    "title": "Run your first container.",
+    "description": "Explore Docker images, containers, and the steps beyond localhost.",
+    "label": "DOCKER & CONTAINERS",
+    "url": "/blog?q=Docker"
+  },
+  {
+    "title": "Follow a build to deployment.",
+    "description": "Connect the dots with practical CI/CD experiments and pipeline notes.",
+    "label": "CI/CD & AUTOMATION",
+    "url": "/blog?q=CI%2FCD"
+  }
+]

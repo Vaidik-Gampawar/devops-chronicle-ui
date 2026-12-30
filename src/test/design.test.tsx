@@ -96,3 +96,12 @@ it("starts article contents collapsed on mobile while keeping section anchors av
   );
   expect(screen.getByText("ON THIS PAGE")).toBeInTheDocument();
 });
+
+it("identifies Topics as the current mobile destination on a topic detail page", () => {
+  render(<MemoryRouter initialEntries={["/topics/linux"]}><Navbar /></MemoryRouter>);
+  fireEvent.click(screen.getByRole("button", { name: "Open navigation" }));
+  const mobile = document.getElementById("mobile-navigation")!;
+  const topics = Array.from(mobile.querySelectorAll("a")).find((a) => a.textContent?.includes("TOPICS"))!;
+  expect(topics).toHaveAttribute("aria-current", "page");
+  expect(topics).toHaveClass("active");
+});

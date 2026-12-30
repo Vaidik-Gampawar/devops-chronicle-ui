@@ -162,6 +162,8 @@ router.get(
           seed(["categories"], categories),
           ...(profile ? [seed(["aboutProfile"], profile)] : []),
         ];
+        const startingPoints = require("../../shared/start-here.json");
+        content += `<section aria-labelledby="start-here-title"><h2 id="start-here-title">Start with one small step.</h2><p>Pick a starting point. Open a note. Try something out.</p><ol>${startingPoints.map((point) => `<li><h3><a href="${e(point.url)}">${e(point.title)}</a></h3><p>${e(point.description)}</p></li>`).join("")}</ol><a href="/roadmap">See the full roadmap</a></section>`;
         content +=
           "<h2>Fresh from the terminal.</h2>" +
           html.postList(recent.posts) +

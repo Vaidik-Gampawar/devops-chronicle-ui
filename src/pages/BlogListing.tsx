@@ -108,6 +108,13 @@ export default function BlogListing() {
             </span>
           </div>
           <div className="journal-filter">
+            <label className="mobile-topic-select" htmlFor="mobile-journal-topic">
+              <span className="mono">FILTER BY TOPIC</span>
+              <select id="mobile-journal-topic" value={category} onChange={(event) => update("category", event.target.value)}>
+                <option value="">All entries</option>
+                {[...new Set([...names, ...(category ? [category] : [])])].map((name) => <option key={name} value={name}>{name}</option>)}
+              </select>
+            </label>
             <div className="filter-tabs" aria-label="Filter by topic">
               {[
                 "",

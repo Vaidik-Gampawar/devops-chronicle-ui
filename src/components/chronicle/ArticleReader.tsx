@@ -1,4 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
+import { useTrackReadingPosition } from "@/lib/reading-position";
+import type { Post } from "@/lib/chronicle";
 import { ChevronDown, List } from "lucide-react";
 import MarkdownContent from "@/components/reader/MarkdownContent";
 import { articleOutline } from "@/lib/article-outline";
@@ -56,8 +58,17 @@ function ReadingProgress({
     </div>
   );
 }
-export default function ArticleReader({ content }: { content: string }) {
+export default function ArticleReader({
+  content,
+  post,
+  resume = false,
+}: {
+  content: string;
+  post?: Post;
+  resume?: boolean;
+}) {
   const article = useRef<HTMLElement>(null);
+  useTrackReadingPosition(article, post, resume);
   const outline = useMemo(() => articleOutline(content), [content]);
   const [active, setActive] = useState("");
   const [outlineOpen, setOutlineOpen] = useState(

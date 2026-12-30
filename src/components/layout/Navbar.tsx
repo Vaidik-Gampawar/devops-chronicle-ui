@@ -26,10 +26,14 @@ const Navbar = () => {
   const learnMenu = useRef<HTMLDetailsElement>(null);
   const location = useLocation();
   const navigate = useNavigate();
+  const isCurrent = (path: string) =>
+    location.pathname === path ||
+    location.pathname.startsWith(`${path}/`) ||
+    (path === "/categories" && location.pathname.startsWith("/topics/"));
   useEffect(() => {
     setMenuOpen(false);
     if (learnMenu.current) learnMenu.current.open = false;
-  }, [location.pathname]);
+  }, [location.pathname, location.search, location.hash]);
   useEffect(() => {
     const handler = (event: KeyboardEvent) => {
       if ((event.metaKey || event.ctrlKey) && event.key === "k") {
@@ -132,15 +136,16 @@ const Navbar = () => {
           </div>
         </nav>
         {menuOpen && (
-          <div className="mobile-links shell" id="mobile-navigation">
+          <nav className="mobile-links shell" id="mobile-navigation" aria-label="Mobile navigation">
             <div className="mobile-menu-label mono">
               EXPLORE COMMITYARD <span>01 — 06</span>
             </div>
             {links.map((link, index) => (
-              <NavLink
-                end={link.path === "/"}
+              <Link
                 key={link.path}
                 to={link.path}
+                className={isCurrent(link.path) ? "active" : undefined}
+                aria-current={isCurrent(link.path) ? "page" : undefined}
                 onClick={() => setMenuOpen(false)}
               >
                 <span className="mobile-nav-title">
@@ -148,16 +153,18 @@ const Navbar = () => {
                   {link.name}
                 </span>
                 <ArrowUpRight size={16} />
-              </NavLink>
+              </Link>
             ))}
             <div className="mobile-menu-label mono">LEARN & PRACTICE</div>
             {[
               { name: "COMMAND LIBRARY", path: "/commands" },
               { name: "LEARNING ROADMAP", path: "/roadmap" },
             ].map((link, index) => (
-              <NavLink
+              <Link
                 key={link.path}
                 to={link.path}
+                className={isCurrent(link.path) ? "active" : undefined}
+                aria-current={isCurrent(link.path) ? "page" : undefined}
                 onClick={() => setMenuOpen(false)}
               >
                 <span className="mobile-nav-title">
@@ -165,10 +172,10 @@ const Navbar = () => {
                   {link.name}
                 </span>
                 <ArrowUpRight size={16} />
-              </NavLink>
+              </Link>
             ))}
             <p className="mobile-menu-note mono">ONE COMMIT AT A TIME.</p>
-          </div>
+          </nav>
         )}
       </header>
       <Dialog open={searchOpen} onOpenChange={setSearchOpen}>

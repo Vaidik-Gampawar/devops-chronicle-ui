@@ -1,3 +1,5 @@
+import StartHere from "@/components/chronicle/StartHere";
+import ContinueReading from "@/components/reader/ContinueReading";
 import PageMeta from "@/components/reader/PageMeta";
 import { Link } from "react-router-dom";
 import {
@@ -150,6 +152,8 @@ export default function Index() {
             </span>
           </div>
         </div>
+        <ContinueReading />
+        <StartHere />
         <section className="journal-section shell" id="journal">
           <div className="section-heading">
             <div>
