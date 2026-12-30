@@ -1,4 +1,4 @@
-export const SITE_URL = "https://devops-chronicle.vercel.app";
+export const SITE_URL = "https://commityard.vercel.app";
 export const BRAND = "CommitYard";
 export const AUTHOR = "Vaidik Gampawar";
 export const PAGES = {

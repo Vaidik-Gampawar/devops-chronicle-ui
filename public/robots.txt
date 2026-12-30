@@ -3,4 +3,4 @@ Allow: /
 Allow: /api/og/
 Disallow: /api/
 
-Sitemap: https://devops-chronicle.vercel.app/sitemap.xml
+Sitemap: https://commityard.vercel.app/sitemap.xml

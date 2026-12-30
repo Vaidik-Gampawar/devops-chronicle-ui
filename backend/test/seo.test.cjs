@@ -207,7 +207,7 @@ test("pagination has its own canonical and crawlable previous link", async () =>
   assert.equal(response.status, 200);
   assert.equal(
     doc.querySelector('link[rel="canonical"]').href,
-    "https://devops-chronicle.vercel.app/blog?page=2",
+    "https://commityard.vercel.app/blog?page=2",
   );
   assert.match(doc.title, /Page 2/);
   assert.equal(doc.querySelectorAll(".server-post-list article").length, 6);

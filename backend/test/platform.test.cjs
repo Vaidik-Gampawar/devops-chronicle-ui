@@ -220,7 +220,7 @@ test("HTML metadata is unique, canonical, and escapes article text", async () =>
   assert.ok(html.includes('property="og:site_name" content="CommitYard"'));
   assert.equal(postMeta(post).title, `${post.title} — CommitYard`);
   assert.ok(
-    html.includes("https://devops-chronicle.vercel.app/blog/hello-cloud"),
+    html.includes("https://commityard.vercel.app/blog/hello-cloud"),
   );
   assert.equal(html.includes("<script>alert(1)</script>"), false);
   assert.ok(html.includes("\\u003cscript>"));
