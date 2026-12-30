@@ -33,6 +33,17 @@
   ],
   "redirects": [
     {
+      "source": "/",
+      "has": [
+        {
+          "type": "host",
+          "value": "devops-chronicle.vercel.app"
+        }
+      ],
+      "destination": "https://commityard.vercel.app/",
+      "permanent": true
+    },
+    {
       "source": "/:path*",
       "has": [
         {
