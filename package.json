@@ -10,7 +10,7 @@
     "build": "vite build",
     "build:dev": "vite build --mode development",
     "lint": "eslint .",
-    "preview": "vite preview",
+    "preview": "node scripts/preview.cjs",
     "test": "vitest run",
     "test:watch": "vitest",
     "prebuild": "node scripts/generate-social-card.cjs",
@@ -21,7 +21,10 @@
     "ops:install": "node scripts/operations.cjs install",
     "ops:uninstall": "node scripts/operations.cjs uninstall",
     "ops:status": "node scripts/operations.cjs status",
-    "brand:prepare": "node scripts/prepare-brand.cjs"
+    "brand:prepare": "node scripts/prepare-brand.cjs",
+    "postbuild": "node scripts/prepare-server-shell.cjs",
+    "postbuild:dev": "node scripts/prepare-server-shell.cjs",
+    "seo:audit": "node scripts/audit-seo.mjs"
   },
   "dependencies": {
     "@radix-ui/react-alert-dialog": "^1.1.14",

@@ -1,3 +1,5 @@
+import PageMeta from "@/components/reader/PageMeta";
+import { collectionMeta } from "../../shared/seo.js";
 import { useEffect, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { ArrowLeft, ArrowRight, Search, X } from "lucide-react";
@@ -5,7 +7,13 @@ import Navbar from "@/components/layout/Navbar";
 import Footer from "@/components/layout/Footer";
 import PostCard from "@/components/blog/PostCard";
 import ContentState from "@/components/chronicle/ContentState";
-import { postCard, topics, useCategories, usePostPage } from "@/lib/chronicle";
+import {
+  postCard,
+  postUrl,
+  topics,
+  useCategories,
+  usePostPage,
+} from "@/lib/chronicle";
 const PAGE_SIZE = 9;
 export default function BlogListing() {
   const [params, setParams] = useSearchParams();
@@ -39,12 +47,29 @@ export default function BlogListing() {
     if (key !== "page") next.delete("page");
     setParams(next, { replace: key === "q" });
   }
+  function pageLink(nextPage: number) {
+    const next = new URLSearchParams(params);
+    if (nextPage > 1) next.set("page", String(nextPage));
+    else next.delete("page");
+    return collectionMeta("/blog", next).pathname;
+  }
   const names = (categories.data?.length ? categories.data : topics).map(
     (item) => item.name,
   );
   return (
     <>
       <Navbar />
+      <PageMeta
+        {...collectionMeta("/blog", params)}
+        noIndex={
+          !!(query || category) ||
+          (!!posts.data && requestedPage > posts.data.totalPages)
+        }
+        items={entries.map((post) => ({
+          name: post.title,
+          url: postUrl(post),
+        }))}
+      />
       <main className="shell" id="main-content">
         <header className="page-intro">
           <div className="eyebrow">
@@ -132,21 +157,27 @@ export default function BlogListing() {
           )}
           {!searching && pageCount > 1 && (
             <nav className="pagination" aria-label="Journal pages">
-              <button
-                disabled={page <= 1}
-                onClick={() => update("page", String(page - 1))}
-              >
-                <ArrowLeft size={14} /> Previous
-              </button>
+              {page > 1 ? (
+                <Link to={pageLink(page - 1)}>
+                  <ArrowLeft size={14} /> Previous
+                </Link>
+              ) : (
+                <button disabled>
+                  <ArrowLeft size={14} /> Previous
+                </button>
+              )}
               <span>
                 {page} / {pageCount}
               </span>
-              <button
-                disabled={page >= pageCount}
-                onClick={() => update("page", String(page + 1))}
-              >
-                Next <ArrowRight size={14} />
-              </button>
+              {page < pageCount ? (
+                <Link to={pageLink(page + 1)}>
+                  Next <ArrowRight size={14} />
+                </Link>
+              ) : (
+                <button disabled>
+                  Next <ArrowRight size={14} />
+                </button>
+              )}
             </nav>
           )}
         </section>

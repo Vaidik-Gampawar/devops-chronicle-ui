@@ -29,6 +29,7 @@ export interface Post {
   tags?: string[];
 }
 export interface Category {
+  slug?: string;
   name: string;
   description: string;
   icon: string;
@@ -48,6 +49,15 @@ export interface Profile {
   skills?: { name: string; percentage: number }[];
   journey?: { date: string; title: string; description: string }[];
 }
+export class ResourceError extends Error {
+  constructor(
+    message: string,
+    public status: number,
+  ) {
+    super(message);
+    this.name = "ResourceError";
+  }
+}
 export async function fetchResource<T>(
   path: string,
   signal?: AbortSignal,
@@ -57,7 +67,10 @@ export async function fetchResource<T>(
     { signal },
   );
   if (!response.ok)
-    throw new Error("We couldn’t load this content. Please try again.");
+    throw new ResourceError(
+      "We couldn’t load this content. Please try again.",
+      response.status,
+    );
   return response.json();
 }
 export interface PostPage {
@@ -68,6 +81,7 @@ export interface PostPage {
   totalPages: number;
 }
 export interface PostListOptions {
+  enabled?: boolean;
   page?: number;
   limit?: number;
   category?: string;
@@ -96,6 +110,7 @@ export function usePostPage(options: PostListOptions = {}) {
     ],
     queryFn: ({ signal }) =>
       fetchResource<PostPage>(postPagePath(options), signal),
+    enabled: options.enabled !== false,
     staleTime: 60000,
     retry: 1,
   });

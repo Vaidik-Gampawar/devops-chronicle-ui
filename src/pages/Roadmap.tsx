@@ -23,9 +23,10 @@ export default function Roadmap() {
     <>
       <Navbar />
       <PageMeta
-        title="DevOps Learning Roadmap — CommitYard"
-        description="Follow published field notes from Linux and Git through containers, CI/CD, and cloud infrastructure. Track your reading progress on this device."
         pathname="/roadmap"
+        items={stages
+          .flatMap((s) => s.posts)
+          .map((p) => ({ name: p.title, url: postUrl(p) }))}
       />
       <main className="shell toolkit-page" id="main-content">
         <header className="page-intro">

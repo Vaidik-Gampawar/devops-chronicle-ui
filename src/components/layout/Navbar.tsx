@@ -65,7 +65,11 @@ const Navbar = () => {
                 key={link.path}
                 to={link.path}
                 className={({ isActive }) =>
-                  isActive ? "nav-link active" : "nav-link"
+                  isActive ||
+                  (link.path === "/categories" &&
+                    location.pathname.startsWith("/topics/"))
+                    ? "nav-link active"
+                    : "nav-link"
                 }
               >
                 <span className="nav-number">0{index + 1}</span> {link.name}

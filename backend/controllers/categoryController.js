@@ -1,48 +1,11 @@
 const Category = require("../models/Category");
-const Post = require("../models/Post");
-const { publishedFilter } = require("../lib/publication");
 
 // @desc    Get all categories
 // @route   GET /api/categories
 // @access  Public
 exports.getCategories = async (req, res) => {
   try {
-    // Aggregation to count published posts per category
-    const categories = await Category.aggregate([
-      {
-        $lookup: {
-          from: "posts",
-          let: { categoryName: "$name" },
-          pipeline: [
-            {
-              $match: {
-                ...publishedFilter(),
-                $expr: { $in: ["$$categoryName", "$categories"] },
-              },
-            },
-          ],
-          as: "posts",
-        },
-      },
-      {
-        $project: {
-          name: 1,
-          slug: 1,
-          description: 1,
-          icon: 1,
-          count: {
-            $size: {
-              $filter: {
-                input: "$posts",
-                as: "post",
-                cond: { $literal: true },
-              },
-            },
-          },
-        },
-      },
-      { $sort: { name: 1 } },
-    ]);
+    const categories = await require("../lib/categories").publicCategories();
     res.status(200).json(categories);
   } catch (error) {
     res

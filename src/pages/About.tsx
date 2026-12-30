@@ -1,3 +1,4 @@
+import PageMeta from "@/components/reader/PageMeta";
 import ResponsiveImage from "@/components/chronicle/ResponsiveImage";
 import { ArrowUpRight, Github, Linkedin, Twitter } from "lucide-react";
 import { Link } from "react-router-dom";
@@ -10,6 +11,7 @@ export default function About() {
   return (
     <>
       <Navbar />
+      <PageMeta pathname="/about" />
       <main className="shell" id="main-content">
         <header className="page-intro">
           <div className="eyebrow">

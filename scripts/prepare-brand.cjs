@@ -47,8 +47,8 @@ const root = path.join(__dirname, "..");
     path.join(root, "public/favicon.svg"),
     svg(iconView, webp, "webp", false, true),
   );
-  async function icon(width) {
-    const rendered = new Resvg(svg(iconView, png, "png"), {
+  async function icon(width, light = false) {
+    const rendered = new Resvg(svg(iconView, png, "png", light), {
       fitTo: { mode: "width", value: width },
     })
       .render()
@@ -62,6 +62,10 @@ const root = path.join(__dirname, "..");
     await icon(180),
   );
   await fs.writeFile(path.join(root, "public/favicon-32.png"), await icon(32));
+  await fs.writeFile(
+    path.join(root, "public/favicon-96.png"),
+    await icon(96, true),
+  );
   console.log("Prepared transparent dark/light logo assets and icons.");
 })().catch((error) => {
   console.error(error.message);

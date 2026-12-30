@@ -1,0 +1,138 @@
+/* Crawlable documents and topic archives share the existing visual system. */
+.server-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  padding-block: 24px;
+  border-bottom: 1px solid var(--line);
+}
+.server-brand {
+  font-size: 28px;
+  font-weight: 600;
+  letter-spacing: -0.04em;
+  color: var(--green);
+}
+.server-header nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 20px;
+  font-size: 14px;
+}
+.server-document {
+  padding-bottom: 64px;
+}
+.server-document > .article-body {
+  max-width: 70ch;
+  margin-block: 48px;
+  font: 18px/1.85 var(--font-sans);
+}
+.server-document .article-body code {
+  overflow-wrap: anywhere;
+}
+.server-post-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 32px;
+}
+.server-post-list article {
+  border-top: 1px solid var(--line);
+  padding: 24px 0;
+}
+.server-post-list h2 {
+  font-size: 26px;
+  line-height: 1.3;
+  margin-bottom: 16px;
+}
+.server-post-list p {
+  color: var(--muted-text);
+}
+.server-footer {
+  border-top: 1px solid var(--line);
+  padding-block: 32px;
+  color: var(--muted-text);
+  font-size: 14px;
+}
+.server-footer > a {
+  display: inline-block;
+  margin-right: 24px;
+}
+.server-footer p {
+  margin-top: 24px;
+}
+.breadcrumbs {
+  margin-block: 28px 0;
+  font-size: 12px;
+  color: var(--muted-text);
+}
+.breadcrumbs ol {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 8px 12px;
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+.breadcrumbs li {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+.breadcrumbs li + li::before {
+  content: "/";
+  color: var(--muted-text);
+}
+.breadcrumbs a {
+  min-height: 32px;
+  display: inline-flex;
+  align-items: center;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.breadcrumbs [aria-current] {
+  color: var(--body-text);
+}
+.topic-page {
+  padding-bottom: var(--section-space);
+}
+.topic-page .page-intro {
+  padding-top: 48px;
+}
+.topic-entry-count {
+  font-size: 11px;
+  color: var(--muted-text);
+  margin-bottom: 32px;
+}
+.pagination > a {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  justify-content: center;
+  min-height: 44px;
+  border: 1px solid var(--line);
+  padding: 10px 16px;
+  font-size: 12px;
+  border-radius: 2px;
+}
+.pagination > a:hover {
+  background: var(--soft-green);
+  color: var(--green);
+}
+@media (max-width: 700px) {
+  .server-header {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+  .server-post-list {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .breadcrumbs {
+    font-size: 11px;
+  }
+  .breadcrumbs li:last-child {
+    max-width: 100%;
+  }
+}

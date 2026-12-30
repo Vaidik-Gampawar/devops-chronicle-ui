@@ -1,3 +1,4 @@
+import PageMeta from "@/components/reader/PageMeta";
 import { Link } from "react-router-dom";
 import {
   ArrowDown,
@@ -58,6 +59,13 @@ export default function Index() {
   return (
     <>
       <Navbar />
+      <PageMeta
+        pathname="/"
+        items={allPosts.map((post) => ({
+          name: post.title,
+          url: postUrl(post),
+        }))}
+      />
       <main id="main-content">
         <section className="hero shell">
           <div className="hero-copy">
@@ -283,6 +291,7 @@ export default function Index() {
                 <CategoryCard
                   key={topic.name}
                   title={topic.name}
+                  slug={topic.slug}
                   description={topic.description}
                   iconString={topic.icon}
                   count={topic.count}

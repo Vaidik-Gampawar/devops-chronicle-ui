@@ -1,3 +1,4 @@
+import { collectionMeta } from "../../shared/seo.js";
 import { Link, useSearchParams } from "react-router-dom";
 import { ArrowUpRight, Search, Terminal } from "lucide-react";
 import Navbar from "@/components/layout/Navbar";
@@ -21,9 +22,17 @@ export default function Commands() {
     <>
       <Navbar />
       <PageMeta
-        title="DevOps Command Library — CommitYard"
-        description="A searchable reference for Linux, Git, Docker, and Kubernetes commands, with explanations and links to official documentation."
-        pathname="/commands"
+        {...collectionMeta(
+          "/commands",
+          new URLSearchParams({
+            ...(query ? { q: query } : {}),
+            ...(topic ? { topic } : {}),
+          }),
+        )}
+        items={entries.map((c) => ({
+          name: c.title,
+          url: `/commands#${c.id}`,
+        }))}
       />
       <main id="main-content" className="shell toolkit-page">
         <header className="page-intro">

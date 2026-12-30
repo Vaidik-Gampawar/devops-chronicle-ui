@@ -5,7 +5,7 @@ import PageMeta from "@/components/reader/PageMeta";
 import ContentState from "@/components/chronicle/ContentState";
 import PostCard from "@/components/blog/PostCard";
 import ProjectShowcase from "@/components/chronicle/ProjectShowcase";
-import { postCard, usePosts } from "@/lib/chronicle";
+import { postCard, postUrl, usePosts } from "@/lib/chronicle";
 export default function Projects() {
   const posts = usePosts();
   const projects = (posts.data || []).filter((post) => post.kind === "project");
@@ -13,9 +13,8 @@ export default function Projects() {
     <>
       <Navbar />
       <PageMeta
-        title="Projects & Case Studies — CommitYard"
-        description="Architecture diagrams, deployment walkthroughs, failures, and lessons from hands-on DevOps projects."
         pathname="/projects"
+        items={projects.map((p) => ({ name: p.title, url: postUrl(p) }))}
       />
       <main id="main-content" className="shell projects-page">
         <header className="page-intro">

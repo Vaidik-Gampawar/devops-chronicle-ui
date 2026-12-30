@@ -1,11 +1,14 @@
 import { lazy, Suspense, useEffect } from "react";
 import { ThemeProvider } from "next-themes";
 import { Toaster } from "@/components/ui/sonner";
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Routes, Route, useLocation } from "react-router-dom";
 const Index = lazy(() => import("./pages/Index"));
 import EntryScreen from "./components/chronicle/EntryScreen";
 import PageMeta from "./components/reader/PageMeta";
+import { PAGES } from "../shared/seo.js";
+import { createQueryClient } from "./lib/query-client";
+const Topic = lazy(() => import("./pages/Topic"));
 const BlogListing = lazy(() => import("./pages/BlogListing"));
 const SinglePost = lazy(() => import("./pages/SinglePost"));
 const Categories = lazy(() => import("./pages/Categories"));
@@ -18,33 +21,27 @@ const Saved = lazy(() => import("./pages/Saved"));
 const Commands = lazy(() => import("./pages/Commands"));
 const Roadmap = lazy(() => import("./pages/Roadmap"));
 const NotFound = lazy(() => import("./pages/NotFound"));
-const queryClient = new QueryClient();
+const queryClient = createQueryClient();
 function RouteEffects() {
   const { pathname } = useLocation();
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: "instant" });
   }, [pathname]);
-  const names: Record<string, string> = {
-    "/": "CommitYard — DevOps Projects & Learning Journal",
-    "/blog": "The Journal",
-    "/categories": "Explore DevOps Topics",
-    "/about": "About Vaidik",
-    "/projects": "Projects & Case Studies",
-    "/series": "Learning Series",
-    "/saved": "Your Reading List",
-    "/commands": "DevOps Command Library",
-    "/roadmap": "DevOps Learning Roadmap",
-    "/admin": "Admin",
-    "/documentation": "Behind the Project",
-  };
-  return (
-    <PageMeta
-      title={names[pathname] || "CommitYard"}
-      description="Practical DevOps field notes, projects, and learning series by Vaidik Gampawar."
-      pathname={pathname}
-      noIndex={pathname === "/admin" || pathname === "/saved"}
-    />
-  );
+  if (["/documentation", "/admin"].includes(pathname))
+    return <PageMeta pathname={pathname} />;
+  if (
+    !PAGES[pathname] &&
+    !/^\/(blog|projects|series|topics)\/[^/]+$/.test(pathname)
+  )
+    return (
+      <PageMeta
+        title="Page not found — CommitYard"
+        description="This page does not exist. Explore the CommitYard journal."
+        pathname={pathname}
+        noIndex
+      />
+    );
+  return null;
 }
 const App = () => (
   <ThemeProvider
@@ -71,6 +68,7 @@ const App = () => (
             <Route path="/blog" element={<BlogListing />} />
             <Route path="/blog/:slug" element={<SinglePost />} />
             <Route path="/categories" element={<Categories />} />
+            <Route path="/topics/:slug" element={<Topic />} />
             <Route path="/about" element={<About />} />
             <Route path="/documentation" element={<Documentation />} />
             <Route path="/series" element={<Series />} />
