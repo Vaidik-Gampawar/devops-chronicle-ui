@@ -1,5 +1,6 @@
 User-agent: *
 Allow: /
-Disallow: /admin
-Disallow: /saved
+Allow: /api/og/
+Disallow: /api/
+
 Sitemap: https://devops-chronicle.vercel.app/sitemap.xml

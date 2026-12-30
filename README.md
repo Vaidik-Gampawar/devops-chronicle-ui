@@ -45,7 +45,8 @@ The website pairs a searchable Markdown journal with guided learning paths and a
 - **Technical reading tools** — Syntax-highlighted code with copy buttons, section navigation, reading progress, related posts, local bookmarks, and completion tracking.
 - **Ordered series and project case studies** — Group real lessons into series; document architecture, deployment, failures, lessons, and outcomes.
 - **Publishing workspace** — Markdown toolbar and preview, local draft recovery, private drafts, scheduled publication, conflict detection, and the latest 20 revisions.
-- **Search and sharing** — Article-specific initial HTML metadata, JSON-LD, generated PNG share cards, sitemap, and RSS.
+- **Search foundations** — Readable public HTML before JavaScript, dedicated topic hubs, one consistent metadata/schema graph, permanent canonical redirects, crawlable pagination, real 404 responses, an image sitemap, and RSS. See [SEO architecture and verification](docs/seo.md).
+- **Search and sharing** — Article-specific initial HTML metadata, author/date/image data, generated PNG share cards, large image previews, breadcrumbs, and a 96px search favicon.
 - **Operations and security** — Protected admin APIs, database-backed sign-in limits, health checks, encrypted local backups, and a guarded restore workflow.
 - **Interactive illustrations** — Explore a draggable globe and a four-stage pipeline demo.
 - **Author profile and content management** — Author details, skills, journey entries, and an existing admin interface for managing content.
@@ -85,6 +86,13 @@ The project lab includes a CommitYard showcase with its actual React → Express
 ![Searchable command cards with copy controls and documentation links](docs/screenshots/command-library.jpg)
 
 ![Reading progress and ordered field notes in the learning roadmap](docs/screenshots/learning-roadmap.jpg)
+
+</details>
+
+<details>
+<summary>Searchable topic hubs</summary>
+
+![CI/CD topic archive with breadcrumbs, a description, and published field notes](docs/screenshots/topic-hub.jpg)
 
 </details>
 
@@ -290,3 +298,7 @@ The endpoint accepts only published articles and limits submissions to 30 per IP
 The writing desk shows publishing checks above its save controls. They are editorial suggestions, not a publishing gate. It checks known public page routes and currently publishable articles, Markdown image alt text, and the reader’s generated `section-<line>` heading anchors in the current section. It does not fetch external links, validate remote image availability, or replace a final preview review.
 
 These features add no dependencies, paid integrations, external tracking scripts, or subscription requirements. Feedback uses the existing database and deployment; normal hosting/database quotas still apply.
+
+## SEO checks
+
+Run `npm run seo:audit` against production, or `npm run seo:audit -- --base http://localhost:4173` after `npm run build && npm run preview`. The audit checks raw HTML and sitemap URLs without relying on JavaScript. The production-style preview uses Express and the existing database configuration; Vite development remains unchanged. See [the SEO guide](docs/seo.md) for build details, indexing rules, validation limits, and free Search Console verification steps.

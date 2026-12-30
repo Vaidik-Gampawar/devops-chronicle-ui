@@ -17,10 +17,32 @@ export default function Series() {
     <>
       <Navbar />
       <PageMeta
-        title={slug ? `${title} — CommitYard` : "Learning Series — CommitYard"}
-        description="Follow ordered DevOps lessons and track your progress privately on this device."
         pathname={slug ? `/series/${slug}` : "/series"}
+        {...(slug
+          ? {
+              title: selected
+                ? `${selected.title} — CommitYard`
+                : "Series not found — CommitYard",
+              description: selected
+                ? `Follow the ${selected.title} learning series on CommitYard.`
+                : "Explore published DevOps learning series on CommitYard.",
+              label: selected?.title || "Series not found",
+              parent: { name: "Series", pathname: "/series" },
+              type: "CollectionPage",
+            }
+          : {})}
+        noIndex={
+          !posts.isPending &&
+          !posts.isError &&
+          (slug ? !selected : !groups.length)
+        }
+        items={
+          selected
+            ? selected.posts.map((p) => ({ name: p.title, url: postUrl(p) }))
+            : groups.map((g) => ({ name: g.title, url: `/series/${g.slug}` }))
+        }
       />
+
       <main id="main-content" className="shell series-page">
         <header className="page-intro">
           <div className="eyebrow">

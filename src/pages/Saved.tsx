@@ -12,12 +12,7 @@ export default function Saved() {
   return (
     <>
       <Navbar />
-      <PageMeta
-        title="Your Reading List — CommitYard"
-        description="Bookmarks and completed lessons stored on this device."
-        pathname="/saved"
-        noIndex
-      />
+      <PageMeta pathname="/saved" noIndex />
       <main id="main-content" className="shell saved-page">
         <header className="page-intro">
           <div className="eyebrow">

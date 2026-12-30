@@ -38,3 +38,7 @@ Check both themes, desktop/tablet/mobile widths, navigation/search, journal filt
 ## Learning toolkit
 
 `src/styles/toolkit.css` extends the same semantic tokens for command cards, roadmap stages, reading preferences, article feedback, and advisory publishing checks. New pages stay lazy-loaded. Command snippets scroll within their cards; controls remain at least 44px. The Learn disclosure keeps the primary navigation compact and exposes both resources in the mobile menu and keyboard search. Reading mode keeps an always-available exit control and Escape shortcut.
+
+## Search navigation
+
+Topic archives reuse the journal grid, spacing, and theme tokens. Visible Home → Topics/Journal → current-page breadcrumbs match the structured data. Pagination uses anchor links for both keyboard users and crawlers. `src/styles/seo.css` styles progressive public documents and topic/breadcrumb additions; the normal interactive design is preserved.

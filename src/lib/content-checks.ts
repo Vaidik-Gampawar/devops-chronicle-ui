@@ -1,7 +1,8 @@
+import { topicPath } from "../../shared/seo.js";
 import { unified } from "unified";
 import remarkParse from "remark-parse";
 import { articleOutline } from "./article-outline";
-import { type Post, postUrl } from "./chronicle";
+import { type Post, type Category, postUrl } from "./chronicle";
 interface Node {
   type: string;
   url?: string;
@@ -35,6 +36,7 @@ export function checkContent(
   >,
   posts: Post[],
   origin = "https://devops-chronicle.vercel.app",
+  categories: Category[] = [],
 ): ContentIssue[] {
   const issues: ContentIssue[] = [];
   if (!draft.description?.trim())
@@ -59,6 +61,7 @@ export function checkContent(
   );
   const known = new Set([
     ...staticPages,
+    ...categories.map(topicPath),
     ...publicPosts.flatMap((p) => [`/blog/${p.slug}`, `/projects/${p.slug}`]),
     postUrl(draft as Post),
     `/blog/${draft.slug}`,

@@ -699,7 +699,11 @@ export default function PostsAdminForm({
                 ))}
               </details>
             )}
-            <ContentChecks draft={draft} posts={posts} />
+            <ContentChecks
+              draft={draft}
+              posts={posts}
+              categories={categories}
+            />
             <div className="editor-publish">
               <div>
                 <label>

@@ -124,7 +124,7 @@ describe("journal", () => {
       })),
     );
     expect(await screen.findAllByRole("article")).toHaveLength(9);
-    fireEvent.click(screen.getByRole("button", { name: "Next" }));
+    fireEvent.click(screen.getByRole("link", { name: "Next" }));
     await waitFor(() => expect(screen.getAllByRole("article")).toHaveLength(1));
     expect(
       screen.getByRole("heading", { name: "Entry 9" }),

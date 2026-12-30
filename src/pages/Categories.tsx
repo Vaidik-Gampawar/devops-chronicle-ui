@@ -1,3 +1,5 @@
+import { topicPath } from "../../shared/seo.js";
+import PageMeta from "@/components/reader/PageMeta";
 import Navbar from "@/components/layout/Navbar";
 import Footer from "@/components/layout/Footer";
 import CategoryCard from "@/components/blog/CategoryCard";
@@ -9,6 +11,10 @@ export default function Categories() {
   return (
     <>
       <Navbar />
+      <PageMeta
+        pathname="/categories"
+        items={items.map((item) => ({ name: item.name, url: topicPath(item) }))}
+      />
       <main className="shell categories-page" id="main-content">
         <header className="page-intro">
           <div className="eyebrow">
@@ -30,6 +36,7 @@ export default function Categories() {
               <CategoryCard
                 key={item.name}
                 title={item.name}
+                slug={item.slug}
                 description={item.description}
                 iconString={item.icon}
                 count={item.count}

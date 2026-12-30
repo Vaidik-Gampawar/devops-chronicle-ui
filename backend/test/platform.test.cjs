@@ -206,10 +206,10 @@ test("MongoDB-backed rate limits persist across separate middleware calls", asyn
     stub.mock.restore();
   }
 });
-test("HTML metadata is unique, canonical, and escapes article text", () => {
+test("HTML metadata is unique, canonical, and escapes article text", async () => {
   const template =
     '<html><head><title>Old</title><meta name="description" content="old"></head><body><div id="root"></div></body></html>';
-  const html = renderPage(
+  const html = await renderPage(
     postMeta({ ...post, title: "<script>alert(1)</script>" }),
     template,
   );

@@ -1,8 +1,10 @@
 import { Link } from "react-router-dom";
 import { ArrowUpRight } from "lucide-react";
+import { topicPath } from "../../../shared/seo.js";
 import { categoryIcon } from "@/lib/category-icons";
 interface Props {
   title: string;
+  slug?: string;
   description: string;
   iconString: string;
   count?: number;
@@ -10,6 +12,7 @@ interface Props {
 }
 export default function CategoryCard({
   title,
+  slug,
   description,
   iconString,
   count,
@@ -17,10 +20,7 @@ export default function CategoryCard({
 }: Props) {
   const Icon = categoryIcon(iconString);
   return (
-    <Link
-      to={`/blog?category=${encodeURIComponent(title)}`}
-      className="topic-card"
-    >
+    <Link to={topicPath({ name: title, slug })} className="topic-card">
       <div className="topic-top">
         <span className={`topic-icon topic-color-${index % 4}`}>
           <Icon size={22} strokeWidth={1.5} />

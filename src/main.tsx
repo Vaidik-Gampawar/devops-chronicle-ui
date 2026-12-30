@@ -5,8 +5,11 @@ import "./index.css";
 import "./styles/themes.css";
 import "./styles/swiss.css";
 import "./styles/toolkit.css";
+import "./styles/seo.css";
 
-createRoot(document.getElementById("root")!).render(
+const root = document.getElementById("root")!;
+if (document.getElementById("entry-screen")) root.setAttribute("inert", "");
+createRoot(root).render(
   <ErrorBoundary>
     <App />
   </ErrorBoundary>,

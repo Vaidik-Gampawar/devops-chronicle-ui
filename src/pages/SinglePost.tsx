@@ -1,3 +1,5 @@
+import Breadcrumbs from "@/components/reader/Breadcrumbs";
+import { breadcrumbs, topicPath } from "../../shared/seo.js";
 import ResponsiveImage from "@/components/chronicle/ResponsiveImage";
 import { useQuery } from "@tanstack/react-query";
 import { ArrowLeft, Check, Copy, Linkedin } from "lucide-react";
@@ -18,22 +20,33 @@ import ArticleReader from "@/components/chronicle/ArticleReader";
 import Navbar from "@/components/layout/Navbar";
 import Footer from "@/components/layout/Footer";
 import ContentState from "@/components/chronicle/ContentState";
-import { fetchResource, Post, excerpt, postUrl } from "@/lib/chronicle";
+import {
+  fetchResource,
+  Post,
+  excerpt,
+  postUrl,
+  ResourceError,
+  useCategories,
+} from "@/lib/chronicle";
 import { toast } from "sonner";
 export default function SinglePost() {
   const { preferences, update } = useReadingPreferences();
   const { slug } = useParams();
+  const categories = useCategories();
   const {
     data: post,
     isPending,
     isError,
+    error,
     refetch,
   } = useQuery({
     queryKey: ["post", slug],
     queryFn: ({ signal }) =>
       fetchResource<Post>(`posts/${encodeURIComponent(slug || "")}`, signal),
+    staleTime: 60000,
     retry: false,
   });
+  const notFound = error instanceof ResourceError && error.status === 404;
   const [copied, setCopied] = useState(false);
   async function copy() {
     try {
@@ -65,18 +78,43 @@ export default function SinglePost() {
         </Link>
         <ReadingPreferences value={preferences} onChange={update} />
         {isPending || isError || !post ? (
-          <ContentState
-            loading={isPending}
-            error={isError}
-            retry={() => refetch()}
-          />
+          <>
+            {error instanceof ResourceError && error.status === 404 && (
+              <PageMeta
+                title="Article not found — CommitYard"
+                description="This article is not available. Explore published CommitYard field notes."
+                pathname={`/${window.location.pathname.startsWith("/projects/") ? "projects" : "blog"}/${slug}`}
+                noIndex
+              />
+            )}
+            <ContentState
+              loading={isPending}
+              error={isError && !notFound}
+              empty={notFound ? "This field note isn’t available." : undefined}
+              description={
+                notFound
+                  ? "The link may be outdated. Explore the published journal to find your next field note."
+                  : undefined
+              }
+              action={
+                notFound
+                  ? { label: "Explore the journal", to: "/blog" }
+                  : undefined
+              }
+              retry={() => refetch()}
+            />
+          </>
         ) : (
           <>
             <PageMeta
               title={post.title}
+              post={post}
               description={post.description || excerpt(post.content)}
               pathname={postUrl(post)}
               image={`https://devops-chronicle.vercel.app/api/og/${post.slug}?brand=transparent-v1`}
+            />
+            <Breadcrumbs
+              items={breadcrumbs({ pathname: postUrl(post), post })}
             />
             <header className="article-header">
               {post.kind === "project" && (
@@ -88,7 +126,11 @@ export default function SinglePost() {
               <div className="article-categories">
                 {post.categories?.map((category) => (
                   <Link
-                    to={`/blog?category=${encodeURIComponent(category)}`}
+                    to={topicPath(
+                      categories.data?.find(
+                        (item) => item.name === category,
+                      ) || { name: category },
+                    )}
                     key={category}
                   >
                     {category}
@@ -101,7 +143,9 @@ export default function SinglePost() {
               )}
               <div className="article-meta">
                 <span>
-                  {new Date(post.createdAt).toLocaleDateString("en-US", {
+                  {new Date(
+                    post.publishAt || post.createdAt,
+                  ).toLocaleDateString("en-US", {
                     month: "long",
                     day: "numeric",
                     year: "numeric",

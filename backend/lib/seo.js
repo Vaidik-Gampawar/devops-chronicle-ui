@@ -3,6 +3,7 @@ const path = require("node:path");
 const SITE_URL = (
   process.env.SITE_URL || "https://devops-chronicle.vercel.app"
 ).replace(/\/$/, "");
+const seo = () => import("../../shared/seo.js");
 function escapeHtml(value = "") {
   return String(value).replace(
     /[&<>"']/g,
@@ -11,6 +12,12 @@ function escapeHtml(value = "") {
         char
       ],
   );
+}
+function jsonForHtml(value) {
+  return JSON.stringify(value)
+    .replace(/</g, "\\u003c")
+    .replace(/\u2028/g, "\\u2028")
+    .replace(/\u2029/g, "\\u2029");
 }
 function excerpt(value = "") {
   return String(value)
@@ -33,94 +40,179 @@ function postMeta(post) {
     post,
   };
 }
-function renderPage(meta, template) {
+async function renderPage(meta, template) {
+  const shared = await seo();
   let html =
     template ||
-    fs.readFileSync(path.join(__dirname, "../../dist/index.html"), "utf8");
-  const title = meta.title || "CommitYard — DevOps Projects & Learning Journal";
-  const description =
-    meta.description ||
-    "Where ideas become builds. DevOps projects and practical Linux, containers, cloud infrastructure, and automation notes by Vaidik Gampawar.";
-  const canonical = `${SITE_URL}${meta.pathname || "/"}`;
+    fs.readFileSync(
+      path.join(
+        __dirname,
+        "../../dist/" +
+          (fs.existsSync(path.join(__dirname, "../../dist/app-shell.html"))
+            ? "app-shell.html"
+            : "index.html"),
+      ),
+      "utf8",
+    );
+  const title = shared.brandedTitle(meta.title || shared.PAGES["/"].title);
+  const description = shared.textExcerpt(
+    meta.description || shared.PAGES["/"].description,
+    200,
+  );
+  const canonical = SITE_URL + (meta.pathname || "/");
   const image =
     meta.image || `${SITE_URL}/social-card.png?brand=transparent-v1`;
+  const preview = process.env.VERCEL_ENV === "preview";
+  const noIndex = !!meta.noIndex || preview;
+  const robots = noIndex
+    ? "noindex,follow"
+    : "index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1";
   html = html
-    .replace(/<title>[\s\S]*?<\/title>/i, "")
+    .replace(/<title>[\s\S]*?<\/title>/gi, "")
     .replace(
-      /<meta\s[^>]*(?:name=["'](?:description|author|twitter:[^"']*)["']|property=["']og:[^"']*["'])[^>]*>/gi,
+      /<meta\s[^>]*(?:name=["'](?:description|author|robots|twitter:[^"']*|commityard-indexable)["']|property=["'](?:og:|article:)[^"']*["'])[^>]*>/gi,
       "",
     )
-    .replace(/<link\s[^>]*rel=["']canonical["'][^>]*>/gi, "")
-    .replace(/<link\s[^>]*type=["']application\/rss\+xml["'][^>]*>/gi, "");
-  const tags = `<title>${escapeHtml(title)}</title><meta name="description" content="${escapeHtml(description)}"><meta name="author" content="Vaidik Gampawar"><link rel="canonical" href="${escapeHtml(canonical)}"><meta property="og:site_name" content="CommitYard"><meta property="og:type" content="${meta.post ? "article" : "website"}"><meta property="og:title" content="${escapeHtml(title)}"><meta property="og:description" content="${escapeHtml(description)}"><meta property="og:url" content="${escapeHtml(canonical)}"><meta property="og:image" content="${escapeHtml(image)}"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="${escapeHtml(title)}"><meta name="twitter:description" content="${escapeHtml(description)}"><meta name="twitter:image" content="${escapeHtml(image)}"><link rel="alternate" type="application/rss+xml" title="CommitYard" href="${SITE_URL}/rss.xml">`;
-  html = html.replace("</head>", `${tags}</head>`);
-  if (meta.post) {
-    const post = meta.post;
-    const json = JSON.stringify({
-      "@context": "https://schema.org",
-      "@type": "BlogPosting",
-      headline: post.title,
+    .replace(
+      /<link\s[^>]*(?:rel=["']canonical["']|type=["']application\/rss\+xml["'])[^>]*>/gi,
+      "",
+    )
+    .replace(
+      /<script\b[^>]*type=["']application\/ld\+json["'][^>]*>[\s\S]*?<\/script>/gi,
+      "",
+    );
+  const tags = [
+    `<title>${escapeHtml(title)}</title>`,
+    ...Object.entries({
       description,
-      datePublished: new Date(post.publishAt || post.createdAt).toISOString(),
-      dateModified: new Date(post.updatedAt || post.createdAt).toISOString(),
-      author: {
-        "@type": "Person",
-        name: "Vaidik Gampawar",
-        url: `${SITE_URL}/about`,
-      },
-      publisher: {
-        "@type": "Organization",
-        name: "CommitYard",
-        url: SITE_URL,
-        logo: {
-          "@type": "ImageObject",
-          url: `${SITE_URL}/branding/commityard-icon-180.png`,
-          width: 180,
-          height: 180,
-        },
-      },
-      mainEntityOfPage: canonical,
-      image: [image],
-    }).replace(/</g, "\\u003c");
-    html = html.replace(
-      "</head>",
-      `<script type="application/ld+json">${json}</script></head>`,
+      author: shared.AUTHOR,
+      robots,
+      "commityard-indexable": preview ? "false" : "true",
+      "twitter:card": "summary_large_image",
+      "twitter:title": title,
+      "twitter:description": description,
+      "twitter:image": image,
+      "twitter:image:alt":
+        meta.post?.title || "CommitYard — Where ideas become builds.",
+    }).map(
+      ([name, content]) =>
+        `<meta name="${name}" content="${escapeHtml(content)}">`,
+    ),
+    ...Object.entries({
+      "og:site_name": shared.BRAND,
+      "og:locale": "en_US",
+      "og:type": meta.post ? "article" : "website",
+      "og:title": title,
+      "og:description": description,
+      "og:url": canonical,
+      "og:image": image,
+      "og:image:width": "1200",
+      "og:image:height": "630",
+      "og:image:alt":
+        meta.post?.title || "CommitYard — Where ideas become builds.",
+      ...(meta.post
+        ? {
+            "article:published_time": shared.isoDate(
+              meta.post.publishAt || meta.post.createdAt,
+            ),
+            "article:modified_time": shared.isoDate(
+              meta.post.updatedAt || meta.post.createdAt,
+            ),
+            "article:author": SITE_URL + "/about",
+          }
+        : {}),
+    })
+      .filter(([, v]) => v)
+      .map(
+        ([property, content]) =>
+          `<meta property="${property}" content="${escapeHtml(content)}">`,
+      ),
+    `<link rel="canonical" href="${escapeHtml(canonical)}">`,
+    `<link rel="alternate" type="application/rss+xml" title="CommitYard" href="${SITE_URL}/rss.xml">`,
+    `<script id="commityard-structured-data" type="application/ld+json">${jsonForHtml(shared.structuredData({ ...meta, title, description }, SITE_URL))}</script>`,
+  ];
+  for (const [name, value] of [
+    ["google-site-verification", process.env.GOOGLE_SITE_VERIFICATION],
+    ["msvalidate.01", process.env.BING_SITE_VERIFICATION],
+  ])
+    if (typeof value === "string" && value.trim())
+      tags.push(`<meta name="${name}" content="${escapeHtml(value.trim())}">`);
+  if (meta.seeds?.length)
+    tags.push(
+      `<script id="commityard-page-data" type="application/json">${jsonForHtml(meta.seeds)}</script>`,
     );
-    // A readable no-JavaScript fallback also gives crawlers the article's text.
+  html = html.replace("</head>", () => tags.join("") + "</head>");
+  if (meta.body)
     html = html.replace(
-      "</body>",
-      `<noscript><main><h1>${escapeHtml(post.title)}</h1><p>${escapeHtml(excerpt(post.content))}</p><a href="${SITE_URL}/blog">Read more notes</a></main></noscript></body>`,
+      /<div id="root"[^>]*><\/div>/,
+      () => `<div id="root">${meta.body}</div>`,
     );
-  }
   return html;
 }
-function rss(posts) {
-  return `<?xml version="1.0" encoding="UTF-8"?><rss version="2.0"><channel><title>CommitYard</title><link>${SITE_URL}</link><description>Where ideas become builds. A DevOps field journal by Vaidik Gampawar.</description><language>en</language>${posts.map((post) => `<item><title>${escapeHtml(post.title)}</title><link>${SITE_URL}${postPath(post)}</link><guid isPermaLink="true">${SITE_URL}${postPath(post)}</guid><description>${escapeHtml(post.description || excerpt(post.content).slice(0, 500))}</description><pubDate>${new Date(post.publishAt || post.createdAt).toUTCString()}</pubDate>${(post.categories || []).map((c) => `<category>${escapeHtml(c)}</category>`).join("")}</item>`).join("")}</channel></rss>`;
+function validDate(value) {
+  const d = new Date(value);
+  return value && Number.isFinite(d.getTime()) ? d.toISOString() : null;
 }
-function sitemap(posts) {
+function imageUrl(value) {
+  try {
+    const url = new URL(value, SITE_URL);
+    return /^https?:$/.test(url.protocol) ? url.href : null;
+  } catch {
+    return null;
+  }
+}
+function rss(posts) {
+  return `<?xml version="1.0" encoding="UTF-8"?><rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom"><channel><title>CommitYard</title><link>${SITE_URL}</link><atom:link href="${SITE_URL}/rss.xml" rel="self" type="application/rss+xml"/><description>Where ideas become builds. A DevOps field journal by Vaidik Gampawar.</description><language>en</language>${posts.map((post) => `<item><title>${escapeHtml(post.title)}</title><link>${SITE_URL}${postPath(post)}</link><guid isPermaLink="true">${SITE_URL}${postPath(post)}</guid><description>${escapeHtml(post.description || excerpt(post.content).slice(0, 500))}</description>${validDate(post.publishAt || post.createdAt) ? `<pubDate>${new Date(post.publishAt || post.createdAt).toUTCString()}</pubDate>` : ""}${(post.categories || []).map((c) => `<category>${escapeHtml(c)}</category>`).join("")}</item>`).join("")}</channel></rss>`;
+}
+function sitemap(posts, categories = []) {
   const pages = [
     "/",
     "/blog",
     "/categories",
     "/about",
     "/projects",
-    "/series",
+    ...(posts.some((p) => p.series?.slug) ? ["/series"] : []),
     "/documentation",
     "/commands",
     "/roadmap",
   ];
-  const series = [
-    ...new Set(posts.map((post) => post.series?.slug).filter(Boolean)),
+  const series = [...new Set(posts.map((p) => p.series?.slug).filter(Boolean))];
+  const topics = categories
+    .filter((c) => posts.some((p) => p.categories?.includes(c.name)))
+    .flatMap((c) =>
+      Array.from(
+        {
+          length: Math.max(
+            1,
+            Math.ceil(
+              posts.filter((p) => p.categories?.includes(c.name)).length / 9,
+            ),
+          ),
+        },
+        (_, index) =>
+          `/topics/${encodeURIComponent(c.slug)}${index ? `?page=${index + 1}` : ""}`,
+      ),
+    );
+  for (let page = 2; page <= Math.ceil(posts.length / 9); page++)
+    pages.push(`/blog?page=${page}`);
+  const urls = [
+    ...new Set([
+      ...pages,
+      ...series.map((s) => `/series/${encodeURIComponent(s)}`),
+      ...topics,
+    ]),
   ];
-  return `<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${[...pages, ...series.map((s) => `/series/${encodeURIComponent(s)}`)].map((p) => `<url><loc>${escapeHtml(SITE_URL + p)}</loc></url>`).join("")}${posts.map((post) => `<url><loc>${escapeHtml(SITE_URL + postPath(post))}</loc><lastmod>${new Date(post.updatedAt || post.createdAt).toISOString()}</lastmod></url>`).join("")}</urlset>`;
+  return `<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">${urls.map((p) => `<url><loc>${escapeHtml(SITE_URL + p)}</loc></url>`).join("")}${posts.map((post) => `<url><loc>${escapeHtml(SITE_URL + postPath(post))}</loc>${validDate(post.updatedAt || post.createdAt) ? `<lastmod>${validDate(post.updatedAt || post.createdAt)}</lastmod>` : ""}${post.featuredImage && imageUrl(post.featuredImage) ? `<image:image><image:loc>${escapeHtml(imageUrl(post.featuredImage))}</image:loc></image:image>` : ""}</url>`).join("")}</urlset>`;
 }
 module.exports = {
   SITE_URL,
   escapeHtml,
+  jsonForHtml,
   excerpt,
   postPath,
   postMeta,
   renderPage,
   rss,
   sitemap,
+  seo,
 };
